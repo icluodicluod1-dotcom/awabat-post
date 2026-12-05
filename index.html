@@ -415,6 +415,9 @@ main{overflow-x:hidden}
 .drv-nums>div{background:var(--cream-2);border-radius:10px;padding:7px 10px;display:flex;flex-direction:column}
 .drv-nums small{font-size:11px;color:var(--muted)}
 .drv-nums b{font-size:15px}
+.reset-box{border-color:#e8c4bb}
+.reset-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:860px){ .reset-steps{grid-template-columns:1fr} }
 .kind-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .kind-pick button{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;text-align:right;display:flex;flex-direction:column;gap:4px;cursor:pointer}
 .kind-pick button b{font-size:16px;color:var(--ink)}
@@ -876,7 +879,7 @@ const WITH_MEAL = "مع كل وجبة: دقوس · خبز · روبة · بصل 
 const DEFAULT_MENU = [
   { id:"mandi", name:"مندي الدجاج", kind:"meal", items:[
     { id:"mandi-chicken", name:"مندي دجاج", desc:"محمّر من الحفرة، فوق صينية تمن مندي. وريحة الحطب بكل لقمة.",
-      sizes:[ {s:"ربع",p:5000}, {s:"نص",p:10000}, {s:"كاملة",p:17000} ] }
+      sizes:[ {s:"ربع",p:5000}, {s:"نص",p:9000}, {s:"كاملة",p:16000} ] }
   ]},
   { id:"bukhari", name:"بخاري الدجاج", kind:"meal", items:[
     { id:"bukhari-chicken", name:"بخاري دجاج", desc:"على تمن البخاري الأحمر، مع جزر وبصل.",
@@ -940,6 +943,9 @@ MENU.forEach(c => c.items.forEach(it => { if(it.id === "soda" && it.name === "غ
 if(!MENU.some(c => c.id === "offers")){ MENU.push({ id:"offers", name:"العروض", kind:"offers", items:[] }); store.set("menu", MENU); }
 { const o = MENU.findIndex(c => c.id === "offers"); if(o !== MENU.length - 1){ MENU.push(MENU.splice(o, 1)[0]); store.set("menu", MENU); } }
 if(!MENU.some(c => c.id === "lamb")){ const i = MENU.findIndex(c => c.id === "bukhari"); MENU.splice(i + 1, 0, structuredClone(DEFAULT_MENU.find(c => c.id === "lamb"))); store.set("menu", MENU); }
+/* تحديث أسعار مندي الدجاج (ربع 5,000 · نص 9,000 · كاملة 16,000) مرة وحدة */
+if(!store.get("price_mandi_v2", false)){ const it = MENU.flatMap(c => c.items).find(x => x.id === "mandi-chicken");
+  if(it){ const P = { "ربع":5000, "نص":9000, "كاملة":16000 }; it.sizes.forEach(z => { if(P[z.s]) z.p = P[z.s]; }); store.set("menu", MENU); } store.set("price_mandi_v2", true); }
 let ORDERS = store.get("orders", []);
 const saveOrders = () => store.set("orders", ORDERS);
 
@@ -2571,6 +2577,14 @@ function renderBackup(){
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <button class="btn btn-ghost" style="color:#b3261e;border-color:#e8c4bb" data-wipe="day">تصفير اليوم</button>
         <button class="btn btn-ghost" style="color:#b3261e;border-color:#e8c4bb" data-wipe="month">تصفير الشهر</button></div>
+    </div>
+    <div class="sec-title"><h3>تصفير النظام بالكامل</h3><span class="rule"></span></div>
+    <div class="card reset-box" style="padding:14px 18px">
+      <div style="font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:12px">يرجّع النظام جديداً من الصفر: يحذف كل الطلبات والحركات والموظفين والموردين والإعدادات، ويرجع المنيو للأسعار الأصلية. يبقى الرقم السري فقط. ${sbUser ? "ويُحذف كل شيء من السحابة أيضاً." : ""}</div>
+      <div class="reset-steps">
+        <button class="btn ${resetBackupOk ? "btn-ghost" : "btn-red"}" data-reset="bk">${resetBackupOk ? "✓ تم تنزيل النسخة الاحتياطية" : "1. نزّل نسخة احتياطية أولاً"}</button>
+        <button class="btn btn-red" data-reset="go" ${resetBackupOk ? "" : "disabled style='opacity:.4'"}>2. تصفير النظام (بالرقم السري)</button>
+      </div>
     </div>`;
 }
 document.addEventListener("click", e => {
@@ -2697,6 +2711,23 @@ async function opCheck(){ const v = toNum($("opPin").value) ? String($("opPin").
 document.addEventListener("click", e => { if(e.target.id === "opOk") opCheck(); });
 document.addEventListener("keydown", e => { if(e.target.id === "opPin" && e.key === "Enter") opCheck(); });
 
+/* تصفير النظام بالكامل: لازم نسخة احتياطية أولاً، وبعدها الرقم السري */
+let resetBackupOk = false;
+const KEEP_ON_RESET = ["pinOwner","pinCashier","pin4"];
+async function resetSystem(){
+  Object.keys(allData()).forEach(k => { if(!KEEP_ON_RESET.includes(k.slice(8))) localStorage.removeItem(k); });
+  localStorage.removeItem("bawabat.lastBackup");
+  if(sb && sbUser){ try{ await sb.from(SB.table).delete().eq("owner_id", sbUser.id).not("state_key", "in", `(${KEEP_ON_RESET.join(",")})`); }catch(e){} }
+  ["tomb","shards","pending","lastPull"].forEach(k => localStorage.removeItem("bawabatsync." + k));
+  alert("تم تصفير النظام. سيبدأ من جديد."); location.hash = "home"; location.reload();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-reset]"); if(!b) return;
+  if(b.dataset.reset === "bk"){ downloadBackup(); resetBackupOk = true; toast("تم تنزيل النسخة الاحتياطية ✓"); renderBackup(); return; }
+  if(!resetBackupOk) return toast("نزّل نسخة احتياطية أولاً");
+  askOwnerPin("تصفير النظام بالكامل", resetSystem);
+});
+
 /* التصفير: يمسح بيانات اليوم أو الشهر. قبلها ينزل نسخة احتياطية وحده */
 function wipe(pref){
   const inP = d => typeof d === "string" && d.startsWith(pref), dOf = x => x.day || (x.time ? dk(x.time) : "");
@@ -2708,6 +2739,7 @@ function wipe(pref){
   LEDGER = LEDGER.filter(x => !inP(dOf(x))); Object.keys(ATT).forEach(d => inP(d) && delete ATT[d]); saveStaff();
   IMOVES = IMOVES.filter(x => !inP(dOf(x))); Object.keys(COOK).forEach(d => inP(d) && delete COOK[d]); saveInv();
   Object.keys(RECON).forEach(d => inP(d) && delete RECON[d]); store.set("recon", RECON); rc = null;
+  Object.keys(DHAND).forEach(d => inP(d) && delete DHAND[d]); Object.keys(ASKED).forEach(d => inP(d) && delete ASKED[d]); saveDrv(); store.set("attAsked", ASKED);
   return n.o;
 }
 function downloadBackup(){
@@ -2724,9 +2756,9 @@ document.addEventListener("click", e => {
   if(k === "pinCdel"){ askOwnerPin("إلغاء رقم الكاشير", () => { localStorage.removeItem("bawabat.pinCashier"); toast("تم إلغاء رقم الكاشير"); renderBackup(); }); return; }
   if(k === "pinO"){ askOwnerPin("تغيير رقم المالك", () => { askName("الرقم السري الجديد للمالك", "4 أرقام", async v => { const p = String(v).replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/\D/g, "");
       if(p.length !== 4) return toast("الرقم السري لازم يكون 4 أرقام بالضبط"); store.set("pinOwner", await hashPin(p)); store.set("pin4", true); toast("تم تغيير رقم المالك"); }, true); }); return; }
-  const label = k === "day" ? "تصفير اليوم" : "تصفير الشهر", pref = k === "day" ? today : today.slice(0,7);
+  const label = k === "day" ? "تصفير اليوم" : k === "all" ? "التصفير الكامل" : "تصفير الشهر", pref = k === "day" ? today : k === "all" ? "" : today.slice(0,7);
   askOwnerPin(label, () => {
-    if(!confirm(`${label}: كل طلبات ومشتريات ومصاريف وحسابات ${k === "day" ? "اليوم" : "هذا الشهر"} ستُحذف.\nستُنزَّل نسخة احتياطية قبل الحذف. هل تريد المتابعة؟`)) return;
+    if(!confirm(`${label}: كل طلبات ومشتريات ومصاريف وحسابات ${k === "day" ? "اليوم" : k === "all" ? "كل الفترات" : "هذا الشهر"} ستُحذف.\nستُنزَّل نسخة احتياطية قبل الحذف. هل تريد المتابعة؟`)) return;
     downloadBackup(); const n = wipe(pref); toast(`تم الحذف · ${ar(n)} طلب · وتم تنزيل نسخة احتياطية قبلها`); renderBackup();
   });
 });
