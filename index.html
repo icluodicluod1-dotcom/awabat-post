@@ -929,7 +929,7 @@ function go(key){
     $("soonFeatures").innerHTML = p.features.map((f,i) =>
       `<div class="card f"><b>${ar(i+1)}</b><div><strong>${f[0]}</strong><small>${f[1]}</small></div></div>`).join("");
   }
-  closeSheets();
+  closeSheets(); $("receiptOverlay").classList.remove("show"); $("printBtn").style.display = "";
   render(key);
   window.scrollTo({top:0});
 }
@@ -2051,24 +2051,41 @@ function renderInventory(){
   const tabs = [["stock","الموجود"],["cook","التنزيل"],["set","الإعدادات"],["log","الحركات"]];
   let body = "";
   if(invTab === "stock"){
-    const rows = PITEMS.map(i => { const c = invCfg(i.name), ev = invEvents(i.name), s = invStock(i.name), use = invDailyUse(i.name), has = ev.length > 0;
+    /* «has» = اكو شراء أو جرد مسجّل. بدونه ما نعرف شگد عدنا، فما نگول «خلص» */
+    const rows = PITEMS.map(i => { const c = invCfg(i.name), ev = invEvents(i.name), s = invStock(i.name), use = invDailyUse(i.name), has = ev.some(e => e.q > 0 || e.set);
       const tUse = -ev.filter(e => !e.set && e.q < 0 && dk(e.t) === today).reduce((x,e) => x + e.q, 0);
-      const st = !has ? ["ما انسجّل","var(--muted)","var(--cream-2)"] : s <= 0 ? ["خلص","#b3261e","#f8e6e2"] : s <= c.min ? ["قليل، اشتري","#b3261e","#f8e6e2"] : ["كافي","#2e7d4f","#e7f2ea"];
+      const st = !has ? ["ما انسجّل شراء","var(--muted)","var(--cream-2)"] : s <= 0 ? ["خلص","#b3261e","#f8e6e2"] : s <= c.min ? ["قليل، اشتري","#b3261e","#f8e6e2"] : ["كافي","#2e7d4f","#e7f2ea"];
       return { n:i.name, c, s, use, has, tUse, st }; });
     const low = rows.filter(r => r.has && r.s <= r.c.min);
-    body = `${low.length ? `<div class="card" style="padding:12px 16px;margin-bottom:14px;background:#f8e6e2;border-color:#e8c4bb;line-height:1.8">
-        <b style="color:#b3261e">لازم تشتري:</b> ${low.map(r => esc(r.n)).join("، ")}</div>` : ""}
-      <div class="inv-grid">${rows.map(r => `<div class="card inv-card">
+    const unitTxt = r => { const u = (PITEMS.find(i => i.name === r.n) || {}).unit; if(!r.has || r.c.per <= 1 || !u || u === r.c.piece || r.s < r.c.per) return ""; const a = Math.floor(r.s / r.c.per), b = Math.round(r.s - a * r.c.per); return `<br>${ar(a)} ${esc(u)}${b ? " و" + ar(b) : ""}`; };
+    const card = r => {
+      if(r.c.link === "cook"){ const m = r.c.meat || "chicken", d = meatDay(today, m), P = MEATS[m].p;
+        const tag = !d.d && !d.c ? ["ما انسجّل تنزيل اليوم","var(--muted)","var(--cream-2)"] : d.left <= 0 ? ["خلص المطبوخ","#b3261e","#f8e6e2"] : ["متوفر اليوم","#2e7d4f","#e7f2ea"];
+        return `<div class="card inv-card">
+          <div class="inv-head"><strong>${esc(r.n)}</strong><span class="tag" style="background:${tag[2]};color:${tag[1]}">${tag[0]}</span></div>
+          <div class="inv-nums">
+            <div><small>عدنا اليوم</small><b>${nf(d.c + d.d)}</b><small>${P}</small></div>
+            <div><small>انباع</small><b>${nf(d.s)}</b><small>${P}</small></div>
+            <div style="background:${d.left > 0 ? "#e7f2ea" : "var(--cream-2)"}"><small>الباقي</small><b style="color:${d.left > 0 ? "#2e7d4f" : d.left < 0 ? "#b3261e" : ""}">${nf(Math.max(0, d.left))}</b><small>${P}</small></div>
+          </div>
+          <div class="inv-foot"><small>${r.has ? `بالمجمدة (غير منزّل): <b style="color:${r.s <= r.c.min ? "#b3261e" : "var(--ink)"}">${nf(Math.max(0, r.s))} ${esc(r.c.piece)}</b>${r.s <= r.c.min ? " · قليل، اشتري" : ""}` : `«عدنا اليوم» = البايت + اللي نزّلتوه. إذا تريد تعرف شگد بالمجمدة، سجّل شراء ${esc(r.n)} من المشتريات.`}</small>
+            <div class="acts"><button class="btn btn-red btn-sm" data-iv="goCook">التنزيل</button>
+            ${r.has ? `<button class="btn btn-ghost btn-sm" data-iv="form" data-k="count" data-v="${esc(r.n)}">عدّيته بإيدي</button>` : ""}</div></div>
+        </div>`; }
+      return `<div class="card inv-card">
         <div class="inv-head"><strong>${esc(r.n)}</strong><span class="tag" style="background:${r.st[2]};color:${r.st[1]}">${r.st[0]}</span></div>
         <div class="inv-nums">
-          <div><small>الموجود</small><b style="${r.has && r.s <= r.c.min ? "color:#b3261e" : ""}">${r.has ? nf(Math.max(0, r.s)) : "—"}</b><small>${esc(r.c.piece)}${(() => { const u = (PITEMS.find(i => i.name === r.n) || {}).unit; if(!r.has || r.c.per <= 1 || !u || u === r.c.piece || r.s < r.c.per) return ""; const a = Math.floor(r.s / r.c.per), b = Math.round(r.s - a * r.c.per); return `<br>${ar(a)} ${esc(u)}${b ? " و" + ar(b) : ""}`; })()}</small></div>
+          <div><small>الموجود</small><b style="${r.has && r.s <= r.c.min ? "color:#b3261e" : ""}">${r.has ? nf(Math.max(0, r.s)) : "—"}</b><small>${esc(r.c.piece)}${unitTxt(r)}</small></div>
           <div><small>صرفنا اليوم</small><b>${nf(r.tUse)}</b><small>${esc(r.c.piece)}</small></div>
           <div><small>يكفي</small><b>${r.has && r.use > 0 && r.s > 0 ? ar(Math.floor(r.s / r.use)) : "—"}</b><small>يوم</small></div>
         </div>
-        <div class="inv-foot"><small>${LINK_TXT[r.c.link] || "الصرف تسجّله إنت بزر «صرفنا»"}</small>
-          <div class="acts">${r.c.link ? "" : `<button class="btn btn-red btn-sm" data-iv="form" data-k="use" data-v="${esc(r.n)}">صرفنا</button>`}
+        <div class="inv-foot"><small>${!r.has ? `ما نعرف شگد عدنا لأن ما انسجّل شراء. سجّل الشراء من «المشتريات»، أو دوس «عدّيته بإيدي» واكتب الموجود.` : (LINK_TXT[r.c.link] || "الصرف تسجّله إنت بزر «صرفنا»")}</small>
+          <div class="acts">${r.c.link || !r.has ? "" : `<button class="btn btn-red btn-sm" data-iv="form" data-k="use" data-v="${esc(r.n)}">صرفنا</button>`}
           <button class="btn btn-ghost btn-sm" data-iv="form" data-k="count" data-v="${esc(r.n)}">عدّيته بإيدي</button></div></div>
-      </div>`).join("")}</div>`;
+      </div>`; };
+    body = `${low.length ? `<div class="card" style="padding:12px 16px;margin-bottom:14px;background:#f8e6e2;border-color:#e8c4bb;line-height:1.8">
+        <b style="color:#b3261e">لازم تشتري:</b> ${low.map(r => esc(r.n)).join("، ")}</div>` : ""}
+      <div class="inv-grid">${rows.map(card).join("")}</div>`;
   } else if(invTab === "set"){
     const stp = (k, v, label) => `<div class="list-row"><div class="grow"><strong>${label}</strong></div>
       <div class="stepper" style="width:150px"><button class="st-b" data-ivs="${k}" data-v="-1">−</button><input class="field" value="${ar(v)}" readonly style="text-align:center"><button class="st-b" data-ivs="${k}" data-v="1">+</button></div></div>`;
@@ -2108,7 +2125,7 @@ function renderInventory(){
           ${r.real != null ? `<div style="font-size:12.5px;margin-top:6px;color:${r.real < r.left - 0.01 ? "#b3261e" : "var(--muted)"}">عدّيت ${nf(r.real)}${r.real < r.left - 0.01 ? ` · ناقص ${nf(r.left - r.real)} عن المفروض` : ""} · هذا اللي يبات لباجر</div>` : ""}
         </div></div>`; };
     body = `<div class="card" style="padding:12px 16px;margin-bottom:14px;font-size:13px;line-height:1.9;color:var(--muted)">
-        كل يوم الصبح دوس <b style="color:var(--ink)">شگد نزّلتوا</b> دجاج ولحم. المبيوع يطلع وحده من الكاشير، والباقي يبات لباجر وحده.</div>
+        كل يوم الصبح دوس <b style="color:var(--ink)">شگد نزّلتوا</b> دجاج ولحم (مثلاً ٦٠ دجاجة). كل طلب بالكاشير ينقص من «الباقي» وحده: الربع ربع دجاجة، النص نص، الكاملة دجاجة. واللي يبقى آخر الليل يبات لباجر.</div>
       <div class="two">${box("chicken")}${box("lamb")}</div>
       <div class="card" style="margin-top:14px"><div class="card-title"><strong>الأيام اللي فاتت</strong></div>
         <div class="table-wrap"><table class="table"><tr><th>اليوم</th><th>دجاج نزّلنا</th><th>انباع</th><th>بات</th><th>لحم نزّلنا</th><th>انباع</th><th>بات</th></tr>
@@ -2173,6 +2190,7 @@ document.addEventListener("click", e => {
   const today = dk(new Date()), now = new Date().toISOString();
   switch(b.dataset.iv){
     case "form": openInvForm(b.dataset.k, b.dataset.v); break;
+    case "goCook": invTab = "cook"; renderInventory(); window.scrollTo({top:0}); break;
     case "saveForm": { const f = invForm, c = invCfg(f.name);
       if(f.kind === "set"){ c.per = numIn("ivPer") || 1; c.min = numIn("ivMin"); if(f.piece) c.piece = f.piece; }
       let msg = "انسجّل";
@@ -2497,7 +2515,7 @@ document.addEventListener("change", e => {
 function homeAlerts(){
   const today = dk(new Date()), y = prevDay(today), al = [];
   try{
-    const low = PITEMS.filter(i => { const c = invCfg(i.name); return invEvents(i.name).length && invStock(i.name) <= c.min; }).map(i => i.name);
+    const low = PITEMS.filter(i => { const c = invCfg(i.name); return invEvents(i.name).some(e => e.q > 0 || e.set) && invStock(i.name) <= c.min; }).map(i => i.name);
     if(low.length) al.push(["لازم تشتري: " + low.join("، "), "inventory"]);
     if(new Date().getHours() >= 11 && !COOK[today]?.chicken?.down) al.push(["ما انسجّل تنزيل الدجاج اليوم", "inventory", () => { invTab = "cook"; }]);
     if(ordersOn(y).length && !RECON[y]) al.push(["ما انسوّت مطابقة الدخل لليوم السابق", "final", () => { finMode = "recon"; finP = "day"; finOff = -1; }]);
