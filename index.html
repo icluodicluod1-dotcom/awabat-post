@@ -286,6 +286,12 @@ main{overflow-x:hidden}
 .cart{position:sticky;top:20px;display:flex;flex-direction:column;max-height:calc(100vh - 40px);overflow:hidden}
 .cart-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .cart-head strong{font-size:16px}
+.who-chip{display:block;border:0;background:none;padding:2px 0 0;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;text-align:right}
+.who-chip b{color:var(--red)}.who-chip u{color:var(--muted);margin-inline-start:4px;font-size:11.5px}
+.who-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:50vh;overflow:auto}
+.who-b{border:1.5px solid var(--rose);background:#fff;border-radius:14px;padding:12px 10px;font:inherit;cursor:pointer;text-align:center;box-shadow:0 3px 0 #e6d7ca}
+.who-b strong{display:block;font-size:15px}.who-b small{color:var(--muted);font-size:11.5px}
+.who-b.on,.who-b:hover{border-color:var(--red);background:#fff7f4}
 .otype{display:flex;gap:4px;padding:4px;border:1.5px solid var(--rose);border-radius:999px;margin:14px 18px 0}
 .otype button{flex:1;border:0;background:transparent;border-radius:999px;padding:8px 4px;font-size:13px;color:var(--muted)}
 .otype button.active{background:var(--red);color:var(--cream);font-weight:600}
@@ -433,7 +439,28 @@ main{overflow-x:hidden}
 .del-fields.show{display:grid}
 .del-fields .full{grid-column:1/-1}
 .del-fields .full:empty{display:none}
-.stock-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;align-items:stretch}
+.stock-strip{margin:0 0 12px}
+.sk-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sk{background:var(--card);border:1.5px solid #cfe5d6;border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;grid-template-areas:"top top" "big btn" "det det";gap:4px 10px;align-items:center}
+.sk-top{grid-area:top;display:flex;justify-content:space-between;align-items:center}
+.sk-top b{font-size:14.5px}
+.sk-st{font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:999px;background:#e7f2ea;color:#1f5a35}
+.sk-big{grid-area:big;display:flex;align-items:baseline;gap:6px}
+.sk-big strong{font-size:30px;font-weight:800;line-height:1.1;color:#1f5a35}
+.sk-big small{color:var(--muted);font-size:12.5px}
+.sk-det{grid-area:det;font-size:11.5px;color:var(--muted)}
+.sk-btn{grid-area:btn}
+.sk.low{border-color:#e8c77a}.sk.low .sk-st{background:#fbf0d9;color:#8a5a00}.sk.low .sk-big strong{color:#8a5a00}
+.sk.out{border-color:#e8b4a8}.sk.out .sk-st{background:#f8e6e2;color:#b3261e}.sk.out .sk-big strong{color:#b3261e}
+.sk.none{border-color:var(--line)}.sk.none .sk-st{background:var(--cream-2);color:var(--muted)}.sk.none .sk-big strong{color:var(--muted)}
+.sk-others{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px;align-items:stretch}
+.sk-others::-webkit-scrollbar{display:none}
+.sk-big strong,.sk-big small{white-space:nowrap}
+@media(max-width:600px){
+  .sk{grid-template-columns:1fr;grid-template-areas:"top" "big" "det" "btn";padding:10px 12px}
+  .sk-big strong{font-size:24px}
+  .sk-btn{width:100%;margin-top:4px}
+}
 .stock-strip:empty{display:none}
 .stock-strip::-webkit-scrollbar{display:none}
 .ss-t{flex:none;align-self:center;font-size:12px;font-weight:700;color:var(--muted);padding:0 2px 0 6px}
@@ -794,7 +821,7 @@ main{overflow-x:hidden}
 
         <div class="card cart" id="cart">
           <div class="cart-head">
-            <strong>الطلب الحالي</strong>
+            <div><strong>الطلب الحالي</strong><button class="who-chip" data-pickwho="1" hidden></button></div>
             <button class="btn btn-ghost btn-sm" id="clearCart">تفريغ</button>
           </div>
           <div class="otype" id="otype">
@@ -1117,7 +1144,7 @@ function renderHome(){
     <div class="list-row">
       <div class="no num">${ar(o.no)}</div>
       <div class="grow"><strong>${esc(o.lines.map(l => ar(l.qty)+"× "+lineName(l)).join("، "))}</strong>
-        <small>${timeOf(o.time)} · ${o.type}${o.ref ? " · " + esc(o.ref) : ""} · ${o.pay || "نقد"}</small></div>
+        <small>${timeOf(o.time)} · ${o.type}${o.ref ? " · " + esc(o.ref) : ""} · ${o.pay || "نقد"}${o.cashier ? " · " + esc(o.cashier) : ""}</small></div>
       ${statusTag(o.status)}
       <div class="amt num">${money(o.total)}</div>
     </div>`).join("")
@@ -1146,17 +1173,37 @@ let activeCat = MENU[0].id;
 let orderType = "صالة";
 let payType = "نقد";
 
-/* شريط الكاشير: شگد باقي من الدجاج واللحم وباقي المواد */
+/* لوحة الباقي بالكاشير: الدجاج واللحم دايماً ظاهرين (من أمس + التنزيل − المبيوع)، وتحتها باقي المواد */
 function renderStockStrip(){
   const el = $("stockStrip"); if(!el) return;
-  const today = dk(new Date()), items = [];
+  const today = dk(new Date()), others = [];
+  let meats = "";
   try{
-    ["chicken","lamb"].forEach(m => { const d = meatDay(today, m); if(d.c || d.d) items.push([MEATS[m].item, Math.max(0, d.left), MEATS[m].p, d.left <= 0 ? "out" : d.left <= (m === "chicken" ? 5 : 2) ? "low" : ""]); });
+    meats = ["chicken","lamb"].map(m => {
+      const d = meatDay(today, m), has = d.c || d.d, left = Math.max(0, d.left), M = MEATS[m];
+      const cl = !has ? "none" : left <= 0 ? "out" : left <= (m === "chicken" ? 5 : 2) ? "low" : "";
+      return `<div class="sk ${cl}">
+        <div class="sk-top"><b>${M.n}</b><span class="sk-st">${!has ? "لم يُسجَّل التنزيل" : left <= 0 ? "خلص" : cl === "low" ? "قليل" : "متوفر"}</span></div>
+        <div class="sk-big"><strong class="num">${has ? nf(left) : "—"}</strong><small>${M.p} باقي</small></div>
+        <div class="sk-det">من أمس ${nf(d.c)} · نزل اليوم ${nf(d.d)} · انباع ${nf(d.s)}</div>
+        <button class="btn btn-ghost btn-sm sk-btn" data-skdown="${m}">${d.d ? "+ تنزيل إضافي" : "سجّل التنزيل"}</button>
+      </div>`; }).join("");
     PITEMS.forEach(i => { const c = invCfg(i.name); if(c.link === "cook") return; const ev = invEvents(i.name); if(!ev.some(e => e.q > 0 || e.set)) return;
-      const v = invStock(i.name); items.push([i.name, Math.max(0, v), c.piece, v <= 0 ? "out" : v <= c.min ? "low" : ""]); });
+      const v = invStock(i.name); others.push([i.name, Math.max(0, v), c.piece, v <= 0 ? "out" : v <= c.min ? "low" : ""]); });
   }catch(e){}
-  el.innerHTML = items.length ? `<span class="ss-t">الباقي</span>` + items.map(([n,v,p,cl]) => `<span class="ss-i ${cl}"><b>${nf(v)}</b> ${esc(p)}<small>${esc(n)}</small></span>`).join("") : "";
+  el.innerHTML = `<div class="sk-row">${meats}</div>` + (others.length ? `<div class="sk-others"><span class="ss-t">باقي المواد</span>${others.map(([n,v,p,cl]) => `<span class="ss-i ${cl}"><b>${nf(v)}</b> ${esc(p)}<small>${esc(n)}</small></span>`).join("")}</div>` : "");
 }
+/* تسجيل التنزيل من الكاشير مباشرة: أول مرة يسجّل العدد، وبعدها يضيف عليه */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-skdown]"); if(!b) return;
+  const m = b.dataset.skdown, M = MEATS[m], today = dk(new Date()), v = ((COOK[today] ||= {})[m] ||= {}), first = !v.down;
+  askName(first ? `كم ${M.p} نزلت اليوم؟` : `كم ${M.p} نزلت زيادة؟ (المسجّل ${nf(v.down)})`, "العدد", x => {
+    const n = parseFloat(String(x).replace(/[٠-٩]/g, d => AR.indexOf(d)));
+    if(isNaN(n) || n <= 0) return toast("اكتب رقماً صحيحاً");
+    v.down = (v.down || 0) + n; saveInv(); toast(`تم: نزل ${nf(v.down)} ${M.p} من ${M.n}`); renderStockStrip();
+  });
+});
+
 /* الكاشير: كل المنيو بشاشة وحدة. كل حجم زر لحاله، بدون تنقّل بين الأقسام */
 function renderCashier(){
   renderAttAsk(); renderStockStrip();
@@ -1191,6 +1238,10 @@ const onAdd = e => {
   const [id, i] = b.dataset.add.split("|");
   const it = MENU.flatMap(c => c.items).find(x => x.id === id);
   if(!it) return; if(it.out) return toast(it.name + " نفد اليوم");
+  try{ const m = (id === "mandi-chicken" || id === "bukhari-chicken") ? "chicken" : id === "lamb-mandi" ? "lamb" : null;
+    if(m){ const d = meatDay(dk(new Date()), m), need = (m === "chicken" ? CHICKEN : LAMB)[it.sizes[+i].s] || 0,
+      inCart = CART.filter(l => (m === "chicken" ? /^(mandi|bukhari)-chicken\|/ : /^lamb-mandi\|/).test(l.key)).reduce((s,l) => s + ((m === "chicken" ? CHICKEN : LAMB)[l.size] || 0) * l.qty, 0);
+      if((d.c || d.d) && d.left - inCart - need < 0) toast(`تنبيه: ${MEATS[m].n} الباقي ${nf(Math.max(0, d.left - inCart))} ${MEATS[m].p} فقط`); } }catch(e){}
   const z = it.sizes[+i];
   const key = id + "|" + i;
   const ex = CART.find(l => l.key === key);
@@ -1284,7 +1335,7 @@ $("submitOrder").onclick = () => {
     type: orderType,
     ref: $("cRef").value.trim(),
     note: $("cNote").value.trim(),
-    customer, driver, pay: payType,
+    customer, driver, pay: payType, cashier: whoName(),
     lines: CART.map(l => ({...l})),
     subtotal: t.sub, discount: t.disc, total: t.total,
     status: "done"
@@ -1304,7 +1355,7 @@ function showReceipt(o){
     ${o.customer ? `<div class="r-meta" style="display:block;color:var(--ink);line-height:1.8">${o.customer.name ? "الزبون: " + esc(o.customer.name) + "<br>" : ""}الهاتف: ${ltr(ar(esc(o.customer.phone)))}${o.customer.address ? "<br>" + esc(o.customer.address) : ""}${o.driver ? "<br>الدلفري: " + esc(o.driver) : ""}</div>` : ""}
     <table>${o.lines.map(l => `<tr><td>${ar(l.qty)} × ${lineName(l)}</td><td class="num">${money(l.price*l.qty)}</td></tr>`).join("")}
       ${o.discount ? `<tr><td>خصم</td><td class="num">− ${money(o.discount)}</td></tr>` : ""}</table>
-    <div class="r-meta"><span>الدفع: ${o.pay || "نقد"}</span></div>
+    <div class="r-meta"><span>الدفع: ${o.pay || "نقد"}</span>${o.cashier ? `<span>الكاشير: ${esc(o.cashier)}</span>` : ""}</div>
     <div class="r-total"><span>الإجمالي</span><span class="num">${money(o.total)} د.ع</span></div>
     ${o.note ? `<div class="r-foot">ملاحظة: ${esc(o.note)}</div>` : ""}
     <div class="r-foot">${WITH_MEAL}<br>شكراً لزيارتكم · بالعافية</div>`;
@@ -1362,7 +1413,7 @@ function renderOrders(){
     <tr><th>رقم</th><th>الوقت</th><th>النوع</th><th>الأصناف</th><th>الدفع</th><th>المبلغ</th><th>الحالة</th><th></th></tr>
     ${list.map(o => `<tr class="${o.status === "cancelled" ? "cancelled" : ""}">
       <td class="num"><b>${ar(o.no)}</b></td>
-      <td class="num">${oFilter === "all" ? dateOf(o.time) + " " : ""}${timeOf(o.time)}</td>
+      <td class="num">${oFilter === "all" ? dateOf(o.time) + " " : ""}${timeOf(o.time)}${o.cashier ? `<br><small style="color:var(--muted)">${esc(o.cashier)}</small>` : ""}</td>
       <td>${o.type}${o.ref || o.customer ? "<br><small style='color:var(--muted)'>" + esc(o.ref || [o.customer.name || o.customer.phone, o.driver].filter(Boolean).join(" · ")) + "</small>" : ""}</td>
       <td class="items-cell">${o.lines.map(l => ar(l.qty) + "× " + lineName(l)).join("، ")}</td>
       <td>${(o.pay || "نقد") === "نقد" ? "نقد" : "ماستر"}</td>
@@ -2367,7 +2418,7 @@ let finMode = "report", rc = null;
 function rcFor(day){
   if(!rc || rc.day !== day){ const r = RECON[day];
     rc = r ? { day, open:r.open, totalIn: r.total != null ? String(r.total) : "", cardIn:r.cardIn ?? "", who:r.who || "", note:r.note || "", leave:r.leave ?? 0 }
-           : { day, open: RECON[prevDay(day)]?.leave ?? 0, totalIn:"", cardIn:"", who:"", note:"" }; }
+           : { day, open: RECON[prevDay(day)]?.leave ?? 0, totalIn:"", cardIn:"", who: WHO || "", note:"" }; }
   return rc;
 }
 function renderRecon(day){
@@ -2686,8 +2737,24 @@ document.addEventListener("click", e => { const r = e.target.closest("[data-aler
 /* =====================================================================
    القفل والرقم السري: المالك يدخل لكل الأقسام، الكاشير بس للكاشير والطلبات
    ===================================================================== */
-const CASHIER_PAGES = ["cashier", "orders", "spend", "drivers"];
+const CASHIER_PAGES = ["cashier", "orders", "inventory", "spend", "drivers"];
 let ROLE = sessionStorage.getItem("bawabat.role") || null;
+/* اسم الكاشير اللي شغّال هسه: يختاره بعد الرقم السري، ويبين فوق وبكل طلب ووصل */
+let WHO = sessionStorage.getItem("bawabat.who") || "";
+const whoName = () => WHO || (ROLE === "owner" ? "المالك" : "");
+function setWho(n){ WHO = n || ""; if(WHO) sessionStorage.setItem("bawabat.who", WHO); else sessionStorage.removeItem("bawabat.who"); buildNav(); if(location.hash.slice(1) === "cashier") renderCart(); }
+function pickWho(force){
+  const list = EMPS.filter(e => e.active !== false).sort((a,b) => (b.role === "كاشير") - (a.role === "كاشير"));
+  if(!list.length) return;
+  $("printBtn").style.display = "none";
+  $("receipt").innerHTML = `<h3 style="margin:0 0 4px">منو على الكاشير؟</h3><p class="small" style="color:var(--muted);margin:0 0 12px">اختر اسمك، يبين بكل طلب تسجّله</p>
+    <div class="who-grid">${list.map(e => `<button class="who-b ${e.name === WHO ? "on" : ""}" data-who="${esc(e.name)}"><strong>${esc(e.name)}</strong><small>${esc(e.role)}</small></button>`).join("")}</div>`;
+  $("receiptOverlay").classList.add("show");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-who]"); if(b){ setWho(b.dataset.who); $("receiptOverlay").classList.remove("show"); $("printBtn").style.display = ""; toast("الكاشير: " + b.dataset.who); return; }
+  if(e.target.closest("[data-pickwho]")) pickWho(true);
+});
 const hashPin = async p => { const t = "bawabat|" + p;
   try{ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join(""); }
   catch(e){ let h = 5381; for(const ch of t) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0; return "h" + h; } };
@@ -2702,7 +2769,8 @@ function buildNav(){
     + (ROLE === "owner" ? `<button id="moreBtn">${icon("dots")}<span>المزيد</span></button>` : "")
 ;
   if($("moreBtn")) $("moreBtn").onclick = () => { $("moreSheet").classList.add("open"); $("sheetDim").classList.add("show"); };
-  document.querySelectorAll(".role-name").forEach(el => el.textContent = ROLE === "cashier" ? "الكاشير" : "المالك");
+  document.querySelectorAll(".role-name").forEach(el => el.textContent = ROLE === "cashier" ? (WHO ? "الكاشير · " + WHO : "الكاشير") : (WHO ? "المالك · " + WHO : "المالك"));
+  document.querySelectorAll(".who-chip").forEach(el => { el.innerHTML = `الكاشير: <b>${esc(whoName() || "—")}</b> <u>تبديل</u>`; el.hidden = !ROLE; });
 }
 
 let pinBuf = "", pinMode = "enter", pinFirst = "";
@@ -2734,10 +2802,12 @@ async function pinDone(final){
   pinWrong();
 }
 function unlock(role){
-  ROLE = role; sessionStorage.setItem("bawabat.role", role); $("lockScreen").classList.remove("show"); buildNav();
+  ROLE = role; sessionStorage.setItem("bawabat.role", role); $("lockScreen").classList.remove("show");
+  WHO = ""; sessionStorage.removeItem("bawabat.who"); buildNav();
   const k = location.hash.slice(1) || (role === "cashier" ? "cashier" : "home"); go(allowed(k) ? k : "cashier");
+  if(role === "cashier") setTimeout(() => pickWho());
 }
-function lockNow(){ ROLE = null; sessionStorage.removeItem("bawabat.role"); showLock("enter"); }
+function lockNow(){ ROLE = null; WHO = ""; sessionStorage.removeItem("bawabat.role"); sessionStorage.removeItem("bawabat.who"); showLock("enter"); }
 document.addEventListener("click", e => {
   if(e.target.closest("[data-lock]")) return lockNow();
   const k = e.target.closest("[data-pk]"); if(!k) return;
