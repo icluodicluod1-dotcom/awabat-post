@@ -3029,14 +3029,16 @@ async function pushAll(){
   if(changed) afterRemote();
   if(pending.size && !syncErr) schedulePush();
 }
-/* يرجع true إذا الجهاز تصفّر بسبب تصفير صار من جهاز ثاني */
+/* يرجع true إذا الجهاز تصفّر بسبب تصفير صار من جهاز ثاني.
+   أي جهاز بيه طلبات أو حسابات أقدم من وقت التصفير يتصفر، حتى لو سبق وشاف علامة التصفير */
 function handleReset(stamp){
-  if(!stamp || stamp === meta.get("resetSeen", null)) return false;
+  if(!stamp) return false;
   meta.set("resetSeen", stamp);
-  const lastOrder = (readLocal("orders") || []).map(o => o.time || "").sort().pop() || "";
-  if(lastOrder && lastOrder > stamp) return false; /* بياناته أحدث من التصفير */
+  const old = x => x && typeof x === "object" && (x.time ? x.time < stamp : (x.day && x.day < stamp.slice(0,10)));
+  const stale = ["orders","ledger","purchases","expenses","withdrawals","ownerIn","invMoves","supPays2"].some(k => (readLocal(k) || []).some(old));
+  if(!stale) return false;
   wipeLocalForReset(); meta.set("resetSeen", stamp);
-  toast("تم تصفير النظام من جهاز آخر"); setTimeout(() => location.reload(), 800);
+  toast("تم تصفير النظام"); setTimeout(() => location.reload(), 800);
   return true;
 }
 function applyRows(rows){
@@ -3144,7 +3146,7 @@ document.addEventListener("click", async e => {
 });
 
 window.__syncReady = true;
-fixWages();
+if(!handleReset(meta.get("resetSeen", null))) fixWages();
 
 /* ---------- تشغيل ---------- */
 $("todayPill").textContent = new Date().toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long"});
