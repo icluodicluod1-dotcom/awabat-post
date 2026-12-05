@@ -289,6 +289,18 @@ main{overflow-x:hidden}
 .who-chip{display:block;border:0;background:none;padding:2px 0 0;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;text-align:right}
 .who-chip b{color:var(--red)}.who-chip u{color:var(--muted);margin-inline-start:4px;font-size:11.5px}
 .chip-tool{border-style:dashed}
+.chip .trk{font-style:normal;font-size:10px;background:#e7f2ea;color:#1f5a35;border-radius:999px;padding:1px 6px;margin-inline-start:4px}
+.chip.on .trk{background:#ffffff33;color:#fff}
+.pu-note{font-size:12px;color:var(--muted);margin-top:6px}
+.mg-item{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+.mg-item.on{border-color:#cfe5d6;background:#fbfdfb}
+.mg-top{display:flex;align-items:center;gap:8px}.mg-top b{flex:1;font-size:14.5px}
+.mg-tg{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.mg-tg input{width:17px;height:17px;accent-color:var(--red)}
+.mg-sub{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.mg-sub label{display:inline-flex;align-items:center;gap:6px}
+.mg-sub .field{width:auto;padding:4px 8px;font-size:13px;height:30px}
+.mg-num{width:70px!important;text-align:center}.mg-txt{width:80px!important}
 .mg-list{display:grid;gap:6px;max-height:45vh;overflow:auto}
 .mg-row{display:grid;grid-template-columns:1fr 130px auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .mg-row .field{padding:6px 10px;font-size:13px}
@@ -494,6 +506,16 @@ main{overflow-x:hidden}
 .reset-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:860px){ .reset-steps{grid-template-columns:1fr} }
 .kind-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.sform{padding:6px 18px 18px;display:grid;gap:0;counter-reset:st}
+.sform > div{padding:14px 0;border-bottom:1px dashed var(--line)}
+.sform > div:last-of-type{border-bottom:0}
+.sform > .btn{margin-top:6px}
+.fs{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--ink)}
+.fs::before{counter-increment:st;content:counter(st);width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;display:grid;place-items:center;flex:none}
+.sform .chips-row,.sform .stepper,.sform .seg{margin-top:8px!important}
+.ed-grid{display:grid;gap:10px}
+.ed-row{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.ed-row .field{padding:8px 10px}
 .kind-pick button{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;text-align:right;display:flex;flex-direction:column;gap:4px;cursor:pointer}
 .kind-pick button b{font-size:16px;color:var(--ink)}
 .kind-pick button small{font-size:12px;color:var(--muted);line-height:1.6}
@@ -1204,7 +1226,7 @@ function renderStockStrip(){
         <div class="sk-det">من أمس ${nf(d.c)} · نزل اليوم ${nf(d.d)} · انباع ${nf(d.s)}</div>
         <button class="btn btn-ghost btn-sm sk-btn" data-skdown="${m}">${d.d ? "+ تنزيل إضافي" : "سجّل التنزيل"}</button>
       </div>`; }).join("");
-    PITEMS.forEach(i => { const c = invCfg(i.name); if(c.link === "cook") return; const ev = invEvents(i.name); if(!ev.some(e => e.q > 0 || e.set)) return;
+    PITEMS.forEach(i => { const c = invCfg(i.name); if(c.link === "cook" || !c.track) return; const ev = invEvents(i.name); if(!ev.some(e => e.q > 0 || e.set)) return;
       const v = invStock(i.name); others.push([i.name, Math.max(0, v), c.piece, v <= 0 ? "out" : v <= c.min ? "low" : ""]); });
   }catch(e){}
   el.innerHTML = `<div class="sk-row">${meats}</div>` + (others.length ? `<div class="sk-others"><span class="ss-t">باقي المواد</span>${others.map(([n,v,p,cl]) => `<span class="ss-i ${cl}"><b>${nf(v)}</b> ${esc(p)}<small>${esc(n)}</small></span>`).join("")}</div>` : "");
@@ -1881,22 +1903,22 @@ function renderExpenses(){
     const list = EXPS.filter(x => x.day === today).slice().reverse();
     body = `<div class="two">
       <div class="card"><div class="card-title"><strong>مصروف جديد</strong></div>
-        <div style="padding:14px 18px;display:grid;gap:12px">
-          <div><small style="color:var(--muted)">النوع</small>
+        <div class="sform">
+          <div><span class="fs">نوع المصروف</span>
             <div class="chips-row" style="margin-top:6px">${EXP_TYPES.map(t => `<button class="chip ${t === expType ? "on" : ""}" data-ex="type" data-v="${esc(t)}">${esc(t)}</button>`).join("")}
-              <button class="chip" data-ex="newType">+ نوع جديد</button></div></div>
-          <div><small style="color:var(--muted)">المبلغ</small>
+              <button class="chip" data-ex="newType">+ نوع</button><button class="chip chip-tool" data-ex="manageTypes">تعديل الأنواع</button></div></div>
+          <div><span class="fs">المبلغ</span>
             <div class="chips-row" style="margin-top:6px">${[1000,2500,5000,10000,25000,50000].map(v => `<button class="chip" data-fill="exAmt" data-v="${v}">${money(v)}</button>`).join("")}</div>
             <input class="field" id="exAmt" inputmode="numeric" placeholder="أو اكتب المبلغ" style="margin-top:8px"></div>
-          <div><small style="color:var(--muted)">من أين دفعت؟</small>
+          <div><span class="fs">من أين دفعت؟</span>
             <div class="seg" style="max-width:none;margin-top:6px">${[["قاصة","من دخل المطعم"],["جيبي","من جيبي"]].map(([k,t]) => `<button data-ex="src" data-v="${k}" class="${exSrc === k ? "active" : ""}">${t}</button>`).join("")}</div></div>
-          <input class="field" id="exNote" placeholder="ملاحظة (اختياري)">
+          <div><span class="fs">ملاحظة (اختياري)</span><input class="field" id="exNote" placeholder="مثلاً: فاتورة شهر 12" style="margin-top:6px"></div>
           <button class="btn btn-red" data-ex="add">تسجيل ${esc(expType)}</button>
         </div></div>
       <div class="card"><div class="card-title"><strong>مصاريف اليوم</strong><b>${money(list.reduce((s,x) => s + x.amount, 0))} د.ع</b></div>
         ${list.length ? list.map(x => `<div class="list-row"><div class="no">${expIcon(x.cat)}</div>
           <div class="grow"><strong>${esc(x.cat)}</strong><small>${timeOf(x.time)}${x.src === "جيبي" ? " · من جيبي" : ""}${x.note ? " · " + esc(x.note) : ""}</small></div>
-          <div class="amt">${money(x.amount)}</div><button class="x-del" data-ex="del" data-id="${x.id}" title="حذف">×</button></div>`).join("") : emptyBox("لا توجد مصاريف اليوم", "")}</div>
+          <div class="amt">${money(x.amount)}</div><button class="btn btn-ghost btn-sm" data-edit="exp" data-id="${x.id}">تعديل</button><button class="x-del" data-ex="del" data-id="${x.id}" title="حذف">×</button></div>`).join("") : emptyBox("لا توجد مصاريف اليوم", "")}</div>
     </div>`;
   } else if(expTab === "month"){
     const list = EXPS.filter(x => x.day.slice(0,7) === expMonth);
@@ -1916,7 +1938,7 @@ function renderExpenses(){
       </div>
       <div class="sec-title"><h3>كل مصاريف الشهر</h3><span class="rule"></span></div>
       <div class="card table-wrap">${list.length ? `<table class="table"><tr><th>اليوم</th><th>النوع</th><th>ملاحظة</th><th>المبلغ</th><th></th></tr>
-        ${list.slice().reverse().map(x => `<tr><td>${ltr(ar(x.day.slice(5).split("-").reverse().join("/")))}</td><td>${esc(x.cat)}</td><td style="color:var(--muted)">${esc(x.note || "")}</td><td><b>${money(x.amount)}</b></td><td><button class="x-del" data-ex="del" data-id="${x.id}">×</button></td></tr>`).join("")}</table>` : emptyBox("لا يوجد", "")}</div>`;
+        ${list.slice().reverse().map(x => `<tr><td>${ltr(ar(x.day.slice(5).split("-").reverse().join("/")))}</td><td>${esc(x.cat)}</td><td style="color:var(--muted)">${esc(x.note || "")}</td><td><b>${money(x.amount)}</b></td><td><button class="btn btn-ghost btn-sm" data-edit="exp" data-id="${x.id}">تعديل</button><button class="x-del" data-ex="del" data-id="${x.id}">×</button></td></tr>`).join("")}</table>` : emptyBox("لا يوجد", "")}</div>`;
   } else if(expTab === "draw"){
     body = drawsHTML();
   } else {
@@ -1948,6 +1970,7 @@ document.addEventListener("click", e => {
   switch(b.dataset.ex){
     case "type": expType = b.dataset.v; renderExpenses(); break;
     case "src": exSrc = b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); break;
+    case "manageTypes": manageExpTypes(); break;
     case "newType": askName("نوع مصروف جديد", "مثلاً: أكياس، مناديل", n => { if(!EXP_TYPES.includes(n)) EXP_TYPES.push(n); expType = n; saveExp(); renderExpenses(); }); break;
     case "add": { const amount = toNum($("exAmt").value); if(!amount) return toast("اختر المبلغ");
       EXPS.push({ id:"x" + Date.now().toString(36), day: today, time: new Date().toISOString(), cat: expType, amount, note: $("exNote").value.trim(), src: exSrc });
@@ -2087,47 +2110,33 @@ function renderPurchases(){
   const tabs = [["new","فاتورة جديدة"],["log","السجل"],["sup","الموردين"]];
   let body = "";
   if(purTab === "new"){
-    const it = PITEMS.find(i => i.name === pItem) || {}, last = lastPur(pItem);
-    if(pUnit !== "" && !PUR_UNITS.includes(pUnit)) pUnit = it.unit === "" ? "" : ((last && last.unit) || it.unit || PUR_UNITS[0]);
-    if(pUnit && !PUR_UNITS.includes(pUnit)) pUnit = "";
-    const NOU = pUnit === "";
+    const it = PITEMS.find(i => i.name === pItem) || {}, last = lastPur(pItem), TR = pItem && tracked(pItem), c = pItem ? invCfg(pItem) : {};
+    const bu = it.unit && it.unit !== c.piece ? it.unit : c.piece; /* يشتري بالصندوق/الكارتون، أو بالحبة */
     const todayList = PURS.filter(x => x.day === today).slice().reverse();
     body = `<div class="two">
       <div class="card"><div class="card-title"><strong>فاتورة شراء</strong></div>
-        <div style="padding:14px 18px;display:grid;gap:12px">
-          <div><small style="color:var(--muted)">المادة</small>
-            <div class="chips-row" style="margin-top:6px">${PITEMS.map(i => `<button class="chip ${i.name === pItem ? "on" : ""}" data-pu="item" data-v="${esc(i.name)}">${esc(i.name)}</button>`).join("")}
-              <button class="chip" data-pu="newItem">+ مادة</button><button class="chip chip-tool" data-pu="manage">تعديل المواد والوحدات</button></div></div>
-          ${last && last.unit && last.qty ? `<div style="font-size:12.5px;color:var(--muted);background:var(--cream-2);border-radius:10px;padding:8px 12px">آخر مرة: ${ar(last.qty)} ${esc(last.unit)} بـ ${money(last.total)} · ال${esc(last.unit)} بـ <b style="color:var(--ink)">${money(last.total / last.qty)}</b>${last.supplier ? " · من " + esc(last.supplier) : ""}</div>` : ""}
-          <div><small style="color:var(--muted)">وحدة الشراء (اختياري)</small>
-            <div class="chips-row" style="margin-top:6px"><button class="chip ${NOU ? "on" : ""}" data-pu="unit" data-v="">بدون وحدة</button>${PUR_UNITS.map(u => `<button class="chip ${u === pUnit ? "on" : ""}" data-pu="unit" data-v="${esc(u)}">${esc(u)}</button>`).join("")}
-              <button class="chip" data-pu="newUnit">+ إضافة</button></div></div>
-          ${NOU ? `<div><small style="color:var(--muted)">المبلغ المدفوع</small>
-            <input class="field" id="puTotal" inputmode="numeric" placeholder="كم دفعت؟" style="margin-top:4px;font-size:18px;font-weight:700;text-align:center">
-            <div class="chips-row" style="margin-top:6px">${[1000,2000,5000,10000,25000].map(v => `<button class="chip" data-pu="setT" data-v="${v}">${money(v)}</button>`).join("")}</div>
-            <input class="field" id="puQty" inputmode="decimal" placeholder="الكمية (اختياري)" style="margin-top:8px"></div>` : ""}
-          ${NOU ? "" : (() => { const W = isWeight(pUnit), lu = last && last.unit === pUnit ? Math.round(last.total / last.qty) : "";
-            return `<div><small style="color:var(--muted)">${W ? `الوزن بالـ${esc(pUnit)} (اكتبه، مثلاً 2.5)` : `العدد (كم ${esc(pUnit)})`}</small>
-            ${W ? `<input class="field" id="puQty" value="" inputmode="decimal" placeholder="اكتب الوزن" style="margin-top:6px;font-size:18px;font-weight:700;text-align:center">
-                   <div class="chips-row" style="margin-top:6px">${[0.5,1,2,3,5,10].map(v => `<button class="chip" data-pu="setq" data-v="${v}">${v} ${esc(pUnit)}</button>`).join("")}</div>`
-                : `<div class="stepper"><button class="st-b" data-pu="qty" data-v="-1">−</button><input class="field" id="puQty" value="1" inputmode="numeric" style="font-size:18px;font-weight:700"><button class="st-b" data-pu="qty" data-v="1">+</button></div>
-                   <div class="chips-row" style="margin-top:6px">${[1,2,3,5,10,20].map(v => `<button class="chip" data-pu="setq" data-v="${v}">${v}</button>`).join("")}</div>`}</div>
-          <div><small style="color:var(--muted)">سعر الـ${esc(pUnit)} الواحد <span id="puHint"></span></small>
-            <input class="field" id="puUnitPrice" inputmode="numeric" placeholder="سعر الـ${esc(pUnit)}" value="${lu}" style="margin-top:4px">
-            <div class="chips-row" style="margin-top:6px">${[-1000,-250,250,1000].map(v => `<button class="chip" data-pu="adj" data-v="${v}">${v > 0 ? "+" : "−"}${money(Math.abs(v))}</button>`).join("")}</div>
-            <input type="hidden" id="puTotal" value="">
-            <div class="pu-sum"><span>المجموع</span><b id="puSum">—</b></div></div>`; })()}
-          <div><small style="color:var(--muted)">المورد</small>
+        <div class="sform">
+          <div><span class="fs">شنو اشتريت؟</span>
+            <div class="chips-row" style="margin-top:6px">${PITEMS.map(i => `<button class="chip ${i.name === pItem ? "on" : ""}" data-pu="item" data-v="${esc(i.name)}">${esc(i.name)}${tracked(i.name) ? ' <i class="trk">عدد</i>' : ""}</button>`).join("")}
+              <button class="chip" data-pu="newItem">+ مادة</button><button class="chip chip-tool" data-pu="manage">تعديل المواد</button></div></div>
+          ${TR ? `<div><span class="fs">كم ${esc(bu)}؟</span>
+            <div class="stepper"><button class="st-b" data-pu="qty" data-v="-1">−</button><input class="field" id="puQty" value="1" inputmode="numeric" style="font-size:18px;font-weight:700"><button class="st-b" data-pu="qty" data-v="1">+</button></div>
+            <div class="pu-note" id="puPieces"></div></div>` : ""}
+          <div><span class="fs">المبلغ الكلي</span>
+            <input class="field" id="puTotal" inputmode="numeric" placeholder="كم دفعت؟" style="margin-top:4px;font-size:20px;font-weight:700;text-align:center">
+            <div class="chips-row" style="margin-top:6px">${[1000,5000,10000,25000,50000].map(v => `<button class="chip" data-pu="setT" data-v="${v}">${money(v)}</button>`).join("")}</div>
+            ${last ? `<div class="pu-note">آخر مرة: ${money(last.total)} د.ع${last.qty ? ` · ${ar(last.qty)} ${esc(last.unit || "")}` : ""}${last.supplier ? " · " + esc(last.supplier) : ""}</div>` : ""}</div>
+          <div><span class="fs">المورد (اختياري)</span>
             <div class="chips-row" style="margin-top:6px"><button class="chip ${!pSup ? "on" : ""}" data-pu="sup" data-v="">بدون</button>${SUPS.map(n => `<button class="chip ${n === pSup ? "on" : ""}" data-pu="sup" data-v="${esc(n)}">${esc(n)}</button>`).join("")}
               <button class="chip" data-pu="newSup">+ مورد</button></div></div>
-          <div><small style="color:var(--muted)">من أين دفعت؟</small>
+          <div><span class="fs">من أين دفعت؟</span>
             <div class="seg" style="max-width:none;margin-top:6px">${[["نقد","من الدخل"],["جيبي","من جيبي"],["دين","بالدين"]].map(([p,t]) => `<button data-pu="pay" data-v="${p}" class="${pPay === p ? "active" : ""}">${t}</button>`).join("")}</div></div>
           <button class="btn btn-red" data-pu="add">تسجيل الشراء</button>
         </div></div>
       <div class="card"><div class="card-title"><strong>مشتريات اليوم</strong><b>${money(todayList.reduce((s,x) => s + x.total, 0))} د.ع</b></div>
         ${todayList.length ? todayList.map(x => `<div class="list-row"><div class="no">${esc(x.item.slice(0,1))}</div>
           <div class="grow"><strong>${esc(x.item)}${qtyTxt(x)}</strong><small>${timeOf(x.time)}${x.supplier ? " · " + esc(x.supplier) : ""} · ${x.pay === "دين" ? "دين" : x.pay === "جيبي" ? "من جيبي" : "من الدخل"}</small></div>
-          <div class="amt">${money(x.total)}</div><button class="x-del" data-pu="del" data-id="${x.id}">×</button></div>`).join("") : emptyBox("لا توجد مشتريات اليوم", "")}</div>
+          <div class="amt">${money(x.total)}</div><button class="btn btn-ghost btn-sm" data-edit="pur" data-id="${x.id}">تعديل</button><button class="x-del" data-pu="del" data-id="${x.id}">×</button></div>`).join("") : emptyBox("لا توجد مشتريات اليوم", "")}</div>
     </div>`;
   } else if(purTab === "log"){
     const list = PURS.filter(x => x.day.slice(0,7) === pMonth);
@@ -2144,7 +2153,7 @@ function renderPurchases(){
           <div class="amt" style="text-align:left">${money(r.t)}${r.unit && r.q ? `<br><small style="color:var(--muted);font-weight:400">ال${esc(r.unit)} ${money(r.t / r.q)}</small>` : ""}</div></div>`).join("") : emptyBox("لا توجد مشتريات هذا الشهر", "")}</div>
       <div class="sec-title"><h3>كل فواتير الشهر</h3><span class="rule"></span></div>
       <div class="card table-wrap">${list.length ? `<table class="table"><tr><th>اليوم</th><th>المادة</th><th>الكمية</th><th>المورد</th><th>الدفع</th><th>المبلغ</th><th></th></tr>
-        ${list.slice().reverse().map(x => `<tr><td>${ltr(ar(x.day.slice(5).split("-").reverse().join("/")))}</td><td><b>${esc(x.item)}</b></td><td>${qtyTxt(x).replace(" · ", "") || "—"}</td><td>${esc(x.supplier || "—")}</td><td>${x.pay === "جيبي" ? "من جيبي" : x.pay === "دين" ? "دين" : "الدخل"}</td><td><b>${money(x.total)}</b></td><td><button class="x-del" data-pu="del" data-id="${x.id}">×</button></td></tr>`).join("")}</table>` : emptyBox("لا يوجد", "")}</div>`;
+        ${list.slice().reverse().map(x => `<tr><td>${ltr(ar(x.day.slice(5).split("-").reverse().join("/")))}</td><td><b>${esc(x.item)}</b></td><td>${qtyTxt(x).replace(" · ", "") || "—"}</td><td>${esc(x.supplier || "—")}</td><td>${x.pay === "جيبي" ? "من جيبي" : x.pay === "دين" ? "دين" : "الدخل"}</td><td><b>${money(x.total)}</b></td><td><button class="btn btn-ghost btn-sm" data-edit="pur" data-id="${x.id}">تعديل</button><button class="x-del" data-pu="del" data-id="${x.id}">×</button></td></tr>`).join("")}</table>` : emptyBox("لا يوجد", "")}</div>`;
   } else {
     const month = today.slice(0,7);
     body = `<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn btn-red btn-sm" data-pu="newSup">+ مورد جديد</button></div>
@@ -2161,10 +2170,12 @@ function renderPurchases(){
 const isWeight = u => ["كيلو","كغم","غرام","طن"].includes(u);
 const qtyTxt = x => x.qty ? ` · ${ar(x.qty)}${x.unit ? " " + esc(x.unit) : ""}` : "";
 /* المجموع = الكمية × سعر الوحدة */
-function puRecalc(){ const q = numIn("puQty"), u = toNum($("puUnitPrice")?.value || "");
+function puRecalc(){ if(!$("puUnitPrice") || !$("puQty")) return; const q = numIn("puQty"), u = toNum($("puUnitPrice")?.value || "");
   if(!$("puTotal") || !$("puUnitPrice") || !$("puSum")) return; const t = q && u ? Math.round(q * u) : 0; $("puTotal").value = t || "";
   $("puSum").innerHTML = t ? `${money(t)} د.ع <small>(${q} × ${money(u)})</small>` : "—"; }
 function updPuHint(){
+  const pp = $("puPieces"); if(pp && pItem){ const c = invCfg(pItem), it = PITEMS.find(i => i.name === pItem) || {}, q = numIn("puQty") || 0;
+    pp.textContent = it.unit && it.unit !== c.piece && c.per > 1 && q ? `= ${ar(q * c.per)} ${c.piece} تنضاف للمخزون` : q ? `${ar(q)} ${c.piece} تنضاف للمخزون` : ""; }
   puRecalc();
   const h = $("puHint"); if(!h) return;
   const q = parseFloat(String($("puQty").value).replace(/[٠-٩]/g, d => AR.indexOf(d))) || 0, t = toNum($("puTotal").value), last = lastPur(pItem);
@@ -2173,37 +2184,55 @@ function updPuHint(){
   const u = t / q, lu = last ? last.total / last.qty : 0, ch = lu ? Math.round((u - lu) / lu * 100) : 0;
   h.innerHTML = `${ch ? ` <b style="color:${ch > 0 ? "#b3261e" : "#2e7d4f"}">(${ch > 0 ? "أغلى" : "أرخص"} ${ar(Math.abs(ch))}٪ من آخر مرة)</b>` : ""}`;
 }
-/* تعديل المواد ووحدات الشراء: تغيير الاسم، الوحدة الافتراضية (أو بدون)، الحذف، وإضافة أو حذف وحدات */
+/* تعديل المواد: الاسم، «أحسب العدد» (للببسي واللبن وأي مادة تريد تتابعها وتتنبّه إذا خلصت)، وحدة الشراء، كم قطعة بيها، وحد التنبيه */
 function manageItems(){
   $("printBtn").style.display = "none";
-  $("receipt").innerHTML = `<h3 style="margin:0 0 4px">المواد ووحدات الشراء</h3>
-    <p class="small" style="color:var(--muted);margin:0 0 10px">الفواتير القديمة ما تتأثر بالحذف</p>
-    <div class="mg-list">${PITEMS.map((i,k) => `<div class="mg-row">
-      <b>${esc(i.name)}</b>
-      <select class="field mg-unit" data-mgunit="${k}"><option value="" ${!i.unit ? "selected" : ""}>بدون وحدة</option>${PUR_UNITS.map(u => `<option ${u === i.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>
-      <button class="btn btn-ghost btn-sm" data-mg="ren" data-k="${k}">تعديل الاسم</button>
-      <button class="x-del" data-mg="del" data-k="${k}" title="حذف">×</button></div>`).join("") || `<div style="color:var(--muted)">لا توجد مواد</div>`}</div>
-    <button class="btn btn-ghost btn-sm" data-mg="addItem" style="margin-top:8px">+ مادة جديدة</button>
+  const num = (k, f, v) => `<input class="field mg-num" type="number" min="0" inputmode="numeric" data-mgf="${f}" data-k="${k}" value="${v}">`;
+  $("receipt").innerHTML = `<h3 style="margin:0 0 4px">تعديل المواد</h3>
+    <p class="small" style="color:var(--muted);margin:0 0 10px">فعّل «أحسب العدد» بس للمواد اللي تريد تطابقها ويجيك تنبيه إذا خلصت. الباقي يتسجل بالمبلغ بس.</p>
+    <div class="mg-list">${PITEMS.map((i,k) => { const c = invCfg(i.name), U = i.unit && i.unit !== c.piece ? i.unit : "";
+      return `<div class="mg-item ${c.track ? "on" : ""}">
+        <div class="mg-top"><b>${esc(i.name)}</b>
+          <label class="mg-tg"><input type="checkbox" data-mgf="track" data-k="${k}" ${c.track ? "checked" : ""}><span>أحسب العدد</span></label>
+          <button class="btn btn-ghost btn-sm" data-mg="ren" data-k="${k}">الاسم</button>
+          <button class="x-del" data-mg="del" data-k="${k}" title="حذف">×</button></div>
+        ${c.track ? `<div class="mg-sub">
+          <label>أشتريه بالـ <select class="field" data-mgf="unit" data-k="${k}"><option value="">${esc(c.piece)} (بالحبة)</option>${PUR_UNITS.filter(u => u !== c.piece).map(u => `<option ${u === U ? "selected" : ""}>${esc(u)}</option>`).join("")}</select></label>
+          ${U ? `<label>الـ${esc(U)} بيه ${num(k, "per", c.per)} ${esc(c.piece)}</label>` : ""}
+          <label>اسم الحبة <input class="field mg-txt" data-mgf="piece" data-k="${k}" value="${esc(c.piece)}"></label>
+          <label>نبّهني إذا قلّ عن ${num(k, "min", c.min)} ${esc(c.piece)}</label></div>` : ""}
+      </div>`; }).join("") || `<div style="color:var(--muted)">لا توجد مواد</div>`}</div>
+    <button class="btn btn-ghost btn-sm" data-mg="addItem" style="margin-top:10px">+ مادة جديدة</button>
     <h4 style="margin:16px 0 8px">وحدات الشراء</h4>
     <div class="chips-row">${PUR_UNITS.map((u,k) => `<span class="chip mg-chip">${esc(u)}<button data-mg="delUnit" data-k="${k}" title="حذف">×</button></span>`).join("")}
       <button class="chip" data-mg="addUnit">+ وحدة</button></div>`;
   $("receiptOverlay").classList.add("show");
 }
 document.addEventListener("change", e => {
-  const s = e.target.closest("[data-mgunit]"); if(!s) return;
-  const it = PITEMS[+s.dataset.mgunit]; if(!it) return; it.unit = s.value; if(it.name === pItem) pUnit = null; savePur(); toast("تم الحفظ"); renderPurchases();
+  const f = e.target.closest("[data-mgf]"); if(!f) return;
+  const it = PITEMS[+f.dataset.k]; if(!it) return; const c = invCfg(it.name), v = f.value;
+  switch(f.dataset.mgf){
+    case "track": c.track = f.checked; break;
+    case "unit": it.unit = v; if(v && c.per <= 1) c.per = 24; break;
+    case "per": c.per = Math.max(1, +v || 1); break;
+    case "min": c.min = Math.max(0, +v || 0); break;
+    case "piece": if(v.trim()) c.piece = v.trim(); break;
+  }
+  saveInv(); savePur(); toast("تم الحفظ"); renderPurchases();
+  if(["track","unit","piece"].includes(f.dataset.mgf)) manageItems();
 });
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-mg]"); if(!b) return;
   const k = +b.dataset.k, it = PITEMS[k];
   switch(b.dataset.mg){
-    case "del": if(!it || !confirm(`حذف «${it.name}» من قائمة المواد؟`)) return; PITEMS.splice(k, 1); break;
+    case "del": if(!it || !confirm(`حذف «${it.name}» من قائمة المواد؟ الفواتير القديمة تبقى.`)) return; PITEMS.splice(k, 1); break;
     case "ren": setTimeout(() => { if($("askIn")) $("askIn").value = it.name; $("askOk") && ($("askOk").textContent = "حفظ"); }, 60); return askName("اسم المادة", it.name, n => { n = n.trim(); if(!n || n === it.name) return manageItems();
       if(PITEMS.some(x => x.name === n)) return toast("هذا الاسم موجود");
-      const old = it.name; it.name = n; PURS.forEach(x => { if(x.item === old) x.item = n; }); if(pItem === old) pItem = n; savePur(); renderPurchases(); manageItems(); });
+      const old = it.name; it.name = n; PURS.forEach(x => { if(x.item === old) x.item = n; }); IMOVES.forEach(x => { if(x.item === old) x.item = n; });
+      if(INV[old]){ INV[n] = INV[old]; delete INV[old]; } if(pItem === old) pItem = n; saveInv(); savePur(); renderPurchases(); manageItems(); });
     case "addItem": return askName("مادة جديدة", "مثلاً: طماطة معجون، مناديل", n => { if(!PITEMS.some(i => i.name === n)) PITEMS.push({ name:n, unit:"" }); savePur(); renderPurchases(); manageItems(); });
     case "delUnit": { const u = PUR_UNITS[k]; if(!confirm(`حذف الوحدة «${u}»؟`)) return; PUR_UNITS.splice(k, 1); store.set("purUnits", PUR_UNITS);
-      PITEMS.forEach(i => { if(i.unit === u) i.unit = ""; }); if(pUnit === u) pUnit = null; break; }
+      PITEMS.forEach(i => { if(i.unit === u) i.unit = ""; }); break; }
     case "addUnit": return askName("وحدة شراء جديدة", "مثلاً: طبگة، باكيت، جليك", n => { if(!PUR_UNITS.includes(n)){ PUR_UNITS.push(n); store.set("purUnits", PUR_UNITS); } renderPurchases(); manageItems(); });
   }
   savePur(); renderPurchases(); manageItems();
@@ -2240,12 +2269,13 @@ document.addEventListener("click", e => {
     case "newSup": askName("مورد جديد", "مثلاً: مجزرة النجف", n => { if(!SUPS.includes(n)) SUPS.push(n); pSup = n; savePur(); renderPurchases(); }); break;
     case "pay": pPay = b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); break;
     case "add": {
-      const qty = parseFloat(String($("puQty").value).replace(/[٠-٩]/g, d => AR.indexOf(d))) || 0, total = toNum($("puTotal").value), unit = pUnit || "";
-      if(unit && !qty) return toast(isWeight(unit) ? "اكتب الوزن" : "اكتب العدد"); if(!total) return toast(unit ? "اكتب سعر الـ" + unit : "اكتب المبلغ");
+      const TR = tracked(pItem), it0 = PITEMS.find(i => i.name === pItem) || {}, c0 = invCfg(pItem);
+      const qty = TR ? (parseFloat(String($("puQty").value).replace(/[٠-٩]/g, d => AR.indexOf(d))) || 0) : 0, total = toNum($("puTotal").value);
+      const unit = TR ? (it0.unit && it0.unit !== c0.piece ? it0.unit : c0.piece) : "";
+      if(TR && !qty) return toast("اكتب العدد"); if(!total) return toast("اكتب المبلغ");
       if(pPay === "دين" && !pSup) return toast("اختر المورد ليُسجَّل الدين عليه");
       PURS.push({ id:"p" + Date.now().toString(36), day: dk(new Date()), time: new Date().toISOString(), item: pItem, qty, unit, total, supplier: pSup, pay: pPay });
-      const it = PITEMS.find(i => i.name === pItem); if(it) it.unit = unit;
-      savePur(); toast(`تم تسجيل: ${pItem} · ${ar(total)}`); pPay = "نقد"; renderPurchases(); break; }
+      savePur(); toast(`تم تسجيل: ${pItem} · ${money(total)}`); pPay = "نقد"; renderPurchases(); break; }
     case "del": if(!confirm("هل تريد حذف هذه الفاتورة؟")) return; PURS = PURS.filter(x => x.id !== b.dataset.id); savePur(); renderPurchases(); break;
     case "paySup": { const n = b.dataset.v, d = supDebt(n); const v = toNum(prompt(`كم سدّدت لـ ${n}؟ (الدين ${d})`, d) || ""); if(!v) return;
       SPAYS.push({ id:"s" + Date.now().toString(36), day: dk(new Date()), time: new Date().toISOString(), supplier: n, amount: Math.min(v, d) }); savePur(); toast("تم تسجيل التسديد"); renderPurchases(); break; }
@@ -2279,7 +2309,11 @@ const MEATS = { chicken:{ n:"الدجاج", item:"دجاج", p:"دجاجة", chi
 const saveInv = () => { store.set("invSet", INV); store.set("invMoves", IMOVES); store.set("cook", COOK); };
 let invTab = "stock", invForm = null;
 const invCfg = name => { const it = PITEMS.find(i => i.name === name) || {};
-  return INV[name] ||= { ...(INV_DEF[name] || { piece: it.unit || "حبة", per:1, min:0, link:"" }) }; };
+  const c = INV[name] ||= { ...(INV_DEF[name] || { piece: it.unit || "حبة", per:1, min:0, link:"" }) };
+  /* «أحسب العدد»: بس المواد اللي تحتاج متابعة (الببسي وكاسات اللبن)، والباقي يتسجل بالسعر بس */
+  if(c.track === undefined) c.track = ["soda","laban"].includes(c.link);
+  return c; };
+const tracked = name => !!invCfg(name).track;
 const LINK_TXT = { bread:"ينقص تلقائياً: خبزة مع كل صينية", cook:"ينقص تلقائياً من «التنزيل اليومي»", laban:"ينقص تلقائياً مع كل طلب (كاسات اللبن)", soda:"ينقص تلقائياً مع كل ببسي يُباع" };
 const prevDay = d => { const x = new Date(d + "T12:00"); x.setDate(x.getDate() - 1); return dk(x); };
 const ordersOn = day => ORDERS.filter(o => o.status !== "cancelled" && dk(o.time) === day);
@@ -2319,7 +2353,7 @@ function renderInventory(){
   let body = "";
   if(invTab === "stock"){
     /* «has» = اكو شراء أو جرد مسجّل. بدونه ما نعرف الكميات المتوفرة، فما نگول «خلص» */
-    const rows = PITEMS.map(i => { const c = invCfg(i.name), ev = invEvents(i.name), s = invStock(i.name), use = invDailyUse(i.name), has = ev.some(e => e.q > 0 || e.set);
+    const rows = PITEMS.filter(i => tracked(i.name) || invCfg(i.name).link === "cook").map(i => { const c = invCfg(i.name), ev = invEvents(i.name), s = invStock(i.name), use = invDailyUse(i.name), has = ev.some(e => e.q > 0 || e.set);
       const tUse = -ev.filter(e => !e.set && e.q < 0 && dk(e.t) === today).reduce((x,e) => x + e.q, 0);
       const st = !has ? ["لم يُسجَّل شراء","var(--muted)","var(--cream-2)"] : s <= 0 ? ["نفد","#b3261e","#f8e6e2"] : s <= c.min ? ["الكمية قليلة","#b3261e","#f8e6e2"] : ["كافي","#2e7d4f","#e7f2ea"];
       return { n:i.name, c, s, use, has, tUse, st }; });
@@ -2365,11 +2399,9 @@ function renderInventory(){
         <div style="padding:0 18px 10px;font-size:12.5px;color:var(--muted)">عدد الخبز مع كل صينية.</div>
         ${[["ربع","ربع دجاجة"],["نص","نص دجاجة"],["كاملة","دجاجة كاملة"],["قطعة","لحم قطعة"],["قطعتين","لحم قطعتين"]].map(([k,t]) => stp("bread|" + k, BREAD[k], t)).join("")}</div>
       <div class="card"><div class="card-title"><strong>المواد</strong></div>
-        <div style="padding:0 18px 10px;font-size:12.5px;color:var(--muted)">عدد القطع في الكارتون أو الصندوق، ومتى يتم تنبيهك عند النقص.</div>
-        ${PITEMS.map(i => { const c = invCfg(i.name), u = i.unit || "";
-          return `<div style="border-top:1px solid var(--line);padding:12px 18px"><strong>${esc(i.name)}</strong>
-            ${u && u !== c.piece ? `<div class="set-line"><span>كم ${esc(c.piece)} بالـ${esc(u)}؟</span><div class="stepper"><button class="st-b" data-ivs="per|${esc(i.name)}" data-v="-1">−</button><input class="field" value="${ar(c.per)}" readonly style="text-align:center"><button class="st-b" data-ivs="per|${esc(i.name)}" data-v="1">+</button></div></div>` : ""}
-            <div class="set-line"><span>نبّهني إذا قلّ عن</span><div class="stepper"><button class="st-b" data-ivs="min|${esc(i.name)}" data-v="-1">−</button><input class="field" value="${ar(c.min)}" readonly style="text-align:center"><button class="st-b" data-ivs="min|${esc(i.name)}" data-v="1">+</button></div></div></div>`; }).join("")}</div>
+        <div style="padding:0 18px 14px;font-size:12.5px;color:var(--muted);line-height:1.8">أي مادة تحسب عددها، وكم حبة بالكارتون أو الصندوق، ومتى يجيك تنبيه إذا قلّت.
+          <div style="margin-top:6px">${PITEMS.filter(i => tracked(i.name)).map(i => `<span class="chip on" style="margin:2px">${esc(i.name)} · تنبيه تحت ${ar(invCfg(i.name).min)}</span>`).join("") || "ماكو مادة محسوبة بالعدد"}</div>
+          <button class="btn btn-red btn-sm" data-pu="manage" style="margin-top:10px">تعديل المواد</button></div></div>
     </div>`;
   } else if(invTab === "cook"){
     const k = counts(ordersOn(today));
@@ -2793,7 +2825,7 @@ document.addEventListener("change", e => {
 function homeAlerts(){
   const today = dk(new Date()), y = prevDay(today), al = [];
   try{
-    const low = PITEMS.filter(i => { const c = invCfg(i.name); return invEvents(i.name).some(e => e.q > 0 || e.set) && invStock(i.name) <= c.min; }).map(i => i.name);
+    const low = PITEMS.filter(i => { const c = invCfg(i.name); return c.track && invEvents(i.name).some(e => e.q > 0 || e.set) && invStock(i.name) <= c.min; }).map(i => i.name);
     if(low.length) al.push(["يجب شراء: " + low.join("، "), "inventory", null, "box", "المخزون وصل للحد الأدنى"]);
     if(new Date().getHours() >= 11 && !COOK[today]?.chicken?.down) al.push(["لم يُسجَّل تنزيل الدجاج اليوم", "inventory", () => { invTab = "cook"; }, "kitchen", "سجّل عدد الدجاج المطبوخ"]);
     if(ordersOn(y).length && !RECON[y]) al.push(["لم تتم مطابقة الدخل لليوم السابق", "final", () => { finMode = "recon"; finP = "day"; finOff = -1; }, "wallet", "طابق النقد مع مبيعات أمس"]);
@@ -3000,6 +3032,62 @@ const onSpend = () => (location.hash.slice(1) || "home") === "spend";
 function grab(fn, host){ fn(); const el = $(host); const seg = el.querySelector(":scope > .seg"); if(seg) seg.remove(); const h = el.innerHTML; el.innerHTML = ""; return h; }
 renderPurchases = function(){ if(onSpend()) renderSpend(); else _renderPur(); };
 renderExpenses = function(){ if(onSpend()) renderSpend(); else _renderExp(); };
+const rerender = () => render(location.hash.slice(1) || "home");
+/* تعديل أي حركة (شراء أو مصروف): المبلغ، النوع/المادة، العدد، طريقة الدفع، المورد، الملاحظة، أو الحذف */
+function editSpend(kind, id){
+  const x = (kind === "pur" ? PURS : EXPS).find(y => y.id === id); if(!x) return;
+  const owner = ROLE === "owner", sel = (fid, opts, v) => `<select class="field" id="${fid}">${opts.map(([k,t]) => `<option value="${esc(k)}" ${k === v ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+  const row = (l, h) => `<label class="ed-row"><span>${l}</span>${h}</label>`;
+  $("printBtn").style.display = "none";
+  $("receipt").innerHTML = `<h3 style="margin:0 0 12px">تعديل ${kind === "pur" ? "شراء" : "مصروف"}</h3><div class="ed-grid">
+    ${kind === "pur" ? row("المادة", sel("edItem", [...new Set([x.item, ...PITEMS.map(i => i.name)])].map(n => [n, n]), x.item))
+      + (tracked(x.item) || x.qty ? row(`العدد${x.unit ? " (" + esc(x.unit) + ")" : ""}`, `<input class="field" id="edQty" inputmode="decimal" value="${x.qty || ""}">`) : "")
+      + row("المبلغ", `<input class="field" id="edAmt" inputmode="numeric" value="${x.total}">`)
+      + row("المورد", sel("edSup", [["", "بدون"], ...SUPS.map(n => [n, n])], x.supplier || ""))
+      + row("الدفع", sel("edPay", owner ? [["نقد","من الدخل"],["جيبي","من جيبي"],["دين","بالدين"]] : [["نقد","من الدخل"]], x.pay))
+    : row("النوع", sel("edCat", [...new Set([x.cat, ...EXP_TYPES])].map(n => [n, n]), x.cat))
+      + row("المبلغ", `<input class="field" id="edAmt" inputmode="numeric" value="${x.amount}">`)
+      + row("الدفع", sel("edSrc", owner ? [["قاصة","من دخل المطعم"],["جيبي","من جيبي"]] : [["قاصة","من دخل المطعم"]], x.src || "قاصة"))
+      + row("ملاحظة", `<input class="field" id="edNote" value="${esc(x.note || "")}">`)}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-red" style="flex:1" data-edsave="${kind}" data-id="${id}">حفظ التعديل</button>
+      <button class="btn btn-ghost" style="color:#b3261e" data-eddel="${kind}" data-id="${id}">حذف</button></div>`;
+  $("receiptOverlay").classList.add("show");
+}
+document.addEventListener("click", e => {
+  const ed = e.target.closest("[data-edit]"); if(ed) return editSpend(ed.dataset.edit, ed.dataset.id);
+  const sv = e.target.closest("[data-edsave]"), dl = e.target.closest("[data-eddel]");
+  if(!sv && !dl) return;
+  const kind = (sv || dl).dataset.edsave || (sv || dl).dataset.eddel, id = (sv || dl).dataset.id;
+  const close = () => { $("receiptOverlay").classList.remove("show"); $("printBtn").style.display = ""; };
+  if(dl){ if(!confirm("هل تريد الحذف؟")) return;
+    if(kind === "pur"){ PURS = PURS.filter(x => x.id !== id); savePur(); } else { EXPS = EXPS.filter(x => x.id !== id); saveExp(); }
+    close(); toast("تم الحذف"); return rerender(); }
+  const amt = toNum($("edAmt").value); if(!amt) return toast("اكتب المبلغ");
+  if(kind === "pur"){ const x = PURS.find(y => y.id === id); x.item = $("edItem").value; x.total = amt; x.supplier = $("edSup").value; x.pay = $("edPay").value;
+    if(x.pay === "دين" && !x.supplier) return toast("اختر المورد للدين");
+    if($("edQty")) x.qty = parseFloat(String($("edQty").value).replace(/[٠-٩]/g, d => AR.indexOf(d))) || 0; savePur(); }
+  else { const x = EXPS.find(y => y.id === id); x.cat = $("edCat").value; x.amount = amt; x.src = $("edSrc").value; x.note = $("edNote").value.trim(); saveExp(); }
+  close(); toast("تم حفظ التعديل"); rerender();
+});
+/* تعديل أنواع المصاريف: تغيير الاسم، الحذف، الإضافة */
+function manageExpTypes(){
+  $("printBtn").style.display = "none";
+  $("receipt").innerHTML = `<h3 style="margin:0 0 4px">أنواع المصاريف</h3><p class="small" style="color:var(--muted);margin:0 0 10px">المصاريف القديمة تبقى بنوعها</p>
+    <div class="mg-list">${EXP_TYPES.map((t,k) => `<div class="mg-item"><div class="mg-top"><b>${esc(t)}</b>
+      <button class="btn btn-ghost btn-sm" data-et="ren" data-k="${k}">الاسم</button><button class="x-del" data-et="del" data-k="${k}" title="حذف">×</button></div></div>`).join("")}</div>
+    <button class="btn btn-ghost btn-sm" data-et="add" style="margin-top:10px">+ نوع جديد</button>`;
+  $("receiptOverlay").classList.add("show");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-et]"); if(!b) return;
+  const k = +b.dataset.k, t = EXP_TYPES[k];
+  if(b.dataset.et === "del"){ if(!confirm(`حذف النوع «${t}»؟`)) return; EXP_TYPES.splice(k, 1); if(expType === t) expType = null; saveExp(); rerender(); return manageExpTypes(); }
+  if(b.dataset.et === "add") return askName("نوع مصروف جديد", "مثلاً: أكياس، مناديل", n => { if(!EXP_TYPES.includes(n)) EXP_TYPES.push(n); saveExp(); rerender(); manageExpTypes(); });
+  setTimeout(() => { if($("askIn")) $("askIn").value = t; $("askOk") && ($("askOk").textContent = "حفظ"); }, 60);
+  askName("اسم النوع", t, n => { n = n.trim(); if(!n || n === t) return manageExpTypes(); if(EXP_TYPES.includes(n)) return toast("هذا الاسم موجود");
+    EXP_TYPES[k] = n; EXPS.forEach(x => { if(x.cat === t) x.cat = n; }); FIXED.forEach(f => { if(f.name === t) f.name = n; }); if(expType === t) expType = n; saveExp(); rerender(); manageExpTypes(); });
+});
 function renderSpend(){
   const isOwner = ROLE === "owner";
   if(!isOwner) spendTab = "new";
@@ -3011,20 +3099,20 @@ function renderSpend(){
     if(spendKind === "pur"){ purTab = "new"; const tmp = document.createElement("div"); tmp.innerHTML = grab(_renderPur, "p-purchases"); form = tmp.querySelector(".two > .card")?.outerHTML || ""; }
     else { expTab = "today"; const tmp = document.createElement("div"); tmp.innerHTML = grab(_renderExp, "p-expenses"); form = tmp.querySelector(".two > .card")?.outerHTML || ""; }
     /* اليوم: كل اللي طلع من مواد ومصاريف بقائمة وحدة */
-    const list = [...PURS.filter(x => x.day === today).map(x => ({ t:x.time, k:"مادة", n:`${x.item}${x.qty ? ` · ${x.qty} ${x.unit || ""}` : ""}`, s:x.pay === "دين" ? "دين" : x.pay === "جيبي" ? "من جيبي" : "من الدخل", a:x.total, del:`data-pu="del" data-id="${x.id}"` })),
-                  ...EXPS.filter(x => x.day === today).map(x => ({ t:x.time, k:"مصروف", n:x.cat + (x.note ? " · " + x.note : ""), s:x.src === "جيبي" ? "من جيبي" : "من الدخل", a:x.amount, del:`data-ex="del" data-id="${x.id}"` }))].sort((a,b) => a.t < b.t ? 1 : -1);
+    const list = [...PURS.filter(x => x.day === today).map(x => ({ id:x.id, ek:"pur", t:x.time, k:"مادة", n:`${x.item}${x.qty ? ` · ${x.qty} ${x.unit || ""}` : ""}`, s:x.pay === "دين" ? "دين" : x.pay === "جيبي" ? "من جيبي" : "من الدخل", a:x.total, del:`data-pu="del" data-id="${x.id}"` })),
+                  ...EXPS.filter(x => x.day === today).map(x => ({ id:x.id, ek:"exp", t:x.time, k:"مصروف", n:x.cat + (x.note ? " · " + x.note : ""), s:x.src === "جيبي" ? "من جيبي" : "من الدخل", a:x.amount, del:`data-ex="del" data-id="${x.id}"` }))].sort((a,b) => a.t < b.t ? 1 : -1);
     const fromIncome = list.filter(x => x.s === "من الدخل").reduce((s,x) => s + x.a, 0);
     body = `
       <div class="kind-pick">
-        <button class="${spendKind === "pur" ? "on" : ""}" data-sk="pur"><b>شراء مواد للمطبخ</b><small>دجاج، لحم، تمن، خبز، لبن، ببسي... تزيد في المخزون</small></button>
-        <button class="${spendKind === "exp" ? "on" : ""}" data-sk="exp"><b>مصروف</b><small>مولدة، كهرباء، غاز، غداء العمال، صيانة... لا تدخل المخزون</small></button>
+        <button class="${spendKind === "pur" ? "on" : ""}" data-sk="pur"><b>شراء مواد</b><small>دجاج، لحم، تمن، خبز، لبن، ببسي...</small></button>
+        <button class="${spendKind === "exp" ? "on" : ""}" data-sk="exp"><b>مصروف</b><small>مولدة، كهرباء، غاز، غداء العمال، صيانة...</small></button>
       </div>
       <div class="two">${form}
         <div class="card"><div class="card-title"><strong>ما صُرف اليوم</strong><b>${money(list.reduce((s,x) => s + x.a, 0))} د.ع</b></div>
           ${list.length ? `<div class="kv" style="background:var(--cream-2)"><span>منها من الدخل</span><b>${money(fromIncome)}</b></div>` + list.map(x => `<div class="list-row">
             <span class="tag ${x.k === "مادة" ? "tag-sage" : "tag-rose"}" style="flex:none">${x.k}</span>
             <div class="grow"><strong>${esc(x.n)}</strong><small>${timeOf(x.t)} · ${x.s}</small></div>
-            <div class="amt">${money(x.a)}</div>${isOwner ? `<button class="x-del" ${x.del}>×</button>` : ""}</div>`).join("") : emptyBox("لم يُصرف شيء اليوم", "")}</div>
+            <div class="amt">${money(x.a)}</div><button class="btn btn-ghost btn-sm" data-edit="${x.ek}" data-id="${x.id}">تعديل</button><button class="x-del" ${x.del}>×</button></div>`).join("") : emptyBox("لم يُصرف شيء اليوم", "")}</div>
       </div>`;
   } else if(spendTab === "month"){
     purTab = "log"; expTab = "month";
