@@ -226,6 +226,42 @@ main{overflow-x:hidden}
 .sizes button:active,.sizes button.hit{background:var(--red);color:var(--cream)}
 .sizes button b{font-weight:600}
 .with{font-size:11.5px;color:var(--muted);text-align:center;margin-top:2px}
+/* لوحة المنيو بالكاشير */
+#cats:empty,#quickStrip:empty{display:none}
+.board-menu{padding:6px 16px}
+.mrow{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow-h b{display:block;font-size:15.5px;color:var(--ink)}
+.mrow-h small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tile{position:relative;border:1.5px solid var(--rose);background:#fff;border-radius:14px;padding:12px 8px 10px;min-height:70px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 3px 0 #e6d7ca;cursor:pointer;
+  font:inherit;color:var(--ink);transition:transform .08s,box-shadow .08s,background .12s}
+.tile strong{font-size:16px;font-weight:700;line-height:1.3}
+.tile span{color:var(--red);font-weight:700;font-size:14px}
+.tile .dots{font-style:normal;color:var(--rose);font-size:7px;letter-spacing:2px;line-height:1}
+.tile:hover{background:#fffaf6;border-color:var(--red)}
+.tile:active,.tile.hit{transform:translateY(3px);box-shadow:0 0 0 #e6d7ca;background:#fbeee9;border-color:var(--red)}
+.tile.in{border-color:var(--red);background:#fff7f4}
+.tile .tq{position:absolute;top:-8px;left:-8px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;
+  font-style:normal;font-size:12.5px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 6px #6f2a1940}
+.mrow.sm .tile{min-height:60px;padding:9px 6px}
+.mrow.sm .tile strong{font-size:14.5px}
+.mrow.offer .tile{border-color:var(--gold)}
+.tile.is-out{opacity:.4;text-decoration:line-through;pointer-events:none}
+.with-note{font-size:11.5px;color:var(--muted);text-align:center;margin:8px 0 2px}
+@media(max-width:1280px){
+  .mrow{grid-template-columns:1fr;gap:8px;padding:10px 0}
+  .mrow-h{display:flex;align-items:baseline;gap:8px}
+  .tile strong{font-size:14.5px}.tile span{font-size:13px}
+}
+@media(max-width:900px){
+  .board-menu{padding:4px 12px}
+  .mrow{grid-template-columns:1fr;gap:8px;padding:12px 0}
+  .mrow-h{display:flex;align-items:baseline;gap:8px}
+  .tiles{grid-template-columns:repeat(3,1fr)}
+  .tile{min-height:64px}
+}
 
 .drink{display:flex;align-items:center;gap:12px;padding:14px 18px;text-align:right;border:1px solid var(--line);background:var(--card);border-radius:16px;transition:border-color .15s}
 .drink:hover{border-color:var(--rose)}
@@ -433,6 +469,28 @@ main{overflow-x:hidden}
 .att-ask{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fbf0d9;border:1.5px solid #e8c77a;border-radius:16px;padding:12px 16px;margin-bottom:10px}
 .att-ask b{display:block;font-size:15px}.att-ask small{color:var(--muted);font-size:12px}
 .att-btns{display:flex;gap:6px}
+/* لوحة التنبيهات: كل التنبيهات بمكان واحد مرتب */
+.notif{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:16px}
+.notif-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 16px;background:#f6eee3;border-bottom:1px solid var(--line)}
+.notif-h b{font-size:14px;color:var(--ink)}
+.notif-h .cnt{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:inline-grid;place-items:center}
+.notif-grp{padding:7px 16px 0;font-size:11.5px;font-weight:700;color:var(--muted)}
+.notif-row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line)}
+.notif-row:last-child{border-bottom:0}
+.notif-row.link{cursor:pointer}.notif-row.link:hover{background:#f8f1e7}
+.notif-ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none}
+.notif-ic .ico{width:18px;height:18px}
+.ic-att{background:#fbf0d9;color:#9a6a00}.ic-warn{background:#f8e6e2;color:#b3261e}
+.notif-tx{flex:1;min-width:0}
+.notif-tx strong{display:block;font-size:14px;line-height:1.5}
+.notif-tx small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.notif-go{color:var(--red);font-size:13px;font-weight:600;flex:none}
+.notif-row .att-btns .btn{min-width:78px}
+@media (max-width:560px){
+  .notif-row.att{flex-wrap:wrap}
+  .notif-row.att .att-btns{width:100%;padding-inline-start:48px}
+  .notif-row.att .att-btns .btn{flex:1}
+}
 .ho-wait{background:rgba(255,255,255,.16);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600}
 .att-seg{display:flex;border:1.5px solid var(--line);border-radius:999px;padding:3px;gap:3px}
 .att-seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
@@ -702,7 +760,6 @@ main{overflow-x:hidden}
         </div>
       </div>
 
-      <div class="att-box"></div>
       <div id="homeAlerts"></div>
       <div class="sec-title"><h3>الوصول السريع</h3><span class="rule"></span></div>
       <div class="quick">
@@ -934,7 +991,7 @@ const lineName = l => l.size ? `${l.name} · ${l.size}` : l.name;
 
 const store = {
   get(k, d){ try{ const v = localStorage.getItem("bawabat."+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
-  set(k, v){ let old; if(window.__syncReady){ try{ old = JSON.parse(localStorage.getItem("bawabat."+k)); }catch(e){} }
+  set(k, v){ if(window.__resetting) return; let old; if(window.__syncReady){ try{ old = JSON.parse(localStorage.getItem("bawabat."+k)); }catch(e){} }
     try{ localStorage.setItem("bawabat."+k, JSON.stringify(v)); if(window.__syncReady) trackChange(k, old, v); }catch(e){ alert("لم تُحفظ البيانات! ذاكرة المتصفح ممتلئة. احفظ نسخة احتياطية الآن."); } }
 };
 
@@ -1055,7 +1112,7 @@ function renderHome(){
   $("stAvg").textContent = money(t.length ? sales / t.length : 0);
   $("stKitchen").textContent = ar(t.filter(o => o.type === "توصيل").length);
 
-  const recent = [...ORDERS].reverse().slice(0,6);
+  const recent = todayOrders().slice().sort((a,b) => (a.time < b.time ? 1 : -1)).slice(0,6);
   $("recentList").innerHTML = recent.length ? recent.map(o => `
     <div class="list-row">
       <div class="no num">${ar(o.no)}</div>
@@ -1100,50 +1157,28 @@ function renderStockStrip(){
   }catch(e){}
   el.innerHTML = items.length ? `<span class="ss-t">الباقي</span>` + items.map(([n,v,p,cl]) => `<span class="ss-i ${cl}"><b>${nf(v)}</b> ${esc(p)}<small>${esc(n)}</small></span>`).join("") : "";
 }
+/* الكاشير: كل المنيو بشاشة وحدة. كل حجم زر لحاله، بدون تنقّل بين الأقسام */
 function renderCashier(){
   renderAttAsk(); renderStockStrip();
-  if(MENU.find(c => c.id === activeCat)?.kind === "drinks") activeCat = MENU[0].id;
-  $("cats").innerHTML = MENU.filter(c => c.kind !== "drinks").map(c => `<button data-cat="${c.id}" class="${c.id===activeCat?"active":""}">${c.name}</button>`).join("");
-  const cat = MENU.find(c => c.id === activeCat) || MENU[0];
-  let h = "";
-  if(cat.kind === "meal"){
-    h = `<div class="items">` + cat.items.map(it => `
-      <div class="card item">
-        <div class="cat">${cat.name}</div>
-        <h4>${it.name}</h4>
-        <p>${it.desc || ""}</p>
-        <div class="sizes">${it.sizes.map((z,i) => `<button data-add="${it.id}|${i}">${z.s} · <b class="num">${money(z.p)}</b></button>`).join("")}</div>
-        <div class="with">${WITH_MEAL}</div>
-      </div>`).join("") + `</div>`;
-  } else if(cat.kind === "sides"){
-    const it = cat.items[0];
-    h = `<div class="sides">` + it.sizes.map((z,i) => `
-      <button class="side-box" data-add="${it.id}|${i}">
-        <div class="dots">${"○".repeat(i+1)}</div><strong>${z.s}</strong><span class="num">${money(z.p)}</span>
-      </button>`).join("") + `</div>`;
-  } else if(cat.kind === "offers"){
-    h = cat.items.length ? `<div class="drinks">` + cat.items.map(it => `
-      <button class="drink" data-add="${it.id}|0" style="border:1.5px solid var(--gold)">
-        <div class="grow"><span class="tag tag-gold">عرض</span> <strong>${esc(it.name)}</strong>${it.desc ? `<br><small style="color:var(--muted)">${esc(it.desc)}</small>` : ""}</div>
-        <span class="price num">${money(it.sizes[0].p)}</span>
-      </button>`).join("") + `</div>`
-      : emptyBox("لا توجد عروض حالياً", "أضف العروض من «المنيو والأسعار»");
-  } else {
-    h = `<div class="drinks">` + cat.items.map(it => `
-      <button class="drink" data-add="${it.id}|0">
-        <div class="grow"><strong>${it.name}</strong> ${it.tag ? `<span class="tag tag-sage">${it.tag}</span>` : ""}</div>
-        <span class="price num">${money(it.sizes[0].p)}</span>
-      </button>`).join("") + `</div>`;
-  }
-  const drinks = MENU.find(c => c.kind === "drinks");
-  const quick = drinks ? [...drinks.items].sort((a,b) => (b.id === "soda") - (a.id === "soda")) : [];
-  $("quickStrip").innerHTML = quick.length ? `<span class="strip-t">سريع</span>${quick.map(it => `<button class="chip" data-add="${it.id}|0">${esc(it.name)}<b>${money(it.sizes[0].p)}</b></button>`).join("")}` : "";
-  $("menuArea").innerHTML = h;
+  const tile = (id, i, name, price, extra) => `<button class="tile" data-add="${id}|${i}">${extra || ""}<strong>${esc(name)}</strong><span class="num">${money(price)}</span></button>`;
+  const row = (title, sub, tiles, cls) => `<div class="mrow ${cls || ""}"><div class="mrow-h"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</div><div class="tiles">${tiles}</div></div>`;
+  const rows = [];
+  MENU.filter(c => c.kind === "meal").forEach(c => c.items.forEach(it => rows.push(row(it.name, c.name, it.sizes.map((z,i) => tile(it.id, i, z.s, z.p)).join("")))));
+  MENU.filter(c => c.kind === "sides").forEach(c => c.items.forEach(it => rows.push(row(c.name, "", it.sizes.map((z,i) => tile(it.id, i, z.s, z.p, `<i class="dots">${"●".repeat(i+1)}</i>`)).join(""), "sm"))));
+  MENU.filter(c => c.kind === "drinks").forEach(c => rows.push(row(c.name, "", [...c.items].sort((a,b) => (b.id === "soda") - (a.id === "soda")).map(it => tile(it.id, 0, it.name, it.sizes[0].p)).join(""), "sm")));
+  MENU.filter(c => c.kind === "offers" && c.items.length).forEach(c => rows.push(row(c.name, "", c.items.map(it => tile(it.id, 0, it.name, it.sizes[0].p)).join(""), "offer")));
+  $("cats").innerHTML = ""; $("quickStrip").innerHTML = "";
+  $("menuArea").innerHTML = `<div class="card board-menu">${rows.join("")}</div><div class="with-note">${WITH_MEAL}</div>`;
   /* المواد اللي خلصت: تبين باهتة وما تنضاف */
   const outIds = MENU.flatMap(c => c.items).filter(x => x.out).map(x => x.id);
-  document.querySelectorAll("#menuArea [data-add], #quickStrip [data-add]").forEach(el => { if(outIds.includes(el.dataset.add.split("|")[0])) el.classList.add("is-out"); });
-  document.querySelectorAll("#menuArea .card.item").forEach(card => { const b = card.querySelector("[data-add]"); if(b && outIds.includes(b.dataset.add.split("|")[0])) card.classList.add("is-out-card"); });
+  document.querySelectorAll("#menuArea [data-add]").forEach(el => { if(outIds.includes(el.dataset.add.split("|")[0])) el.classList.add("is-out"); });
   renderCart();
+}
+/* عدد كل صنف بالطلب الحالي يبين فوق زره */
+function markTiles(){
+  document.querySelectorAll("#menuArea .tile").forEach(t => { const l = CART.find(x => x.key === t.dataset.add);
+    let q = t.querySelector(".tq"); if(l){ if(!q){ q = document.createElement("em"); q.className = "tq"; t.appendChild(q); } q.textContent = ar(l.qty); t.classList.add("in"); }
+    else { q && q.remove(); t.classList.remove("in"); } });
 }
 
 $("cats").addEventListener("click", e => {
@@ -1197,6 +1232,7 @@ function cartTotals(){
 }
 
 function renderCart(){
+  setTimeout(markTiles);
   $("lines").innerHTML = CART.length ? CART.map(l => `
     <div class="line">
       <div class="grow"><strong>${lineName(l)}</strong><small class="num">${money(l.price)} × ${ar(l.qty)} = ${money(l.price*l.qty)}</small></div>
@@ -1510,11 +1546,16 @@ function attQuestions(){
   return EMPS.filter(e => e.active !== false).filter(e => { const [h,m] = shiftOf(e).start.split(":").map(Number);
     return mins >= h * 60 + m && !(ATT[day] || {})[e.id] && !(ASKED[day] || {})[e.id] && !hasWage(e.id, day); });
 }
+const attRows = q => q.map(e => `<div class="notif-row att">
+    <div class="notif-ic ic-att"><svg class="ico"><use href="#i-users"/></svg></div>
+    <div class="notif-tx"><strong>هل حضر ${esc(e.name)} اليوم؟</strong><small>${esc(e.role)} · الدوام ${hm12(shiftOf(e).start)} – ${hm12(shiftOf(e).end)}</small></div>
+    <div class="att-btns"><button class="btn btn-red btn-sm" data-att="here" data-id="${e.id}">حضر</button><button class="btn btn-ghost btn-sm" data-att="away" data-id="${e.id}">لم يحضر</button></div></div>`).join("");
+const notifPanel = (title, n, body) => `<div class="notif"><div class="notif-h"><b>${title}</b><span class="cnt">${ar(n)}</span></div>${body}</div>`;
 function renderAttAsk(){
   const q = ROLE ? attQuestions() : [];
-  const html = q.map(e => `<div class="att-ask"><div><b>هل حضر ${esc(e.name)} اليوم؟</b><small>${esc(e.role)} · دوامه من ${hm12(shiftOf(e).start)} إلى ${hm12(shiftOf(e).end)}</small></div>
-    <div class="att-btns"><button class="btn btn-red btn-sm" data-att="here" data-id="${e.id}">حضر ✓</button><button class="btn btn-ghost btn-sm" data-att="away" data-id="${e.id}">لم يحضر</button></div></div>`).join("");
-  document.querySelectorAll(".att-box").forEach(b => b.innerHTML = html);
+  const rows = attRows(q);
+  document.querySelectorAll(".att-box").forEach(b => b.innerHTML = rows ? notifPanel("حضور العمال", q.length, rows) : "");
+  if($("homeAlerts")) homeAlerts();
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-att]"); if(!b) return;
@@ -2625,14 +2666,20 @@ function homeAlerts(){
   const today = dk(new Date()), y = prevDay(today), al = [];
   try{
     const low = PITEMS.filter(i => { const c = invCfg(i.name); return invEvents(i.name).some(e => e.q > 0 || e.set) && invStock(i.name) <= c.min; }).map(i => i.name);
-    if(low.length) al.push(["يجب شراء: " + low.join("، "), "inventory"]);
-    if(new Date().getHours() >= 11 && !COOK[today]?.chicken?.down) al.push(["لم يُسجَّل تنزيل الدجاج اليوم", "inventory", () => { invTab = "cook"; }]);
-    if(ordersOn(y).length && !RECON[y]) al.push(["لم تتم مطابقة الدخل لليوم السابق", "final", () => { finMode = "recon"; finP = "day"; finOff = -1; }]);
+    if(low.length) al.push(["يجب شراء: " + low.join("، "), "inventory", null, "box", "المخزون وصل للحد الأدنى"]);
+    if(new Date().getHours() >= 11 && !COOK[today]?.chicken?.down) al.push(["لم يُسجَّل تنزيل الدجاج اليوم", "inventory", () => { invTab = "cook"; }, "kitchen", "سجّل عدد الدجاج المطبوخ"]);
+    if(ordersOn(y).length && !RECON[y]) al.push(["لم تتم مطابقة الدخل لليوم السابق", "final", () => { finMode = "recon"; finP = "day"; finOff = -1; }, "wallet", "طابق النقد مع مبيعات أمس"]);
     const lb = store.get("lastBackup", null);
-    if(ORDERS.length && (!lb || Date.now() - new Date(lb) > 3 * 864e5)) al.push([lb ? "مرّت أكثر من 3 أيام دون نسخة احتياطية" : "لم تُحفظ نسخة احتياطية للبيانات", "backup"]);
+    if(ORDERS.length && (!lb || Date.now() - new Date(lb) > 3 * 864e5)) al.push([lb ? "مرّت أكثر من 3 أيام دون نسخة احتياطية" : "لم تُحفظ نسخة احتياطية للبيانات", "backup", null, "shield", "نزّل نسخة من صفحة النسخ الاحتياطي"]);
   }catch(e){}
   window._alerts = al;
-  $("homeAlerts").innerHTML = al.length ? `<div class="card" style="margin-bottom:16px">${al.map((a,i) => `<div class="list-row" style="cursor:pointer" data-alert="${i}"><div class="no" style="background:#f8e6e2;color:#b3261e">!</div><div class="grow"><strong>${esc(a[0])}</strong></div><span style="color:var(--red);font-size:13px;font-weight:600">افتح</span></div>`).join("")}</div>` : "";
+  const q = ROLE ? attQuestions() : [];
+  const tasks = al.map((a,i) => `<div class="notif-row link" data-alert="${i}"><div class="notif-ic ic-warn"><svg class="ico"><use href="#i-${a[3] || "doc"}"/></svg></div>
+    <div class="notif-tx"><strong>${esc(a[0])}</strong>${a[4] ? `<small>${esc(a[4])}</small>` : ""}</div><span class="notif-go">افتح</span></div>`).join("");
+  const n = q.length + al.length;
+  $("homeAlerts").innerHTML = n ? notifPanel("التنبيهات", n,
+    (q.length && al.length ? `<div class="notif-grp">الحضور</div>` : "") + attRows(q) +
+    (q.length && al.length ? `<div class="notif-grp">مهام</div>` : "") + tasks) : "";
 }
 document.addEventListener("click", e => { const r = e.target.closest("[data-alert]"); if(!r) return; const a = window._alerts[+r.dataset.alert]; a[2] && a[2](); go(a[1]); });
 
@@ -2732,15 +2779,24 @@ function wipeLocalForReset(){
   localStorage.removeItem("bawabat.lastBackup");
   ["tomb","shards","pending","lastPull"].forEach(k => localStorage.removeItem("bawabatsync." + k));
 }
+/* التصفير يصير مرة وحدة بس:
+   1) نوقف أي حفظ أو رفع حتى ما ترجع البيانات القديمة من الذاكرة
+   2) نمسح السحابة أولاً، وإذا ماكو إنترنت ما نصفر أصلاً
+   3) نحط «رقم تصفير» جديد بالسحابة: كل جهاز يشوف رقم غير الرقم اللي عنده يتصفر مرة وحدة ويحفظ الرقم */
 async function resetSystem(){
-  const stamp = new Date().toISOString();
+  const linked = !!(sb && sbUser);
+  if(linked && !navigator.onLine) return alert("لا يوجد إنترنت. اتصل بالإنترنت ثم أعد التصفير حتى تتصفر كل الأجهزة.");
+  window.__resetting = true; clearTimeout(pushTimer);
+  const stamp = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  if(linked){
+    try{
+      if(sbChan){ sb.removeChannel(sbChan); sbChan = null; }
+      const { error: e1 } = await sb.from(SB.table).delete().eq("owner_id", sbUser.id).not("state_key", "in", `(${KEEP_ON_RESET.join(",")})`); if(e1) throw e1;
+      const { error: e2 } = await sb.from(SB.table).upsert({ owner_id: sbUser.id, state_key: "resetStamp", state_data: stamp }); if(e2) throw e2;
+    }catch(e){ window.__resetting = false; startSync(false); return alert("تعذّر التصفير بالسحابة: " + (e.message || e) + "\nلم يُحذف شيء. حاول مرة ثانية."); }
+  }
   wipeLocalForReset(); meta.set("resetSeen", stamp);
-  if(sb && sbUser){ try{
-    await sb.from(SB.table).delete().eq("owner_id", sbUser.id).not("state_key", "in", `(${KEEP_ON_RESET.join(",")})`);
-    /* علامة للأجهزة الثانية (الكاشير / الموبايل) حتى تتصفر هي هم وما ترجّع البيانات القديمة */
-    await sb.from(SB.table).upsert({ owner_id: sbUser.id, state_key: "resetStamp", state_data: stamp });
-  }catch(e){} }
-  alert("تم تصفير النظام. سيبدأ من جديد."); location.hash = "home"; location.reload();
+  alert("تم تصفير النظام. سيبدأ من جديد."); location.replace(location.pathname + "#home"); location.reload();
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-reset]"); if(!b) return;
@@ -2956,7 +3012,7 @@ const idOf = x => x && typeof x === "object" ? String(x.id ?? x.name ?? JSON.str
 const shardOf = (k, x) => { const d = SHARD[k](x) || ""; return d ? d.slice(0,7).replace("-","_") : "x"; };
 const rowKey = (k, m) => m ? `${k}__${m}` : k;
 const readLocal = k => { try{ const v = localStorage.getItem("bawabat." + k); return v == null ? undefined : JSON.parse(v); }catch(e){ return undefined; } };
-const writeLocal = (k, v) => { syncApplying = true; try{ localStorage.setItem("bawabat." + k, JSON.stringify(v)); } finally { syncApplying = false; } };
+const writeLocal = (k, v) => { if(window.__resetting) return; syncApplying = true; try{ localStorage.setItem("bawabat." + k, JSON.stringify(v)); } finally { syncApplying = false; } };
 
 /* علامات الحذف: حتى الشي اللي ينمسح بجهاز ما يرجع من جهاز ثاني */
 function tombs(){ return meta.get("tomb", {}); }
@@ -3015,7 +3071,7 @@ async function pushKey(k){
 }
 function schedulePush(){ clearTimeout(pushTimer); pushTimer = setTimeout(pushAll, 1200); syncBadge(); }
 async function pushAll(){
-  if(!sb || !sbUser || syncBusy || !navigator.onLine) { syncBadge(); return; }
+  if(!sb || !sbUser || syncBusy || !navigator.onLine || window.__resetting) { syncBadge(); return; }
   syncBusy = true; let changed = false; syncErr = "";
   try{
     /* قبل ما نرفع أي شي: إذا انعمل تصفير من جهاز ثاني نتصفر إحنا هم وما نرجّع البيانات القديمة */
@@ -3029,16 +3085,13 @@ async function pushAll(){
   if(changed) afterRemote();
   if(pending.size && !syncErr) schedulePush();
 }
-/* يرجع true إذا الجهاز تصفّر بسبب تصفير صار من جهاز ثاني.
-   أي جهاز بيه طلبات أو حسابات أقدم من وقت التصفير يتصفر، حتى لو سبق وشاف علامة التصفير */
+/* إذا انعمل تصفير من جهاز ثاني: نتصفر مرة وحدة بس (نقارن رقم التصفير، مو الوقت، حتى ما يتأثر بساعة الجهاز) */
 function handleReset(stamp){
-  if(!stamp) return false;
-  meta.set("resetSeen", stamp);
-  const old = x => x && typeof x === "object" && (x.time ? x.time < stamp : (x.day && x.day < stamp.slice(0,10)));
-  const stale = ["orders","ledger","purchases","expenses","withdrawals","ownerIn","invMoves","supPays2"].some(k => (readLocal(k) || []).some(old));
-  if(!stale) return false;
+  if(!stamp || window.__resetting) return !!window.__resetting;
+  if(stamp === meta.get("resetSeen", null)) return false;
+  window.__resetting = true; clearTimeout(pushTimer);
   wipeLocalForReset(); meta.set("resetSeen", stamp);
-  toast("تم تصفير النظام"); setTimeout(() => location.reload(), 800);
+  toast("تم تصفير النظام"); location.reload();
   return true;
 }
 function applyRows(rows){
@@ -3146,7 +3199,7 @@ document.addEventListener("click", async e => {
 });
 
 window.__syncReady = true;
-if(!handleReset(meta.get("resetSeen", null))) fixWages();
+fixWages();
 
 /* ---------- تشغيل ---------- */
 $("todayPill").textContent = new Date().toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long"});
