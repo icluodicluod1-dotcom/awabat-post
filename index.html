@@ -1387,7 +1387,7 @@ const KIND = { wage:["يومية",1], bonus:["مكافأة",1], pay:["استلم
 const REASONS = {
   advance:["سلفة عادية","علاج","ظرف عائلي","إيجار","أخرى"],
   bonus:["شغل زايد","يوم زحمة","عيدية","تشجيع","أخرى"],
-  deduct:["تأخير","غياب بدون إذن","كسر أو تلف","عجز بالقاصة","أخرى"],
+  deduct:["تأخير","غياب بدون إذن","كسر أو تلف","عجز بالدخل","أخرى"],
   pay:["يومية","دفعة من الحساب"]
 };
 let EMPS = store.get("employees", []);
@@ -1679,7 +1679,7 @@ function renderExpenses(){
             <div class="chips-row" style="margin-top:6px">${[1000,2500,5000,10000,25000,50000].map(v => `<button class="chip" data-fill="exAmt" data-v="${v}">${money(v)}</button>`).join("")}</div>
             <input class="field" id="exAmt" inputmode="numeric" placeholder="أو اكتب المبلغ" style="margin-top:8px"></div>
           <div><small style="color:var(--muted)">منين انطيت الفلوس؟</small>
-            <div class="seg" style="max-width:none;margin-top:6px">${[["قاصة","من قاصة المطعم"],["جيبي","من جيبي"]].map(([k,t]) => `<button data-ex="src" data-v="${k}" class="${exSrc === k ? "active" : ""}">${t}</button>`).join("")}</div></div>
+            <div class="seg" style="max-width:none;margin-top:6px">${[["قاصة","من دخل المطعم"],["جيبي","من جيبي"]].map(([k,t]) => `<button data-ex="src" data-v="${k}" class="${exSrc === k ? "active" : ""}">${t}</button>`).join("")}</div></div>
           <input class="field" id="exNote" placeholder="ملاحظة (اختياري)">
           <button class="btn btn-red" data-ex="add">تسجيل ${esc(expType)}</button>
         </div></div>
@@ -1797,7 +1797,7 @@ function drawsHTML(){
           ${drDir === "out" ? `<div><small style="color:var(--muted)">منو أخذ؟</small>
             <div class="chips-row" style="margin-top:6px">${PEOPLE.map((p,i) => `<button class="chip ${p === drawWho ? "on" : ""}" data-dr="who" data-v="${esc(p)}">${i === 0 ? "اني" : esc(p)}</button>`).join("")}
               <button class="chip" data-dr="newWho">+ شخص</button></div></div>`
-            : `<div style="font-size:12.5px;color:var(--muted);line-height:1.7">فلوس حطيتها بالمطعم من عندك (مثلاً قاصة فارغة، أو دفعت شي بإيدك). إذا اشتريت مادة أو دفعت مصروف من جيبك، سجّله من المشتريات أو المصاريف واختار <b style="color:var(--ink)">«من جيبي»</b> وينحسب هنا وحده.</div>`}
+            : `<div style="font-size:12.5px;color:var(--muted);line-height:1.7">فلوس حطيتها بالمطعم من عندك (مثلاً الدخل ما بيه فلوس، أو دفعت شي بإيدك). إذا اشتريت مادة أو دفعت مصروف من جيبك، سجّله من المشتريات أو المصاريف واختار <b style="color:var(--ink)">«من جيبي»</b> وينحسب هنا وحده.</div>`}
           <div><small style="color:var(--muted)">المبلغ</small>
             <div class="chips-row" style="margin-top:6px">${[5000,10000,25000,50000,100000,250000].map(v => `<button class="chip" data-fill="drAmt" data-v="${v}">${money(v)}</button>`).join("")}</div>
             <input class="field" id="drAmt" inputmode="numeric" placeholder="أو اكتب المبلغ" style="margin-top:8px"></div>
@@ -1899,12 +1899,12 @@ function renderPurchases(){
             <div class="chips-row" style="margin-top:6px"><button class="chip ${!pSup ? "on" : ""}" data-pu="sup" data-v="">بدون</button>${SUPS.map(n => `<button class="chip ${n === pSup ? "on" : ""}" data-pu="sup" data-v="${esc(n)}">${esc(n)}</button>`).join("")}
               <button class="chip" data-pu="newSup">+ مورد</button></div></div>
           <div><small style="color:var(--muted)">منين انطيت الفلوس؟</small>
-            <div class="seg" style="max-width:none;margin-top:6px">${[["نقد","من القاصة"],["جيبي","من جيبي"],["دين","بالدين"]].map(([p,t]) => `<button data-pu="pay" data-v="${p}" class="${pPay === p ? "active" : ""}">${t}</button>`).join("")}</div></div>
+            <div class="seg" style="max-width:none;margin-top:6px">${[["نقد","من الدخل"],["جيبي","من جيبي"],["دين","بالدين"]].map(([p,t]) => `<button data-pu="pay" data-v="${p}" class="${pPay === p ? "active" : ""}">${t}</button>`).join("")}</div></div>
           <button class="btn btn-red" data-pu="add">تسجيل الشراء</button>
         </div></div>
       <div class="card"><div class="card-title"><strong>مشتريات اليوم</strong><b>${money(todayList.reduce((s,x) => s + x.total, 0))} د.ع</b></div>
         ${todayList.length ? todayList.map(x => `<div class="list-row"><div class="no">${esc(x.item.slice(0,1))}</div>
-          <div class="grow"><strong>${esc(x.item)} · ${ar(x.qty)} ${esc(x.unit)}</strong><small>${timeOf(x.time)}${x.supplier ? " · " + esc(x.supplier) : ""} · ${x.pay === "دين" ? "دين" : x.pay === "جيبي" ? "من جيبي" : "من القاصة"}</small></div>
+          <div class="grow"><strong>${esc(x.item)} · ${ar(x.qty)} ${esc(x.unit)}</strong><small>${timeOf(x.time)}${x.supplier ? " · " + esc(x.supplier) : ""} · ${x.pay === "دين" ? "دين" : x.pay === "جيبي" ? "من جيبي" : "من الدخل"}</small></div>
           <div class="amt">${money(x.total)}</div><button class="x-del" data-pu="del" data-id="${x.id}">×</button></div>`).join("") : emptyBox("ماكو مشتريات اليوم", "")}</div>
     </div>`;
   } else if(purTab === "log"){
@@ -1922,7 +1922,7 @@ function renderPurchases(){
           <div class="amt" style="text-align:left">${money(r.t)}<br><small style="color:var(--muted);font-weight:400">ال${esc(r.unit)} ${money(r.t / r.q)}</small></div></div>`).join("") : emptyBox("ماكو مشتريات بهالشهر", "")}</div>
       <div class="sec-title"><h3>كل فواتير الشهر</h3><span class="rule"></span></div>
       <div class="card table-wrap">${list.length ? `<table class="table"><tr><th>اليوم</th><th>المادة</th><th>الكمية</th><th>المورد</th><th>الدفع</th><th>المبلغ</th><th></th></tr>
-        ${list.slice().reverse().map(x => `<tr><td>${ltr(ar(x.day.slice(5).split("-").reverse().join("/")))}</td><td><b>${esc(x.item)}</b></td><td>${ar(x.qty)} ${esc(x.unit)}</td><td>${esc(x.supplier || "—")}</td><td>${x.pay === "جيبي" ? "من جيبي" : x.pay === "دين" ? "دين" : "قاصة"}</td><td><b>${money(x.total)}</b></td><td><button class="x-del" data-pu="del" data-id="${x.id}">×</button></td></tr>`).join("")}</table>` : emptyBox("ماكو", "")}</div>`;
+        ${list.slice().reverse().map(x => `<tr><td>${ltr(ar(x.day.slice(5).split("-").reverse().join("/")))}</td><td><b>${esc(x.item)}</b></td><td>${ar(x.qty)} ${esc(x.unit)}</td><td>${esc(x.supplier || "—")}</td><td>${x.pay === "جيبي" ? "من جيبي" : x.pay === "دين" ? "دين" : "الدخل"}</td><td><b>${money(x.total)}</b></td><td><button class="x-del" data-pu="del" data-id="${x.id}">×</button></td></tr>`).join("")}</table>` : emptyBox("ماكو", "")}</div>`;
   } else {
     const month = today.slice(0,7);
     body = `<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn btn-red btn-sm" data-pu="newSup">+ مورد جديد</button></div>
@@ -2193,7 +2193,7 @@ document.addEventListener("click", e => {
 });
 
 
-/* حساب القاصة لفترة: نستخدمه بالتقرير وبالمطابقة */
+/* حساب الدخل لفترة: نستخدمه بالتقرير وبالمطابقة */
 function cashCalc(A, B){
   const inR = d => d >= A && d <= B, sum = (l, f) => l.reduce((s,x) => s + f(x), 0);
   const ok = ORDERS.filter(o => o.status !== "cancelled" && inR(dk(o.time)));
@@ -2220,31 +2220,31 @@ function renderRecon(day){
   const diff = counted - expected, cardDiff = r.cardIn === "" ? null : toNum(r.cardIn) - c.card;
   const people = ["اني", ...EMPS.filter(e => e.active !== false && (e.role === "كاشير" || e.role === "كابتن الصالة")).map(e => e.name)];
   const kv = (t, v, st = "") => `<div class="kv"${st ? ` style="${st}"` : ""}><span>${t}</span><b>${v}</b></div>`;
-  const res = !any ? ["عدّ الفلوس اللي بالقاصة حتى تطلع النتيجة", "var(--muted)", "var(--cream-2)"]
+  const res = !any ? ["عدّ الفلوس اللي بالدخل حتى تطلع النتيجة", "var(--muted)", "var(--cream-2)"]
     : Math.abs(diff) < 1 ? ["مطابق ✓", "#2e7d4f", "#e7f2ea"]
     : diff < 0 ? [`ناقص ${money(-diff)} د.ع`, "#b3261e", "#f8e6e2"] : [`زايد ${money(diff)} د.ع`, "#8a5a00", "#fbf0d9"];
   const hist = Object.entries(RECON).sort((a,b) => a[0] < b[0] ? 1 : -1).slice(0, 14);
   return `
     ${saved ? `<div class="card" style="padding:10px 16px;margin-bottom:12px;background:#e7f2ea;font-size:13px">انثبتت مطابقة هذا اليوم ${timeOf(saved.time)}${saved.who ? " · سلّم: " + esc(saved.who) : ""}. تكدر تعدّلها وتثبتها مرة ثانية.</div>` : ""}
     <div class="two">
-      <div class="card"><div class="card-title"><strong>١. حسب النظام</strong><small style="color:var(--muted)">شگد لازم يكون بالقاصة</small></div>
-        <div style="padding:10px 18px"><small style="color:var(--muted)">بداية اليوم: شگد جان بالقاصة فكّة؟</small>
+      <div class="card"><div class="card-title"><strong>١. حسب النظام</strong><small style="color:var(--muted)">شگد لازم يكون بالدخل</small></div>
+        <div style="padding:10px 18px"><small style="color:var(--muted)">بداية اليوم: شگد جان بالدخل فكّة؟</small>
           <div class="chips-row" style="margin-top:6px">${[0,10000,25000,50000,100000].map(v => `<button class="chip ${r.open === v ? "on" : ""}" data-rc="open" data-v="${v}">${v ? money(v) : "ولا شي"}</button>`).join("")}</div></div>
         ${kv("بداية اليوم", money(r.open))}
         ${kv(`مبيعات نقد · ${ar(c.n)} طلب`, "+ " + money(c.cash))}
         ${c.oin ? kv("حطيت من جيبك", "+ " + money(c.oin)) : ""}
-        ${kv("مشتريات من القاصة", "− " + money(c.purCash))}
-        ${kv("مصاريف من القاصة", "− " + money(c.expCash))}
+        ${kv("مشتريات من الدخل", "− " + money(c.purCash))}
+        ${kv("مصاريف من الدخل", "− " + money(c.expCash))}
         ${(() => { const g = {}; EXPS.filter(x => x.day === day && x.src !== "جيبي").forEach(x => g[x.cat] = (g[x.cat] || 0) + x.amount);
           return Object.entries(g).map(([n,v]) => `<div class="kv" style="padding-right:34px;font-size:12.5px;color:var(--muted)"><span>${esc(n)}</span><span>${money(v)}</span></div>`).join(""); })()}
         ${kv("دفعات وسلف العمال", "− " + money(c.staff))}
         ${c.sp ? kv("تسديد موردين", "− " + money(c.sp)) : ""}
         ${kv("سحوبات", "− " + money(c.draws))}
-        ${kv(`<b style="color:var(--ink)">المفروض بالقاصة</b>`, money(expected) + " د.ع", "background:var(--cream-2);font-size:15px")}
+        ${kv(`<b style="color:var(--ink)">المفروض بالدخل</b>`, money(expected) + " د.ع", "background:var(--cream-2);font-size:15px")}
       </div>
-      <div class="card"><div class="card-title"><strong>٢. شگد عدّيت بالقاصة؟</strong></div>
+      <div class="card"><div class="card-title"><strong>٢. شگد عدّيت بالدخل؟</strong></div>
         <div style="padding:14px 18px">
-          <small style="color:var(--muted)">عدّ الفلوس النقد اللي بالقاصة واكتب المجموع</small>
+          <small style="color:var(--muted)">عدّ الفلوس النقد اللي بالدخل واكتب المجموع</small>
           <input class="field" id="rcTotal" inputmode="numeric" value="${r.totalIn ? ar(r.totalIn) : ""}" placeholder="مثلاً ٢٥٠٠٠٠" style="margin-top:8px;font-size:22px;font-weight:700;text-align:center;padding:14px">
           <div id="rcTotFmt" style="text-align:center;margin-top:6px;color:var(--muted);font-size:13px">${any ? money(counted) + " د.ع" : ""}</div>
         </div></div>
@@ -2263,9 +2263,9 @@ function renderRecon(day){
       </div>
       <div class="card"><div class="card-title"><strong>٤. التسليم</strong></div>
         <div style="padding:12px 18px;display:grid;gap:12px">
-          <div><small style="color:var(--muted)">منو سلّم القاصة؟</small>
+          <div><small style="color:var(--muted)">منو سلّم الدخل؟</small>
             <div class="chips-row" style="margin-top:6px">${people.map(n => `<button class="chip ${r.who === n ? "on" : ""}" data-rc="who" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>
-          <div><small style="color:var(--muted)">شگد تركت بالقاصة فكّة لباجر؟</small>
+          <div><small style="color:var(--muted)">شگد تركت بالدخل فكّة لباجر؟</small>
             <div class="chips-row" style="margin-top:6px">${[0,10000,25000,50000,100000].map(v => `<button class="chip ${(r.leave ?? 0) === v ? "on" : ""}" data-rc="leave" data-v="${v}">${v ? money(v) : "ولا شي"}</button>`).join("")}</div></div>
           <input class="field" id="rcNote" value="${esc(r.note)}" placeholder="ملاحظة (مثلاً سبب النقص)">
           <button class="btn btn-red" data-rc="save" ${any ? "" : "disabled style='opacity:.5'"}>تثبيت المطابقة</button>
@@ -2275,7 +2275,7 @@ function renderRecon(day){
     <div class="card">${hist.length ? hist.map(([d,x]) => `<div class="list-row"><div class="no" style="color:${Math.abs(x.diff) < 1 ? "#2e7d4f" : x.diff < 0 ? "#b3261e" : "#8a5a00"}">${Math.abs(x.diff) < 1 ? "✓" : x.diff < 0 ? "−" : "+"}</div>
         <div class="grow"><strong>${new Date(d + "T12:00").toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"long"})}</strong><small>المفروض ${money(x.expected)} · عدّيت ${money(x.total)}${x.who ? " · " + esc(x.who) : ""}${x.note ? " · " + esc(x.note) : ""}</small></div>
         <div class="amt" style="color:${Math.abs(x.diff) < 1 ? "#2e7d4f" : x.diff < 0 ? "#b3261e" : "#8a5a00"}">${Math.abs(x.diff) < 1 ? "مطابق" : (x.diff < 0 ? "ناقص " : "زايد ") + money(Math.abs(x.diff))}</div></div>`).join("")
-      : emptyBox("ماكو مطابقات بعد", "آخر كل يوم عدّ القاصة وثبّت المطابقة")}</div>`;
+      : emptyBox("ماكو مطابقات بعد", "آخر كل يوم عدّ الدخل وثبّت المطابقة")}</div>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-rc]"); if(!b || !rc) return;
@@ -2283,7 +2283,7 @@ document.addEventListener("click", e => {
     case "open": rc.open = +b.dataset.v; break;
     case "who": rc.who = b.dataset.v; break;
     case "leave": rc.leave = +b.dataset.v; break;
-    case "save": { if(rc.totalIn === "") return toast("اكتب شگد عدّيت بالقاصة"); const c = cashCalc(rc.day, rc.day), expected = rc.open + c.cash + c.oin - c.out, total = toNum(rc.totalIn);
+    case "save": { if(rc.totalIn === "") return toast("اكتب شگد عدّيت بالدخل"); const c = cashCalc(rc.day, rc.day), expected = rc.open + c.cash + c.oin - c.out, total = toNum(rc.totalIn);
       RECON[rc.day] = { open: rc.open, total, expected, diff: total - expected, cardIn: rc.cardIn, card: c.card, who: rc.who, note: rc.note, time: new Date().toISOString(), leave: rc.leave ?? 0 };
       store.set("recon", RECON); toast(Math.abs(total - expected) < 1 ? "انثبتت · مطابق ✓" : `انثبتت · ${total < expected ? "ناقص" : "زايد"} ${ar(Math.abs(total - expected))}`); break; }
   }
@@ -2299,7 +2299,7 @@ document.addEventListener("input", e => {
   if(e.target.id === "rcNote") rc.note = e.target.value;
 });
 /* =====================================================================
-   التقرير النهائي — يومي / أسبوعي / شهري: كل الحركات وحساب القاصة
+   التقرير النهائي — يومي / أسبوعي / شهري: كل الحركات وحساب الدخل
    ===================================================================== */
 let finP = "day", finOff = 0, finF = "all";
 function finRange(){
@@ -2337,7 +2337,7 @@ function renderFinal(){
   else { const byD = {}; ok.forEach(o => { const d = dk(o.time); const r = byD[d] ||= { n:0, s:0 }; r.n++; r.s += o.total; });
     Object.entries(byD).forEach(([d,r]) => mv.push({ t:d + "T23:59:00", f:"sale", txt:`مبيعات ${fmt(d)} · ${ar(r.n)} طلب`, a:r.s })); }
   canc.forEach(o => mv.push({ t:o.time, f:"sale", txt:`طلب ${ar(o.no)} ملغي${o.cancelReason ? " · " + o.cancelReason : ""}`, a:0, muted:true }));
-  purs.forEach(x => mv.push({ t:x.time, f:"pur", txt:`شراء ${x.item} · ${ar(x.qty)} ${x.unit}${x.supplier ? " · " + x.supplier : ""} · ${x.pay === "جيبي" ? "من جيبك" : x.pay === "دين" ? "دين" : "من القاصة"}`, a:-x.total, muted: x.pay !== "نقد" }));
+  purs.forEach(x => mv.push({ t:x.time, f:"pur", txt:`شراء ${x.item} · ${ar(x.qty)} ${x.unit}${x.supplier ? " · " + x.supplier : ""} · ${x.pay === "جيبي" ? "من جيبك" : x.pay === "دين" ? "دين" : "من الدخل"}`, a:-x.total, muted: x.pay !== "نقد" }));
   spays.forEach(x => mv.push({ t:x.time, f:"pur", txt:`تسديد لـ ${x.supplier}`, a:-x.amount }));
   exps.forEach(x => mv.push({ t:x.time, f:"exp", txt:`${x.cat}${x.note ? " · " + x.note : ""}${x.src === "جيبي" ? " · من جيبك" : ""}`, a:-x.amount, muted: x.src === "جيبي" }));
   staffOut.forEach(x => mv.push({ t:x.time || x.day + "T12:00", f:"staff", txt:`${empById(x.empId)?.name || "موظف"} · ${KIND[x.kind][0]}${x.note ? " · " + x.note : ""}`, a:-x.amount }));
@@ -2363,22 +2363,22 @@ function renderFinal(){
     <div class="print-only" style="display:none;margin-bottom:10px"><h2 style="margin:0">مندي بوابة اليمن · التقرير ${finP === "day" ? "اليومي" : finP === "week" ? "الأسبوعي" : "الشهري"}</h2><div>${label}</div></div>
     <div class="grid-3 fin-kpis">
       <div class="card kpi red"><small>المبيعات</small><strong>${money(sales)}</strong><small>${ar(ok.length)} طلب</small></div>
-      <div class="card kpi"><small>طلع من القاصة</small><strong>${money(outT)}</strong><small>مشتريات، مصاريف، عمال، سحوبات</small></div>
-      <div class="card kpi"><small>المفروض بالقاصة</small><strong style="color:${drawer < 0 ? "#b3261e" : "#2e7d4f"}">${money(drawer)}</strong><small>${finP === "day" && RECON[A] ? (Math.abs(RECON[A].diff) < 1 ? "المطابقة: مطابق ✓" : `المطابقة: ${RECON[A].diff < 0 ? "ناقص" : "زايد"} ${money(Math.abs(RECON[A].diff))}`) : "نقد فقط، بدون الماستر كارد"}</small></div>
+      <div class="card kpi"><small>طلع من الدخل</small><strong>${money(outT)}</strong><small>مشتريات، مصاريف، عمال، سحوبات</small></div>
+      <div class="card kpi"><small>المفروض بالدخل</small><strong style="color:${drawer < 0 ? "#b3261e" : "#2e7d4f"}">${money(drawer)}</strong><small>${finP === "day" && RECON[A] ? (Math.abs(RECON[A].diff) < 1 ? "المطابقة: مطابق ✓" : `المطابقة: ${RECON[A].diff < 0 ? "ناقص" : "زايد"} ${money(Math.abs(RECON[A].diff))}`) : "نقد فقط، بدون الماستر كارد"}</small></div>
     </div>
     <div class="two" style="margin-top:14px">
-      <div class="card"><div class="card-title"><strong>حساب القاصة</strong></div>
+      <div class="card"><div class="card-title"><strong>حساب الدخل</strong></div>
         ${openT ? kv("بداية اليوم (فكّة)", money(openT)) : ""}
         ${kv("مبيعات نقد", "+ " + money(cashSales))}
         ${inT ? kv("حطيت من جيبك", "+ " + money(inT)) : ""}
-        ${kv("مشتريات من القاصة", "− " + money(purCash))}
+        ${kv("مشتريات من الدخل", "− " + money(purCash))}
         ${spT ? kv("تسديد ديون الموردين", "− " + money(spT)) : ""}
-        ${kv("مصاريف من القاصة", "− " + money(expCash))}
+        ${kv("مصاريف من الدخل", "− " + money(expCash))}
         ${kv("دفعات وسلف العمال", "− " + money(staffT))}
         ${kv("سحوبات", "− " + money(drawT))}
-        ${kv(`<b style="color:var(--ink)">المفروض موجود بالقاصة</b>`, money(drawer) + " د.ع", "background:var(--cream-2);font-size:15px")}
-        ${card ? kv("ماستر كارد (بالبنك، مو بالقاصة)", money(card)) : ""}
-        ${purPocket + expPocket ? kv("دفعتها من جيبك (مو من القاصة)", money(purPocket + expPocket)) : ""}
+        ${kv(`<b style="color:var(--ink)">المفروض موجود بالدخل</b>`, money(drawer) + " د.ع", "background:var(--cream-2);font-size:15px")}
+        ${card ? kv("ماستر كارد (بالبنك، مو بالدخل)", money(card)) : ""}
+        ${purPocket + expPocket ? kv("دفعتها من جيبك (مو من الدخل)", money(purPocket + expPocket)) : ""}
         ${purDebt ? kv("اشتريت بالدين", money(purDebt)) : ""}
       </div>
       <div class="card"><div class="card-title"><strong>المبيعات</strong></div>
@@ -2500,7 +2500,7 @@ function homeAlerts(){
     const low = PITEMS.filter(i => { const c = invCfg(i.name); return invEvents(i.name).length && invStock(i.name) <= c.min; }).map(i => i.name);
     if(low.length) al.push(["لازم تشتري: " + low.join("، "), "inventory"]);
     if(new Date().getHours() >= 11 && !COOK[today]?.chicken?.down) al.push(["ما انسجّل تنزيل الدجاج اليوم", "inventory", () => { invTab = "cook"; }]);
-    if(ordersOn(y).length && !RECON[y]) al.push(["ما انسوّت مطابقة القاصة لليوم السابق", "final", () => { finMode = "recon"; finP = "day"; finOff = -1; }]);
+    if(ordersOn(y).length && !RECON[y]) al.push(["ما انسوّت مطابقة الدخل لليوم السابق", "final", () => { finMode = "recon"; finP = "day"; finOff = -1; }]);
     const lb = store.get("lastBackup", null);
     if(ORDERS.length && (!lb || Date.now() - new Date(lb) > 3 * 864e5)) al.push([lb ? "صارلك أكثر من ٣ أيام بدون نسخة احتياطية" : "ما سوّيت نسخة احتياطية للبيانات", "backup"]);
   }catch(e){}
