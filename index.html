@@ -316,6 +316,60 @@ main{min-width:0;padding:26px 32px 50px}
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* ============ الإضافات البسيطة ============ */
+.drink-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}
+.drink-strip::-webkit-scrollbar{display:none}
+.strip-t{flex:none;align-self:center;font-size:12px;font-weight:700;color:var(--red);padding:0 2px 0 6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-size:13px;white-space:nowrap}
+@media(max-width:860px){ .chip{padding:11px 16px;font-size:15px;font-weight:600} }
+.chip:first-of-type{background:var(--red);color:var(--cream);border-color:var(--red)}
+.chip:first-of-type b{color:var(--cream)}
+.chip b{color:var(--red);margin-inline-start:6px}
+.chip:active,.chip.hit,.chip.on{background:var(--red);color:var(--cream);border-color:var(--red)}
+.chip:active b,.chip.hit b,.chip.on b{color:var(--cream)}
+.del-fields{display:none;padding:10px 18px 0;grid-template-columns:1fr 1fr;gap:8px}
+.del-fields.show{display:grid}
+.del-fields .full{grid-column:1/-1}
+.seg{display:flex;gap:4px;padding:4px;border:1.5px solid var(--rose);border-radius:999px;background:var(--card);max-width:420px}
+.seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px 10px;color:var(--muted);font-weight:500}
+.seg button.active{background:var(--red);color:var(--cream);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.kpi{padding:16px}
+.kpi small{display:block;color:var(--muted);font-size:12px}
+.kpi strong{display:block;font-size:22px;font-weight:700;margin-top:6px}
+.kpi.red{background:var(--red);border-color:var(--red);color:var(--cream)}
+.kpi.red small{color:#f4eee3c0}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 18px;border-top:1px solid var(--line);font-size:13.5px}
+.kv:first-child{border-top:0}
+.kv span{color:var(--muted)}
+.card-title{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.card-title strong{font-size:15px}
+.reasons{display:grid;gap:8px;margin-top:12px}
+@media(max-width:1180px){ .kpis{grid-template-columns:repeat(2,1fr)} }
+
+
+/* ===== الكاشير ثابت بالشاشة (كمبيوتر) ===== */
+@media(min-width:861px){
+  main:has(#p-cashier.active){padding-bottom:0;height:100vh;overflow:hidden}
+  #p-cashier .pos{height:calc(100vh - 140px);align-items:stretch}
+  #p-cashier .pos > div:first-child{overflow-y:auto;min-height:0;padding-bottom:10px}
+  #p-cashier .cart{position:static;height:100%;max-height:none;display:flex;flex-direction:column}
+  #p-cashier .cart-head{padding:10px 16px}
+  #p-cashier .otype{margin:8px 16px 0}
+  #p-cashier .otype button{padding:7px 4px}
+  #p-cashier .cart-meta{padding:8px 16px 0}
+  #p-cashier .del-fields{padding:8px 16px 0}
+  #p-cashier .field{padding:8px 12px}
+  #p-cashier .lines{flex:1;min-height:0;overflow-y:auto;padding:4px 16px}
+  #p-cashier .line{padding:8px 0}
+  #p-cashier .cart-foot{padding:10px 16px 12px;flex:none}
+  #p-cashier .sum-row{margin-bottom:6px}
+  #p-cashier .total-tag{margin:6px 0 8px;padding:9px 14px}
+  #p-cashier .total-tag strong{font-size:21px}
+  #p-cashier .cart-foot .btn{padding:12px}
+  #p-cashier .empty{padding:16px}
+}
+
 /* ============ الطباعة ============ */
 @media print{
   body *{visibility:hidden}
@@ -471,7 +525,7 @@ main{min-width:0;padding:26px 32px 50px}
               <div><small>مبيعات اليوم</small><strong class="num" id="stSales">٠</strong><em>د.ع</em></div>
               <div><small>عدد الطلبات</small><strong class="num" id="stOrders">٠</strong><em>طلب</em></div>
               <div><small>متوسط الفاتورة</small><strong class="num" id="stAvg">٠</strong><em>د.ع</em></div>
-              <div><small>بالمطبخ هسه</small><strong class="num" id="stKitchen">٠</strong><em>طلب</em></div>
+              <div><small>توصيل اليوم</small><strong class="num" id="stKitchen">٠</strong><em>طلب</em></div>
             </div>
           </div>
         </div>
@@ -480,7 +534,7 @@ main{min-width:0;padding:26px 32px 50px}
       <div class="sec-title"><h3>الوصول السريع</h3><span class="rule"></span></div>
       <div class="quick">
         <button class="main" data-go="cashier"><div class="qi"><svg class="ico"><use href="#i-plus"/></svg></div><strong>طلب جديد</strong><small>افتح الكاشير</small></button>
-        <button data-go="kitchen"><div class="qi"><svg class="ico"><use href="#i-kitchen"/></svg></div><strong>شاشة المطبخ</strong><small>الطلبات قيد التحضير</small></button>
+        <button data-go="reports"><div class="qi"><svg class="ico"><use href="#i-chart"/></svg></div><strong>التقارير</strong><small>شنو مشا أكثر</small></button>
         <button data-go="orders"><div class="qi"><svg class="ico"><use href="#i-list"/></svg></div><strong>سجل الطلبات</strong><small>كل طلبات اليوم</small></button>
         <button data-go="menu"><div class="qi"><svg class="ico"><use href="#i-menu"/></svg></div><strong>المنيو والأسعار</strong><small>تعديل الأسعار</small></button>
       </div>
@@ -491,7 +545,7 @@ main{min-width:0;padding:26px 32px 50px}
           <div class="card" id="recentList"></div>
         </div>
         <div>
-          <div class="sec-title"><h3>الأكثر طلباً اليوم</h3><span class="rule"></span></div>
+          <div class="sec-title"><h3>شنو مشا اليوم</h3><span class="rule"></span><button class="btn btn-ghost btn-sm" data-go="reports">التفاصيل</button></div>
           <div class="card" id="topList"></div>
         </div>
       </div>
@@ -501,6 +555,7 @@ main{min-width:0;padding:26px 32px 50px}
     <section class="page" id="p-cashier">
       <div class="pos">
         <div>
+          <div class="drink-strip" id="quickStrip"></div>
           <div class="cats" id="cats"></div>
           <div id="menuArea"></div>
         </div>
@@ -515,16 +570,24 @@ main{min-width:0;padding:26px 32px 50px}
             <button data-t="سفري">سفري</button>
             <button data-t="توصيل">توصيل</button>
           </div>
-          <div class="cart-meta">
+          <div class="otype" id="paySel">
+            <button data-p="نقد" class="active">💵 نقد</button>
+            <button data-p="ماستر كارد">💳 ماستر كارد</button>
+          </div>
+          <div class="cart-meta" style="display:none">
             <input class="field" id="cRef" placeholder="رقم الطاولة" autocomplete="off">
             <input class="field" id="cNote" placeholder="ملاحظة للمطبخ" autocomplete="off">
+          </div>
+          <div class="del-fields" id="delFields">
+            <input class="field" id="dPhone" placeholder="رقم هاتف الزبون" inputmode="tel" autocomplete="off">
+            <select class="field" id="dDriver"></select>
           </div>
           <div class="lines" id="lines"></div>
           <div class="cart-foot">
             <div class="sum-row"><span>المجموع</span><span class="num" id="cSub">٠</span></div>
             <div class="sum-row"><span>خصم</span><input class="field num" id="cDisc" inputmode="numeric" placeholder="٠"></div>
             <div class="total-tag"><span>الإجمالي</span><div><strong class="num" id="cTotal">٠</strong><small>د.ع</small></div></div>
-            <button class="btn btn-red" id="submitOrder" disabled>تثبيت الطلب وإرساله للمطبخ</button>
+            <button class="btn btn-red" id="submitOrder" disabled>تثبيت الطلب</button>
           </div>
         </div>
       </div>
@@ -563,6 +626,9 @@ main{min-width:0;padding:26px 32px 50px}
       </div>
       <div id="menuEdit" style="display:grid;gap:14px"></div>
     </section>
+
+    <!-- ============ التقارير ============ -->
+    <section class="page" id="p-reports"></section>
 
     <!-- ============ قريباً ============ -->
     <section class="page" id="p-soon">
@@ -618,6 +684,10 @@ const DEFAULT_MENU = [
     { id:"bukhari-chicken", name:"بخاري دجاج", desc:"على تمن البخاري الأحمر، ويه جزر وبصل.",
       sizes:[ {s:"ربع",p:6000}, {s:"نص",p:11000}, {s:"كاملة",p:20000} ] }
   ]},
+  { id:"lamb", name:"مندي اللحم", kind:"meal", items:[
+    { id:"lamb-mandi", name:"قطعة لحم", desc:"نص كيلو لحم من الحفرة على تمن المندي، طري على العظم.",
+      sizes:[ {s:"قطعة",p:23000}, {s:"قطعتين",p:44000} ] }
+  ]},
   { id:"sides", name:"المقبلات", kind:"sides", items:[
     { id:"muqabbilat", name:"مقبلات",
       sizes:[ {s:"احادي",p:1000}, {s:"ثنائي",p:2000}, {s:"ثلاثي",p:3000}, {s:"رباعي",p:4000}, {s:"خماسي",p:5000} ] }
@@ -627,14 +697,14 @@ const DEFAULT_MENU = [
     { id:"laban",   name:"لبن",          sizes:[{s:"",p:1000}] },
     { id:"sekanj",  name:"سكنجبيل",      sizes:[{s:"",p:1500}] },
     { id:"noomi",   name:"نومي بصرة",    sizes:[{s:"",p:1500}] },
-    { id:"soda",    name:"غازية",        sizes:[{s:"",p:500}] }
-  ]}
+    { id:"soda",    name:"ببسي",        sizes:[{s:"",p:500}] }
+  ]},
+  { id:"offers", name:"العروض", kind:"offers", items:[] }
 ];
 
 const PAGES = [
   { key:"home",      title:"الرئيسية",        eyebrow:"لوحة اليوم",        icon:"home",    tab:true },
   { key:"cashier",   title:"الكاشير",          eyebrow:"طلب جديد",          icon:"cashier", tab:true },
-  { key:"kitchen",   title:"المطبخ",           eyebrow:"متابعة التحضير",    icon:"kitchen", tab:true },
   { key:"orders",    title:"الطلبات",          eyebrow:"سجل الطلبات",       icon:"list",    tab:true },
   { key:"menu",      title:"المنيو والأسعار",  eyebrow:"الإعدادات",         icon:"menu" },
   { key:"inventory", title:"المخزون",          eyebrow:"قريباً", icon:"box", soon:true,
@@ -649,9 +719,7 @@ const PAGES = [
   { key:"staff",     title:"الموظفون",         eyebrow:"قريباً", icon:"users", soon:true,
     desc:"حسابات العمال: الحضور، الرواتب، السلف والخصومات.",
     features:[["بيانات الموظف","الاسم، الوظيفة، الراتب."],["الحضور والغياب","تسجيل يومي لكل عامل."],["السلف والخصومات","تنخصم من الراتب تلقائياً."],["كشف الراتب","الصافي آخر الشهر."]] },
-  { key:"reports",   title:"التقارير",         eyebrow:"قريباً", icon:"chart", soon:true,
-    desc:"أرقام المطعم الحقيقية حتى تعرف وين واصل.",
-    features:[["المبيعات","يومي، أسبوعي، شهري."],["الأصناف الأكثر مبيعاً","شنو يطلب الزبون أكثر."],["المصاريف مقابل المبيعات","مقارنة بالأرقام."],["صافي الربح","بعد المشتريات والمصاريف والرواتب."]] }
+  { key:"reports",   title:"التقارير",         eyebrow:"شنو مشا أكثر",     icon:"chart" }
 ];
 
 /* ---------- أدوات ---------- */
@@ -663,7 +731,8 @@ const money = n => ltr(ar(Math.round(n||0).toString().replace(/\B(?=(\d{3})+(?!\
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const icon = n => `<svg class="ico"><use href="#i-${n}"/></svg>`;
 const sameDay = (a,b) => a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
-const timeOf = iso => ltr(ar(new Date(iso).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})));
+const timeOf = iso => { const d = new Date(iso), h = d.getHours(); return ltr(ar((h % 12 || 12) + ":" + String(d.getMinutes()).padStart(2,"0"))) + " " + (h < 12 ? "ص" : "م"); };
+const hourName = h => ar(h % 12 || 12) + (h < 12 ? " الصبح" : h < 17 ? " الظهر" : " بالليل");
 const dateOf = iso => ltr(ar(new Date(iso).toLocaleDateString("en-GB")));
 const minsSince = iso => Math.floor((Date.now() - new Date(iso)) / 60000);
 const lineName = l => l.size ? `${l.name} · ${l.size}` : l.name;
@@ -674,6 +743,10 @@ const store = {
 };
 
 let MENU   = store.get("menu", null) || structuredClone(DEFAULT_MENU);
+MENU.forEach(c => c.items.forEach(it => { if(it.id === "soda" && it.name === "غازية"){ it.name = "ببسي"; store.set("menu", MENU); } }));
+if(!MENU.some(c => c.id === "offers")){ MENU.push({ id:"offers", name:"العروض", kind:"offers", items:[] }); store.set("menu", MENU); }
+{ const o = MENU.findIndex(c => c.id === "offers"); if(o !== MENU.length - 1){ MENU.push(MENU.splice(o, 1)[0]); store.set("menu", MENU); } }
+if(!MENU.some(c => c.id === "lamb")){ const i = MENU.findIndex(c => c.id === "bukhari"); MENU.splice(i + 1, 0, structuredClone(DEFAULT_MENU.find(c => c.id === "lamb"))); store.set("menu", MENU); }
 let ORDERS = store.get("orders", []);
 const saveOrders = () => store.set("orders", ORDERS);
 
@@ -732,7 +805,25 @@ function render(key){
   if(key === "kitchen") renderKitchen();
   if(key === "orders") renderOrders();
   if(key === "menu") renderMenuEdit();
+  if(key === "reports") renderReports();
 }
+
+/* ---------- عدّ اللي انباع (بدون حسابات ربح) ---------- */
+const CHICKEN = { "ربع":0.25, "نص":0.5, "كاملة":1 }, LABAN_CH = { "ربع":1, "نص":2, "كاملة":4 };
+const LAMB = { "قطعة":1, "قطعتين":2 }, LABAN_LAMB = { "قطعة":2, "قطعتين":4 };
+function counts(list){
+  const c = { chicken:0, lamb:0, laban:0, labanDrink:0, items:{} , sales:0, orders:list.length };
+  list.forEach(o => { c.sales += o.total; o.lines.forEach(l => {
+    const id = l.key.split("|")[0], k = lineName(l);
+    const r = c.items[k] ||= { q:0, amt:0 }; r.q += l.qty; r.amt += l.price * l.qty;
+    if(id === "mandi-chicken" || id === "bukhari-chicken"){ c.chicken += (CHICKEN[l.size] || 0) * l.qty; c.laban += (LABAN_CH[l.size] || 0) * l.qty; }
+    if(id === "lamb-mandi"){ c.lamb += (LAMB[l.size] || 0) * l.qty; c.laban += (LABAN_LAMB[l.size] || 0) * l.qty; }
+    if(id === "laban") c.labanDrink += l.qty;
+  }); });
+  c.top = Object.entries(c.items).sort((a,b) => b[1].q - a[1].q);
+  return c;
+}
+const nf = n => ar(String(Math.round(n * 100) / 100).replace(".", "٫"));
 
 /* ---------- الرئيسية ---------- */
 function todayOrders(){ const n = new Date(); return ORDERS.filter(o => sameDay(new Date(o.time), n)); }
@@ -747,41 +838,45 @@ function renderHome(){
   $("stSales").textContent = money(sales);
   $("stOrders").textContent = ar(t.length);
   $("stAvg").textContent = money(t.length ? sales / t.length : 0);
-  $("stKitchen").textContent = ar(ORDERS.filter(o => ["new","prep"].includes(o.status)).length);
+  $("stKitchen").textContent = ar(t.filter(o => o.type === "توصيل").length);
 
   const recent = [...ORDERS].reverse().slice(0,6);
   $("recentList").innerHTML = recent.length ? recent.map(o => `
     <div class="list-row">
       <div class="no num">${ar(o.no)}</div>
       <div class="grow"><strong>${esc(o.lines.map(l => ar(l.qty)+"× "+lineName(l)).join("، "))}</strong>
-        <small>${timeOf(o.time)} · ${o.type}${o.ref ? " · " + esc(o.ref) : ""}</small></div>
+        <small>${timeOf(o.time)} · ${o.type}${o.ref ? " · " + esc(o.ref) : ""} · ${o.pay || "نقد"}</small></div>
       ${statusTag(o.status)}
       <div class="amt num">${money(o.total)}</div>
     </div>`).join("")
     : emptyBox("ماكو طلبات بعد", "أول طلب تسويه من الكاشير يطلع هنا.");
 
-  const counts = {};
-  t.forEach(o => o.lines.forEach(l => { const k = lineName(l); counts[k] = (counts[k]||0) + l.qty; }));
-  const top = Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0,5);
-  const max = top[0]?.[1] || 1;
-  $("topList").innerHTML = top.length ? top.map(([n,q]) => `
-    <div class="list-row"><div class="grow"><strong>${esc(n)}</strong><div class="bar"><i style="width:${q/max*100}%"></i></div></div>
-    <div class="amt num">${ar(q)}</div></div>`).join("")
-    : emptyBox("ماكو مبيعات اليوم", "تطلع هنا الأصناف الأكثر طلباً.");
+  const C = counts(t), top = C.top.slice(0, 6), max = top[0]?.[1].q || 1;
+  $("topList").innerHTML = (t.length ? `
+    <div class="kv"><span>🍗 دجاج انباع</span><b>${nf(C.chicken)} دجاجة</b></div>
+    ${C.lamb ? `<div class="kv"><span>🍖 لحم انباع</span><b>${ar(C.lamb)} قطعة</b></div>` : ""}
+    <div class="kv"><span>🥛 كاسات لبن ويه الوجبات</span><b>${ar(C.laban)} كاسة</b></div>
+    ${C.labanDrink ? `<div class="kv"><span>🥛 لبن انباع كمشروب</span><b>${ar(C.labanDrink)} كاسة</b></div>` : ""}` : "")
+    + (top.length ? top.map(([n,r], i) => `
+    <div class="list-row"><div class="grow"><strong>${i === 0 ? "🥇 " : ""}${esc(n)}</strong><div class="bar"><i style="width:${r.q/max*100}%"></i></div></div>
+    <div class="amt num">${ar(r.q)}</div></div>`).join("")
+    : emptyBox("ماكو مبيعات اليوم", "تطلع هنا الأصناف الأكثر طلباً."));
 }
 
 function emptyBox(t, s){ return `<div class="empty"><span class="logo"></span><strong>${t}</strong><br>${s}</div>`; }
 
-const STATUS = { new:["جديد","tag-gold"], prep:["قيد التحضير","tag-rose"], ready:["جاهز","tag-sage"], done:["مُسلَّم","tag-ink"], cancelled:["ملغي","tag-ink"] };
+const STATUS = { new:["جديد","tag-gold"], prep:["قيد التحضير","tag-rose"], ready:["جاهز","tag-sage"], done:["تم","tag-sage"], cancelled:["ملغي","tag-ink"] };
 const statusTag = s => `<span class="tag ${STATUS[s][1]}">${STATUS[s][0]}</span>`;
 
 /* ---------- الكاشير ---------- */
 let CART = [];
 let activeCat = MENU[0].id;
 let orderType = "صالة";
+let payType = "نقد";
 
 function renderCashier(){
-  $("cats").innerHTML = MENU.map(c => `<button data-cat="${c.id}" class="${c.id===activeCat?"active":""}">${c.name}</button>`).join("");
+  if(MENU.find(c => c.id === activeCat)?.kind === "drinks") activeCat = MENU[0].id;
+  $("cats").innerHTML = MENU.filter(c => c.kind !== "drinks").map(c => `<button data-cat="${c.id}" class="${c.id===activeCat?"active":""}">${c.name}</button>`).join("");
   const cat = MENU.find(c => c.id === activeCat) || MENU[0];
   let h = "";
   if(cat.kind === "meal"){
@@ -799,6 +894,13 @@ function renderCashier(){
       <button class="side-box" data-add="${it.id}|${i}">
         <div class="dots">${"○".repeat(i+1)}</div><strong>${z.s}</strong><span class="num">${money(z.p)}</span>
       </button>`).join("") + `</div>`;
+  } else if(cat.kind === "offers"){
+    h = cat.items.length ? `<div class="drinks">` + cat.items.map(it => `
+      <button class="drink" data-add="${it.id}|0" style="border:1.5px solid var(--gold)">
+        <div class="grow"><span class="tag tag-gold">عرض</span> <strong>${esc(it.name)}</strong>${it.desc ? `<br><small style="color:var(--muted)">${esc(it.desc)}</small>` : ""}</div>
+        <span class="price num">${money(it.sizes[0].p)}</span>
+      </button>`).join("") + `</div>`
+      : emptyBox("ماكو عروض هسه", "تضيف العروض من «المنيو والأسعار»");
   } else {
     h = `<div class="drinks">` + cat.items.map(it => `
       <button class="drink" data-add="${it.id}|0">
@@ -806,6 +908,9 @@ function renderCashier(){
         <span class="price num">${money(it.sizes[0].p)}</span>
       </button>`).join("") + `</div>`;
   }
+  const drinks = MENU.find(c => c.kind === "drinks");
+  const quick = drinks ? [...drinks.items].sort((a,b) => (b.id === "soda") - (a.id === "soda")) : [];
+  $("quickStrip").innerHTML = quick.length ? `<span class="strip-t">⚡ سريع</span>${quick.map(it => `<button class="chip" data-add="${it.id}|0">${esc(it.name)}<b>${money(it.sizes[0].p)}</b></button>`).join("")}` : "";
   $("menuArea").innerHTML = h;
   renderCart();
 }
@@ -815,7 +920,7 @@ $("cats").addEventListener("click", e => {
   activeCat = b.dataset.cat; renderCashier();
 });
 
-$("menuArea").addEventListener("click", e => {
+const onAdd = e => {
   const b = e.target.closest("[data-add]"); if(!b) return;
   const [id, i] = b.dataset.add.split("|");
   const it = MENU.flatMap(c => c.items).find(x => x.id === id);
@@ -826,13 +931,20 @@ $("menuArea").addEventListener("click", e => {
   else CART.push({ key, name: it.name, size: z.s, price: z.p, qty: 1 });
   b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 180);
   renderCart();
-});
+};
+$("menuArea").addEventListener("click", onAdd);
+$("quickStrip").addEventListener("click", onAdd);
 
+function setPay(p){ payType = p; $("paySel").querySelectorAll("button").forEach(x => x.classList.toggle("active", x.dataset.p === p)); }
+$("paySel").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if(b) setPay(b.dataset.p); });
 $("otype").addEventListener("click", e => {
   const b = e.target.closest("[data-t]"); if(!b) return;
   orderType = b.dataset.t;
   $("otype").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
-  $("cRef").placeholder = orderType === "صالة" ? "رقم الطاولة" : orderType === "سفري" ? "اسم الزبون" : "رقم الهاتف / العنوان";
+  $("cRef").placeholder = orderType === "صالة" ? "رقم الطاولة" : "اسم الزبون";
+  $("cRef").style.display = orderType === "توصيل" ? "none" : "";
+  $("delFields").classList.toggle("show", orderType === "توصيل");
+  fillDrivers();
 });
 
 $("lines").addEventListener("click", e => {
@@ -868,12 +980,33 @@ function renderCart(){
   $("cartBarTotal").textContent = money(t.total) + " د.ع";
 }
 
-function resetCart(){ CART = []; $("cDisc").value = ""; $("cRef").value = ""; $("cNote").value = ""; renderCart(); }
+/* الدلفرية: من الموظفين (وظيفة دلفري) + اللي ينضافون من هنا */
+function driverNames(){
+  const fromStaff = store.get("employees", []).filter(e => e.role === "دلفري" && e.active !== false).map(e => e.name);
+  return [...new Set([...fromStaff, ...store.get("drivers", [])])];
+}
+function fillDrivers(sel){
+  const v = sel ?? $("dDriver").value;
+  $("dDriver").innerHTML = `<option value="">— الدلفري —</option>` + driverNames().map(n => `<option ${n === v ? "selected" : ""}>${esc(n)}</option>`).join("") + `<option value="__new">+ دلفري جديد</option>`;
+}
+$("dDriver").addEventListener("change", e => {
+  if(e.target.value !== "__new") return;
+  const n = (prompt("اسم الدلفري الجديد؟") || "").trim();
+  if(n){ const ds = store.get("drivers", []); if(!ds.includes(n)){ ds.push(n); store.set("drivers", ds); } fillDrivers(n); } else fillDrivers("");
+});
+function resetCart(){ CART = []; ["cDisc","cRef","cNote","dPhone"].forEach(id => $(id).value = ""); setPay("نقد"); renderCart(); }
 $("clearCart").onclick = () => { resetCart(); closeSheets(); };
 $("cartBar").onclick = () => { $("cart").classList.add("open"); $("sheetDim").classList.add("show"); };
 
 $("submitOrder").onclick = () => {
   if(!CART.length) return;
+  let customer = null, driver = "";
+  if(orderType === "توصيل"){
+    customer = { phone: $("dPhone").value.trim() };
+    driver = $("dDriver").value === "__new" ? "" : $("dDriver").value;
+    if(!customer.phone) return toast("اكتب رقم هاتف الزبون");
+    if(!driver) return toast("اختار الدلفري");
+  }
   const t = cartTotals();
   const today = todayOrders();
   const order = {
@@ -883,14 +1016,15 @@ $("submitOrder").onclick = () => {
     type: orderType,
     ref: $("cRef").value.trim(),
     note: $("cNote").value.trim(),
+    customer, driver, pay: payType,
     lines: CART.map(l => ({...l})),
     subtotal: t.sub, discount: t.disc, total: t.total,
-    status: "new"
+    status: "done"
   };
   ORDERS.push(order); saveOrders();
   resetCart(); closeSheets();
   showReceipt(order);
-  toast(`انرسل الطلب رقم ${ar(order.no)} للمطبخ`);
+  toast(`انسجّل الطلب رقم ${ar(order.no)}`);
 };
 
 /* ---------- الفاتورة ---------- */
@@ -899,14 +1033,22 @@ function showReceipt(o){
     <div class="r-head"><span class="logo"></span><strong>مندي بوابة اليمن</strong><small>النجف</small></div>
     <div class="r-meta"><span>طلب رقم <b class="num">${ar(o.no)}</b> · ${o.type}${o.ref ? " · " + esc(o.ref) : ""}</span>
       <span class="num">${dateOf(o.time)} ${timeOf(o.time)}</span></div>
+    ${o.customer ? `<div class="r-meta" style="display:block;color:var(--ink);line-height:1.8">${o.customer.name ? "الزبون: " + esc(o.customer.name) + "<br>" : ""}الهاتف: ${ltr(ar(esc(o.customer.phone)))}${o.customer.address ? "<br>" + esc(o.customer.address) : ""}${o.driver ? "<br>الدلفري: " + esc(o.driver) : ""}</div>` : ""}
     <table>${o.lines.map(l => `<tr><td>${ar(l.qty)} × ${lineName(l)}</td><td class="num">${money(l.price*l.qty)}</td></tr>`).join("")}
       ${o.discount ? `<tr><td>خصم</td><td class="num">− ${money(o.discount)}</td></tr>` : ""}</table>
+    <div class="r-meta"><span>الدفع: ${o.pay || "نقد"}</span></div>
     <div class="r-total"><span>الإجمالي</span><span class="num">${money(o.total)} د.ع</span></div>
     ${o.note ? `<div class="r-foot">ملاحظة: ${esc(o.note)}</div>` : ""}
     <div class="r-foot">${WITH_MEAL}<br>شكراً لزيارتكم · بالعافية</div>`;
   $("receiptOverlay").classList.add("show");
 }
 $("closeReceipt").onclick = () => $("receiptOverlay").classList.remove("show");
+$("receipt").addEventListener("click", e => {
+  const b = e.target.closest("[data-reason]"); if(!b) return;
+  const o = ORDERS.find(x => x.id === b.dataset.oid);
+  o.status = "cancelled"; o.cancelReason = b.dataset.reason; saveOrders();
+  $("receiptOverlay").classList.remove("show"); renderOrders(); toast("انلغى الطلب · " + o.cancelReason);
+});
 $("receiptOverlay").onclick = e => { if(e.target.id === "receiptOverlay") $("receiptOverlay").classList.remove("show"); };
 $("printBtn").onclick = () => window.print();
 
@@ -923,6 +1065,7 @@ function renderKitchen(){
           <span class="tag tag-ink">${o.type}${o.ref ? " · " + esc(o.ref) : ""}</span>
           <small class="num ${m >= 20 && s !== "ready" ? "late" : ""}">${ar(m)} دقيقة</small></div>
         <ul>${o.lines.map(l => `<li><b class="num">${ar(l.qty)}×</b>${lineName(l)}</li>`).join("")}</ul>
+        ${o.driver ? `<div class="note">🛵 ${esc(o.driver)}</div>` : ""}
         ${o.note ? `<div class="note">ملاحظة: ${esc(o.note)}</div>` : ""}
         <button class="btn ${s === "ready" ? "btn-ghost" : "btn-red"} btn-sm" data-next="${o.id}">${NEXT[s][1]}</button>
       </div>`;
@@ -948,17 +1091,18 @@ function renderOrders(){
   const valid = list.filter(o => o.status !== "cancelled");
   $("oSummary").innerHTML = `<span class="num">${ar(valid.length)}</span> طلب · <span class="num">${money(valid.reduce((s,o)=>s+o.total,0))}</span> د.ع`;
   $("ordersTable").innerHTML = list.length ? `<table class="table">
-    <tr><th>رقم</th><th>الوقت</th><th>النوع</th><th>الأصناف</th><th>المبلغ</th><th>الحالة</th><th></th></tr>
+    <tr><th>رقم</th><th>الوقت</th><th>النوع</th><th>الأصناف</th><th>الدفع</th><th>المبلغ</th><th>الحالة</th><th></th></tr>
     ${list.map(o => `<tr class="${o.status === "cancelled" ? "cancelled" : ""}">
       <td class="num"><b>${ar(o.no)}</b></td>
       <td class="num">${oFilter === "all" ? dateOf(o.time) + " " : ""}${timeOf(o.time)}</td>
-      <td>${o.type}${o.ref ? "<br><small style='color:var(--muted)'>" + esc(o.ref) + "</small>" : ""}</td>
+      <td>${o.type}${o.ref || o.customer ? "<br><small style='color:var(--muted)'>" + esc(o.ref || [o.customer.name || o.customer.phone, o.driver].filter(Boolean).join(" · ")) + "</small>" : ""}</td>
       <td class="items-cell">${o.lines.map(l => ar(l.qty) + "× " + lineName(l)).join("، ")}</td>
+      <td>${(o.pay || "نقد") === "نقد" ? "💵 نقد" : "💳 ماستر"}</td>
       <td class="num"><b>${money(o.total)}</b></td>
-      <td>${statusTag(o.status)}</td>
+      <td>${statusTag(o.status)}${o.cancelReason ? `<br><small style="color:var(--muted)">${esc(o.cancelReason)}</small>` : ""}</td>
       <td><div class="acts">
         <button class="btn btn-ghost btn-sm" data-print="${o.id}">${icon("print")}</button>
-        ${o.status !== "cancelled" && o.status !== "done" ? `<button class="btn btn-ghost btn-sm" data-cancel="${o.id}">إلغاء</button>` : ""}
+        ${o.status !== "cancelled" ? `<button class="btn btn-ghost btn-sm" data-cancel="${o.id}">إلغاء</button>` : ""}
       </div></td></tr>`).join("")}</table>`
     : emptyBox("ماكو طلبات", oFilter === "today" ? "طلبات اليوم تطلع هنا." : "");
 }
@@ -968,8 +1112,9 @@ $("ordersTable").addEventListener("click", e => {
   const c = e.target.closest("[data-cancel]");
   if(c){
     const o = ORDERS.find(x => x.id === c.dataset.cancel);
-    if(!confirm(`متأكد تريد تلغي الطلب رقم ${ar(o.no)}؟`)) return;
-    o.status = "cancelled"; saveOrders(); renderOrders(); toast("انلغى الطلب");
+    $("receipt").innerHTML = `<h3 style="margin:0 0 4px">إلغاء الطلب رقم ${ar(o.no)}</h3><p class="small" style="color:var(--muted);margin:0">ليش انلغى؟</p>
+      <div class="reasons">${["الزبون لغى","غلط بالإدخال","تأخير","ما وصل للزبون","سبب آخر"].map(r => `<button class="btn btn-ghost" data-reason="${r}" data-oid="${o.id}">${r}</button>`).join("")}</div>`;
+    $("receiptOverlay").classList.add("show");
   }
 });
 
@@ -978,11 +1123,27 @@ function renderMenuEdit(){
   $("menuEdit").innerHTML = MENU.map((c,ci) => `
     <div class="card menu-edit"><h4>${c.name}</h4>
       ${c.items.flatMap((it,ii) => it.sizes.map((z,zi) => `
-        <div class="row"><div class="grow"><strong>${it.name}</strong>${z.s ? ` <span class="tag tag-rose">${z.s}</span>` : ""}</div>
+        <div class="row"><div class="grow"><strong>${esc(it.name)}</strong>${z.s ? ` <span class="tag tag-rose">${z.s}</span>` : ""}${it.desc && c.kind === "offers" ? `<br><small style="color:var(--muted)">${esc(it.desc)}</small>` : ""}</div>
         <input class="field num" inputmode="numeric" data-price="${ci}|${ii}|${zi}" value="${z.p}">
-        <small style="color:var(--muted)">د.ع</small></div>`)).join("")}
+        <small style="color:var(--muted)">د.ع</small>
+        ${c.kind === "offers" ? `<button class="btn btn-ghost btn-sm" data-deloffer="${it.id}">حذف</button>` : ""}</div>`)).join("")}
+      ${c.kind === "offers" ? `<div class="row" style="flex-wrap:wrap">
+        <input class="field" id="ofName" placeholder="اسم العرض" style="flex:1;min-width:140px;width:auto;text-align:right">
+        <input class="field" id="ofDesc" placeholder="شنو بيه؟ مثلاً: نص مندي + غازية" style="flex:2;min-width:180px;width:auto;text-align:right">
+        <input class="field num" id="ofPrice" inputmode="numeric" placeholder="السعر">
+        <button class="btn btn-red btn-sm" id="addOffer">إضافة عرض</button></div>` : ""}
     </div>`).join("");
 }
+$("menuEdit").addEventListener("click", e => {
+  if(e.target.id === "addOffer"){
+    const name = $("ofName").value.trim(), p = toNum($("ofPrice").value);
+    if(!name) return toast("اكتب اسم العرض"); if(!p) return toast("اكتب السعر");
+    MENU.find(c => c.kind === "offers").items.push({ id:"o" + Date.now().toString(36), name, desc:$("ofDesc").value.trim(), sizes:[{ s:"", p }] });
+    store.set("menu", MENU); renderMenuEdit(); toast("انضاف العرض");
+  }
+  const d = e.target.closest("[data-deloffer]");
+  if(d && confirm("تحذف العرض؟")){ const c = MENU.find(c => c.kind === "offers"); c.items = c.items.filter(i => i.id !== d.dataset.deloffer); store.set("menu", MENU); renderMenuEdit(); }
+});
 $("saveMenu").onclick = () => {
   document.querySelectorAll("[data-price]").forEach(inp => {
     const [c,i,z] = inp.dataset.price.split("|").map(Number);
@@ -995,9 +1156,55 @@ $("resetMenu").onclick = () => {
   MENU = structuredClone(DEFAULT_MENU); store.set("menu", MENU); renderMenuEdit(); toast("رجعت الأسعار الأصلية");
 };
 
+/* ---------- التقارير: شنو مشا أكثر (بدون ربح) ---------- */
+let repP = "day";
+const dk = d => { d = new Date(d); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+function renderReports(){
+  const now = new Date(), from = new Date(now);
+  if(repP === "week") from.setDate(now.getDate() - 6);
+  if(repP === "month") from.setDate(1);
+  const a = dk(from), b = dk(now);
+  const list = ORDERS.filter(o => o.status !== "cancelled" && dk(o.time) >= a && dk(o.time) <= b);
+  const cancelled = ORDERS.filter(o => o.status === "cancelled" && dk(o.time) >= a && dk(o.time) <= b);
+  const C = counts(list), max = C.top[0]?.[1].q || 1;
+  const byType = ["صالة","سفري","توصيل"].map(t => { const x = list.filter(o => o.type === t); return [t, x.length, x.reduce((s,o) => s + o.total, 0)]; });
+  const hours = {}; list.forEach(o => { const h = new Date(o.time).getHours(); hours[h] = (hours[h] || 0) + 1; });
+  const busy = Object.entries(hours).sort((x,y) => y[1] - x[1])[0];
+  const days = {}; list.forEach(o => { const d = dk(o.time); const r = days[d] ||= { n:0, s:0, ch:0 }; r.n++; r.s += o.total; });
+  Object.keys(days).forEach(d => days[d].ch = counts(list.filter(o => dk(o.time) === d)).chicken);
+  $("p-reports").innerHTML = `
+    <div class="seg">${[["day","اليوم"],["week","آخر ٧ أيام"],["month","هالشهر"]].map(([k,t]) => `<button data-rp="${k}" class="${repP === k ? "active" : ""}">${t}</button>`).join("")}</div>
+    <div class="kpis">
+      <div class="card kpi red"><small>المبيعات</small><strong>${money(C.sales)}</strong></div>
+      <div class="card kpi"><small>عدد الطلبات</small><strong>${ar(C.orders)}</strong></div>
+      <div class="card kpi"><small>🍗 دجاج انباع</small><strong>${nf(C.chicken)}</strong></div>
+      <div class="card kpi"><small>🥛 كاسات لبن ويه الوجبات</small><strong>${ar(C.laban)}</strong></div>
+    </div>
+    <div class="two" style="margin-top:16px">
+      <div class="card"><div class="card-title"><strong>شنو مشا أكثر</strong><small style="color:var(--muted)">الكمية · المبلغ</small></div>
+        ${C.top.length ? C.top.map(([n,r], i) => `<div class="list-row"><div class="grow"><strong>${["🥇 ","🥈 ","🥉 "][i] || ""}${esc(n)}</strong><div class="bar"><i style="width:${r.q/max*100}%"></i></div></div>
+          <div class="amt" style="text-align:left">${ar(r.q)}<br><small style="color:var(--muted);font-weight:400">${money(r.amt)}</small></div></div>`).join("") : emptyBox("ماكو مبيعات", "")}</div>
+      <div>
+        <div class="card"><div class="card-title"><strong>حسب نوع الطلب</strong></div>
+          ${byType.map(([t,n,x]) => `<div class="kv"><span>${t} · ${ar(n)} طلب</span><b>${money(x)}</b></div>`).join("")}</div>
+        <div class="card" style="margin-top:16px"><div class="card-title"><strong>طريقة الدفع</strong></div>
+          ${["نقد","ماستر كارد"].map(p => { const x = list.filter(o => (o.pay || "نقد") === p); return `<div class="kv"><span>${p === "نقد" ? "💵" : "💳"} ${p} · ${ar(x.length)} طلب</span><b>${money(x.reduce((s,o) => s + o.total, 0))}</b></div>`; }).join("")}</div>
+        <div class="card" style="margin-top:16px"><div class="card-title"><strong>معلومات</strong></div>
+          <div class="kv"><span>متوسط الطلب</span><b>${money(C.orders ? C.sales / C.orders : 0)}</b></div>
+          ${C.lamb ? `<div class="kv"><span>🍖 لحم انباع</span><b>${ar(C.lamb)} قطعة</b></div>` : ""}
+          <div class="kv"><span>أزحم وقت</span><b>${busy ? hourName(+busy[0]) + " · " + ar(busy[1]) + " طلب" : "—"}</b></div>
+          <div class="kv"><span>طلبات ملغية</span><b>${ar(cancelled.length)}</b></div></div>
+      </div>
+    </div>
+    ${repP !== "day" && Object.keys(days).length ? `<div class="sec-title"><h3>يوم بيوم</h3><span class="rule"></span></div>
+      <div class="card table-wrap"><table class="table"><tr><th>اليوم</th><th>الطلبات</th><th>دجاج</th><th>المبيعات</th></tr>
+      ${Object.entries(days).sort((x,y) => x[0] < y[0] ? 1 : -1).map(([d,r]) => `<tr><td>${new Date(d + "T12:00:00").toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"numeric"})}</td><td>${ar(r.n)}</td><td>${nf(r.ch)}</td><td><b>${money(r.s)}</b></td></tr>`).join("")}</table></div>` : ""}`;
+}
+$("p-reports").addEventListener("click", e => { const b = e.target.closest("[data-rp]"); if(!b) return; repP = b.dataset.rp; renderReports(); });
+
 /* ---------- تشغيل ---------- */
 $("todayPill").textContent = new Date().toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"long"});
-setInterval(() => { const k = location.hash.slice(1) || "home"; if(k === "kitchen" || k === "home") render(k); }, 30000);
+setInterval(() => { const k = location.hash.slice(1) || "home"; if(k === "home") render(k); }, 30000);
 go(location.hash.slice(1) || "home");
 </script>
 </body>
