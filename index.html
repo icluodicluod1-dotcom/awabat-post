@@ -90,6 +90,26 @@ main{min-width:0;padding:26px 32px 50px}
   display:grid;place-items:center;font-weight:700
 }
 .mob-head,.tabbar,.more-sheet{display:none}
+.lock-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.lock-btn .ico{width:16px;height:16px}
+.lock-btn.mob{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.35);color:var(--cream);padding:7px 12px}
+.lock-screen{position:fixed;inset:0;z-index:999;background:var(--red) var(--pattern);display:none;align-items:center;justify-content:center;padding:20px;color:var(--cream)}
+.lock-screen.show{display:flex}
+.lk-box{width:100%;max-width:330px;text-align:center}
+.lk-logo{width:64px;height:64px;display:inline-block;background:var(--cream)}
+.lk-brand{font-size:13px;opacity:.8;margin-top:6px}
+.lk-box h2{margin:18px 0 4px;font-size:24px}
+.lk-box p{margin:0;opacity:.85;font-size:13.5px;min-height:20px}
+.lk-dots{display:flex;gap:12px;justify-content:center;margin:22px 0}
+.lk-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--cream);display:block}
+.lk-dots i.on{background:var(--cream)}
+.lk-dots.shake{animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.lk-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lk-pad button{height:64px;border-radius:18px;border:0;background:rgba(255,255,255,.14);color:var(--cream);font:inherit;font-size:26px;font-weight:700;cursor:pointer}
+.lk-pad button:active{background:rgba(255,255,255,.3)}
+.lk-pad .lk-fn{font-size:15px}
+.lk-pad .lk-ok{background:var(--cream);color:var(--red)}
 
 .page{display:none}
 .page.active{display:block;animation:fade .25s ease}
@@ -166,6 +186,7 @@ main{min-width:0;padding:26px 32px 50px}
 .list-row .grow strong{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .list-row .grow small{color:var(--muted);font-size:11.5px}
 .list-row .amt{font-weight:700;white-space:nowrap}
+.card-title b{font-size:14px}
 .bar{height:6px;border-radius:6px;background:var(--cream-2);overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--red);border-radius:6px}
 
@@ -308,6 +329,35 @@ main{min-width:0;padding:26px 32px 50px}
 .receipt .r-foot{text-align:center;color:var(--muted);font-size:11.5px;margin-top:8px}
 .modal-acts{display:flex;gap:8px;margin-top:18px}
 .modal-acts .btn{flex:1}
+.is-out{opacity:.4;text-decoration:line-through}
+.is-out-card{position:relative}
+.is-out-card::after{content:"خلص";position:absolute;top:12px;left:12px;background:#b3261e;color:#fff;font-size:11px;font-weight:700;padding:2px 10px;border-radius:99px}
+.out-btn.on{background:#f8e6e2;color:#b3261e;border-color:#e8c4bb}
+#p-inventory .inv-row{flex-wrap:wrap}
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.inv-card{padding:14px 16px}
+.inv-head{display:flex;justify-content:space-between;align-items:center}
+.inv-head strong{font-size:16px}
+.inv-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.inv-nums>div{background:var(--cream-2);border-radius:12px;padding:8px 6px;text-align:center;display:flex;flex-direction:column}
+.inv-nums small{font-size:11px;color:var(--muted)}
+.inv-nums b{font-size:20px;line-height:1.4}
+.inv-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.inv-foot>small{color:var(--muted);font-size:11.5px;flex:1;min-width:120px}
+.inv-foot .acts{display:flex;gap:6px}
+.meat-flow{display:flex;align-items:center;gap:4px;padding:6px 14px 12px}
+.meat-flow>div{flex:1;background:var(--cream-2);border-radius:12px;padding:8px 4px;text-align:center;display:flex;flex-direction:column}
+.meat-flow>div small{font-size:10.5px;color:var(--muted);line-height:1.3}
+.meat-flow>div b{font-size:20px}
+.meat-flow>div.hl{background:#fff;border:1.5px solid var(--red)}
+.meat-flow>div.res{background:#e7f2ea}.meat-flow>div.res b{color:#2e7d4f}
+.meat-flow>div.bad{background:#f8e6e2}.meat-flow>div.bad b{color:#b3261e}
+.meat-flow>i{font-style:normal;color:var(--muted);font-weight:700}
+.meat-warn{margin:0 18px 8px;font-size:12.5px;color:#b3261e}
+.set-line{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--muted)}
+.set-line .stepper{width:140px}
+#p-inventory .inv-row .acts{display:flex;gap:6px}
+@media(max-width:860px){ #p-inventory .inv-row .acts{width:100%;justify-content:flex-end} }
 
 .toast{
   position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);
@@ -322,14 +372,51 @@ main{min-width:0;padding:26px 32px 50px}
 .strip-t{flex:none;align-self:center;font-size:12px;font-weight:700;color:var(--red);padding:0 2px 0 6px}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-size:13px;white-space:nowrap}
 @media(max-width:860px){ .chip{padding:11px 16px;font-size:15px;font-weight:600} }
-.chip:first-of-type{background:var(--red);color:var(--cream);border-color:var(--red)}
-.chip:first-of-type b{color:var(--cream)}
+#quickStrip .chip:first-of-type{background:var(--red);color:var(--cream);border-color:var(--red)}
+#quickStrip .chip:first-of-type b{color:var(--cream)}
 .chip b{color:var(--red);margin-inline-start:6px}
+.rank{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--cream-2);color:var(--red);font-size:11px;font-weight:700;margin-inline-end:6px}
 .chip:active,.chip.hit,.chip.on{background:var(--red);color:var(--cream);border-color:var(--red)}
 .chip:active b,.chip.hit b,.chip.on b{color:var(--cream)}
 .del-fields{display:none;padding:10px 18px 0;grid-template-columns:1fr 1fr;gap:8px}
 .del-fields.show{display:grid}
 .del-fields .full{grid-column:1/-1}
+.del-fields .full:empty{display:none}
+.handover{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;margin-bottom:14px;background:var(--red) var(--pattern);color:var(--cream);border:0}
+.handover.ok{background:#2e7d4f;display:block;text-align:center}
+.handover .ho-t{font-weight:700;font-size:15px}
+.handover .ho-sub{font-size:12.5px;opacity:.85;margin-top:2px}
+.handover .ho-big{font-size:24px;font-weight:800}
+.handover .ho-btn{background:var(--cream);color:var(--red);font-weight:700}
+.att-ask{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fbf0d9;border:1.5px solid #e8c77a;border-radius:16px;padding:12px 16px;margin-bottom:10px}
+.att-ask b{display:block;font-size:15px}.att-ask small{color:var(--muted);font-size:12px}
+.att-btns{display:flex;gap:6px}
+.ho-wait{background:rgba(255,255,255,.16);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600}
+.att-seg{display:flex;border:1.5px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.att-seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+.att-seg button.on{background:#2e7d4f;color:#fff}
+.att-seg button.off{background:#b3261e;color:#fff}
+.ec-state span{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
+.st-here{background:#e7f2ea;color:#2e7d4f}.st-away{background:#f8e6e2;color:#b3261e}.st-none{background:var(--cream-2);color:var(--muted)}
+.ec-shift{color:var(--muted);font-size:11.5px}
+.ec-wait{color:var(--muted);font-size:12.5px;font-weight:600;flex:1}
+.emp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.emp-card{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.emp-card.done{background:#eef6f0;border-color:#cfe5d6}
+.emp-card.off{opacity:.6}
+.ec-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ec-top strong{display:block;font-size:15.5px}.ec-top small{color:var(--muted);font-size:12px}
+.ec-mid small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.ec-due{font-size:20px;font-weight:800;color:#b26a00}
+.ec-done{font-size:20px;font-weight:800;color:#2e7d4f}
+.ec-neg{font-size:18px;font-weight:700;color:#b3261e}
+.ec-none{font-size:20px;color:var(--muted)}
+.ec-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ec-acts .btn-red{flex:1}
+#sideNav{overflow-y:auto;min-height:0}
+@media(max-height:780px){ .side-foot{display:none} }
+.del-fields .field{padding:9px 12px;font-size:13.5px}
+@media(min-width:861px){ #p-cashier .lines{min-height:170px} #p-cashier .cart{overflow-y:auto} }
 .seg{display:flex;gap:4px;padding:4px;border:1.5px solid var(--rose);border-radius:999px;background:var(--card);max-width:420px}
 .seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px 10px;color:var(--muted);font-weight:500}
 .seg button.active{background:var(--red);color:var(--cream);font-weight:600}
@@ -370,11 +457,46 @@ main{min-width:0;padding:26px 32px 50px}
   #p-cashier .empty{padding:16px}
 }
 
+.chips-row{display:flex;gap:6px;flex-wrap:wrap}
+.x-del{border:0;background:transparent;color:var(--muted);font-size:16px;padding:0 6px;border-radius:6px}
+.x-del:hover{color:#b3261e;background:#a3432b12}
+#receipt .seg button{padding:8px 6px}
+.rep-sec{margin-top:14px;border-top:1.5px dashed var(--rose);padding-top:10px}
+.rep-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px}
+.cal-h{color:var(--muted);font-size:11px}
+.cal-d{padding:6px 0;border-radius:8px;background:var(--cream-2)}
+.cal-d.on{background:var(--sage);color:var(--sage-ink);font-weight:700}
+.cal-d.off{background:#a3432b14;color:var(--red)}
+.cal-d.fut{background:transparent;color:#c9bdb3}
+#receipt .no{width:44px;height:44px;border-radius:14px;background:var(--red);color:var(--cream);display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+#receiptOverlay .modal{max-width:440px}
+.stepper{display:flex;gap:4px;margin-top:4px}
+.stepper .field{text-align:center}
+.st-b{border:1px solid var(--line);background:var(--cream-2);border-radius:10px;min-width:40px;font-weight:700;color:var(--red);font-size:16px}
 /* ============ الطباعة ============ */
+.fin-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.fin-bar .seg{width:auto}
+.fin-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fin-kpis .kpi{display:flex;flex-direction:column;gap:2px}
+.fin-kpis .kpi strong{font-size:22px}
+.fin-kpis .kpi small{color:var(--muted);font-size:11.5px}
+.fin-kpis .kpi.red small{color:rgba(255,255,255,.8)}
+@media(max-width:860px){ .fin-kpis{grid-template-columns:1fr} }
+.fin-nav{display:flex;align-items:center;gap:8px;flex:1;justify-content:center}
+.fin-nav strong{font-size:14px;text-align:center}
+@media(max-width:860px){ .fin-bar .seg{width:100%} .fin-nav{order:2;width:100%} }
+@media print{
+  body.pr-final *{visibility:visible!important}
+  body.pr-final .side,body.pr-final .mob-head,body.pr-final .tabbar,body.pr-final .topbar,body.pr-final .no-print,body.pr-final .page:not(#p-final),body.pr-final .more-sheet,body.pr-final .overlay{display:none!important}
+  body.pr-final .print-only{display:block!important}
+  body.pr-final main{margin:0!important;padding:0!important}
+}
 @media print{
   body *{visibility:hidden}
   #receipt,#receipt *{visibility:visible}
   #receipt{position:absolute;inset:0 auto auto 0;width:72mm;padding:0}
+  .no-print{display:none!important}
   .overlay{background:none}
   .logo{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -476,6 +598,9 @@ main{min-width:0;padding:26px 32px 50px}
   <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M11 16V8M15 16v-6M19 16V5"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></symbol>
   <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></symbol>
@@ -497,7 +622,8 @@ main{min-width:0;padding:26px 32px 50px}
   <!-- هيدر الموبايل -->
   <header class="mob-head">
     <span class="logo"></span>
-    <div><strong>مندي بوابة اليمن</strong><small>النجف · نظام الإدارة</small></div>
+    <div style="flex:1"><strong>مندي بوابة اليمن</strong><small>النجف · <span class="role-name">نظام الإدارة</span></small></div>
+    <button class="lock-btn mob" data-lock="1"><svg class="ico"><use href="#i-lock"/></svg>قفل</button>
   </header>
 
   <main>
@@ -508,7 +634,7 @@ main{min-width:0;padding:26px 32px 50px}
       </div>
       <div class="top-actions">
         <span class="pill" id="todayPill"></span>
-        <span class="user" title="المالك">م</span>
+        <button class="lock-btn" data-lock="1"><svg class="ico"><use href="#i-lock"/></svg>قفل · <span class="role-name">المالك</span></button>
       </div>
     </div>
 
@@ -531,6 +657,8 @@ main{min-width:0;padding:26px 32px 50px}
         </div>
       </div>
 
+      <div class="att-box"></div>
+      <div id="homeAlerts"></div>
       <div class="sec-title"><h3>الوصول السريع</h3><span class="rule"></span></div>
       <div class="quick">
         <button class="main" data-go="cashier"><div class="qi"><svg class="ico"><use href="#i-plus"/></svg></div><strong>طلب جديد</strong><small>افتح الكاشير</small></button>
@@ -553,6 +681,7 @@ main{min-width:0;padding:26px 32px 50px}
 
     <!-- ============ الكاشير ============ -->
     <section class="page" id="p-cashier">
+      <div class="att-box"></div>
       <div class="pos">
         <div>
           <div class="drink-strip" id="quickStrip"></div>
@@ -571,8 +700,8 @@ main{min-width:0;padding:26px 32px 50px}
             <button data-t="توصيل">توصيل</button>
           </div>
           <div class="otype" id="paySel">
-            <button data-p="نقد" class="active">💵 نقد</button>
-            <button data-p="ماستر كارد">💳 ماستر كارد</button>
+            <button data-p="نقد" class="active">نقد</button>
+            <button data-p="ماستر كارد">ماستر كارد</button>
           </div>
           <div class="cart-meta" style="display:none">
             <input class="field" id="cRef" placeholder="رقم الطاولة" autocomplete="off">
@@ -581,6 +710,7 @@ main{min-width:0;padding:26px 32px 50px}
           <div class="del-fields" id="delFields">
             <input class="field" id="dPhone" placeholder="رقم هاتف الزبون" inputmode="tel" autocomplete="off">
             <select class="field" id="dDriver"></select>
+            <div id="dPhoneHint" class="full" style="font-size:12px;color:var(--muted)"></div>
           </div>
           <div class="lines" id="lines"></div>
           <div class="cart-foot">
@@ -619,16 +749,22 @@ main{min-width:0;padding:26px 32px 50px}
     <!-- ============ المنيو ============ -->
     <section class="page" id="p-menu">
       <div class="sec-title" style="margin-top:0">
-        <small>عدّل السعر واضغط حفظ. الأسعار الجديدة تطبّق على الطلبات الجاية بس.</small>
+        <small>غيّر السعر وينحفظ وحده. زر «خلص» يخلّي المادة باهتة بالكاشير وما تنطلب لحد ما ترجعها «متوفر».</small>
         <span class="rule"></span>
         <button class="btn btn-ghost btn-sm" id="resetMenu">رجوع للأسعار الأصلية</button>
-        <button class="btn btn-red btn-sm" id="saveMenu">حفظ</button>
+        <button class="btn btn-red btn-sm" id="saveMenu" style="display:none">حفظ</button>
       </div>
       <div id="menuEdit" style="display:grid;gap:14px"></div>
     </section>
 
     <!-- ============ التقارير ============ -->
     <section class="page" id="p-reports"></section>
+    <section class="page" id="p-final"></section>
+    <section class="page" id="p-backup"></section>
+    <section class="page" id="p-staff"></section>
+    <section class="page" id="p-expenses"></section>
+    <section class="page" id="p-purchases"></section>
+    <section class="page" id="p-inventory"></section>
 
     <!-- ============ قريباً ============ -->
     <section class="page" id="p-soon">
@@ -664,6 +800,23 @@ main{min-width:0;padding:26px 32px 50px}
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- شاشة القفل -->
+<div class="lock-screen" id="lockScreen">
+  <div class="lk-box">
+    <span class="logo lk-logo"></span>
+    <div class="lk-brand">مندي بوابة اليمن</div>
+    <h2 id="lkTitle">النظام مقفول</h2>
+    <p id="lkSub">اكتب الرقم السري</p>
+    <div class="lk-dots" id="lkDots"></div>
+    <div class="lk-pad">
+      <button data-pk="1">١</button><button data-pk="2">٢</button><button data-pk="3">٣</button>
+      <button data-pk="4">٤</button><button data-pk="5">٥</button><button data-pk="6">٦</button>
+      <button data-pk="7">٧</button><button data-pk="8">٨</button><button data-pk="9">٩</button>
+      <button data-pk="del" class="lk-fn">مسح</button><button data-pk="0">٠</button><button data-pk="ok" class="lk-fn lk-ok">دخول</button>
+    </div>
+  </div>
+</div>
 
 <script>
 /* =====================================================================
@@ -707,19 +860,13 @@ const PAGES = [
   { key:"cashier",   title:"الكاشير",          eyebrow:"طلب جديد",          icon:"cashier", tab:true },
   { key:"orders",    title:"الطلبات",          eyebrow:"سجل الطلبات",       icon:"list",    tab:true },
   { key:"menu",      title:"المنيو والأسعار",  eyebrow:"الإعدادات",         icon:"menu" },
-  { key:"inventory", title:"المخزون",          eyebrow:"قريباً", icon:"box", soon:true,
-    desc:"متابعة المواد الخام: الدجاج، التمن، البهارات، الغاز...",
-    features:[["قائمة المواد","كل مادة ووحدتها: كيلو، كيس، قنينة."],["الكمية الحالية","تنقص تلقائياً ويه كل طلب."],["تنبيه النقص","لما مادة توصل للحد الأدنى."],["الجرد","مقارنة الموجود بالمسجّل."]] },
-  { key:"purchases", title:"المشتريات",        eyebrow:"قريباً", icon:"cart", soon:true,
-    desc:"كل شي ينشترى للمطعم ينسجّل وينضاف للمخزون.",
-    features:[["فاتورة شراء","المواد والكميات والأسعار."],["الموردين","قائمة الموردين وأرقامهم."],["تحديث المخزون","الكميات تنضاف تلقائياً."],["الديون","شنو باقي للموردين."]] },
-  { key:"expenses",  title:"المصاريف",         eyebrow:"قريباً", icon:"wallet", soon:true,
-    desc:"إيجار، كهرباء، مولدة، غاز، صيانة، وكل المصاريف.",
-    features:[["تسجيل مصروف","المبلغ والتصنيف والتاريخ."],["التصنيفات","إيجار، كهرباء، مولدة، غاز، صيانة."],["المصاريف الثابتة","تتكرر كل شهر تلقائياً."],["الملخص","مجموع يومي وشهري."]] },
-  { key:"staff",     title:"الموظفون",         eyebrow:"قريباً", icon:"users", soon:true,
-    desc:"حسابات العمال: الحضور، الرواتب، السلف والخصومات.",
-    features:[["بيانات الموظف","الاسم، الوظيفة، الراتب."],["الحضور والغياب","تسجيل يومي لكل عامل."],["السلف والخصومات","تنخصم من الراتب تلقائياً."],["كشف الراتب","الصافي آخر الشهر."]] },
-  { key:"reports",   title:"التقارير",         eyebrow:"شنو مشا أكثر",     icon:"chart" }
+  { key:"inventory", title:"المخزون",          eyebrow:"شگد عدنا",          icon:"box" },
+  { key:"purchases", title:"المشتريات",        eyebrow:"الفواتير والموردين", icon:"cart" },
+  { key:"expenses",  title:"المصاريف",         eyebrow:"وين راحت الفلوس",  icon:"wallet" },
+  { key:"staff",     title:"الموظفون",         eyebrow:"الحضور واليوميات",  icon:"users" },
+  { key:"reports",   title:"التقارير",         eyebrow:"شنو مشا أكثر",     icon:"chart" },
+  { key:"final",     title:"التقرير النهائي",  eyebrow:"كل الحركات",        icon:"doc" },
+  { key:"backup",    title:"النسخة والأمان",  eyebrow:"النسخة الاحتياطية · الرقم السري · التصفير",    icon:"shield" }
 ];
 
 /* ---------- أدوات ---------- */
@@ -739,7 +886,7 @@ const lineName = l => l.size ? `${l.name} · ${l.size}` : l.name;
 
 const store = {
   get(k, d){ try{ const v = localStorage.getItem("bawabat."+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
-  set(k, v){ try{ localStorage.setItem("bawabat."+k, JSON.stringify(v)); }catch(e){} }
+  set(k, v){ try{ localStorage.setItem("bawabat."+k, JSON.stringify(v)); }catch(e){ alert("ما انحفظت البيانات! ذاكرة المتصفح مليانة. سوّي نسخة احتياطية هسه."); } }
 };
 
 let MENU   = store.get("menu", null) || structuredClone(DEFAULT_MENU);
@@ -758,23 +905,21 @@ function toast(msg){
 /* ---------- التنقل ---------- */
 const byKey = Object.fromEntries(PAGES.map(p => [p.key, p]));
 const navBtn = p => `<button data-go="${p.key}">${icon(p.icon)}<span>${p.title}</span>${p.soon ? '<span class="soon">قريباً</span>' : ""}</button>`;
-$("sideNav").innerHTML = PAGES.map(navBtn).join("");
-$("moreNav").innerHTML = PAGES.filter(p => !p.tab).map(navBtn).join("");
-$("tabbar").innerHTML = PAGES.filter(p => p.tab).map(p =>
-  `<button data-go="${p.key}">${icon(p.icon)}<span>${p.title}</span></button>`).join("") +
-  `<button id="moreBtn">${icon("dots")}<span>المزيد</span></button>`;
+
 
 function closeSheets(){
   $("moreSheet").classList.remove("open"); $("cart").classList.remove("open"); $("sheetDim").classList.remove("show");
 }
 
 function go(key){
+  if(!ROLE) return showLock();
+  if(!allowed(byKey[key] ? key : "home")) key = "cashier";
   const p = byKey[key] || byKey.home; key = p.key;
   document.querySelectorAll(".page").forEach(s => s.classList.remove("active"));
   $(p.soon ? "p-soon" : "p-" + key).classList.add("active");
   document.querySelectorAll("[data-go]").forEach(b => b.classList.toggle("active", b.dataset.go === key && !b.closest(".quick,.sec-title")));
   const inMore = !p.tab;
-  $("moreBtn").classList.toggle("active", inMore);
+  if($("moreBtn")) $("moreBtn").classList.toggle("active", inMore);
   $("pageTitle").textContent = p.title;
   $("eyebrow").textContent = p.eyebrow;
   document.title = p.title + " | مندي بوابة اليمن";
@@ -796,34 +941,49 @@ document.addEventListener("click", e => {
   if(location.hash.slice(1) === k) go(k); else location.hash = k;
 });
 window.addEventListener("hashchange", () => go(location.hash.slice(1)));
-$("moreBtn").onclick = () => { $("moreSheet").classList.add("open"); $("sheetDim").classList.add("show"); };
+
 $("sheetDim").onclick = closeSheets;
 
 function render(key){
-  if(key === "home") renderHome();
+  if(key === "home"){ renderHome(); homeAlerts(); renderAttAsk(); }
   if(key === "cashier") renderCashier();
   if(key === "kitchen") renderKitchen();
   if(key === "orders") renderOrders();
   if(key === "menu") renderMenuEdit();
   if(key === "reports") renderReports();
+  if(key === "staff") renderStaff();
+  if(key === "expenses") renderExpenses();
+  if(key === "purchases") renderPurchases();
+  if(key === "inventory") renderInventory();
+  if(key === "final") renderFinal();
+  if(key === "backup") renderBackup();
 }
 
 /* ---------- عدّ اللي انباع (بدون حسابات ربح) ---------- */
-const CHICKEN = { "ربع":0.25, "نص":0.5, "كاملة":1 }, LABAN_CH = { "ربع":1, "نص":2, "كاملة":4 };
+const CHICKEN = { "ربع":0.25, "نص":0.5, "كاملة":1 }, LABAN_CH = { "ربع":1, "نص":2, "كاملة":3 };
 const LAMB = { "قطعة":1, "قطعتين":2 }, LABAN_LAMB = { "قطعة":2, "قطعتين":4 };
+(() => { const l = store.get("labanCfg", null); if(l){ Object.assign(LABAN_CH, l.ch || {}); Object.assign(LABAN_LAMB, l.lamb || {}); } })();
+const saveLaban = () => store.set("labanCfg", { ch: LABAN_CH, lamb: LABAN_LAMB });
+/* الخبز: ويه كل صينية خبزة (تتعدّل من المخزون ← الإعدادات) */
+const BREAD = Object.assign({ "ربع":1, "نص":1, "كاملة":1, "قطعة":1, "قطعتين":1 }, store.get("breadCfg", {}));
+const saveBread = () => store.set("breadCfg", BREAD);
 function counts(list){
-  const c = { chicken:0, lamb:0, laban:0, labanDrink:0, items:{} , sales:0, orders:list.length };
+  const c = { chicken:0, lamb:0, laban:0, labanDrink:0, bread:0, items:{} , sales:0, orders:list.length };
   list.forEach(o => { c.sales += o.total; o.lines.forEach(l => {
     const id = l.key.split("|")[0], k = lineName(l);
     const r = c.items[k] ||= { q:0, amt:0 }; r.q += l.qty; r.amt += l.price * l.qty;
-    if(id === "mandi-chicken" || id === "bukhari-chicken"){ c.chicken += (CHICKEN[l.size] || 0) * l.qty; c.laban += (LABAN_CH[l.size] || 0) * l.qty; }
-    if(id === "lamb-mandi"){ c.lamb += (LAMB[l.size] || 0) * l.qty; c.laban += (LABAN_LAMB[l.size] || 0) * l.qty; }
+    if(id === "mandi-chicken" || id === "bukhari-chicken"){ c.chicken += (CHICKEN[l.size] || 0) * l.qty; c.laban += (LABAN_CH[l.size] || 0) * l.qty; c.bread += (BREAD[l.size] || 0) * l.qty; }
+    if(id === "lamb-mandi"){ c.lamb += (LAMB[l.size] || 0) * l.qty; c.laban += (LABAN_LAMB[l.size] || 0) * l.qty; c.bread += (BREAD[l.size] || 0) * l.qty; }
     if(id === "laban") c.labanDrink += l.qty;
   }); });
   c.top = Object.entries(c.items).sort((a,b) => b[1].q - a[1].q);
   return c;
 }
-const nf = n => ar(String(Math.round(n * 100) / 100).replace(".", "٫"));
+/* الأرقام: الكسور تنكتب بالكلام (دجاجة وربع، نص...) بدل ١٫٢٥ */
+const nf = n => { n = Math.round((n || 0) * 100) / 100; const neg = n < 0; n = Math.abs(n);
+  const w = Math.floor(n), f = Math.round((n - w) * 100), FR = { 25:"ربع", 50:"نص", 75:"ثلاث أرباع" };
+  let t = FR[f] ? (w ? ar(w) + " و" + FR[f] : FR[f]) : ar(String(n).replace(".", "٫"));
+  return (neg ? "−" : "") + t; };
 
 /* ---------- الرئيسية ---------- */
 function todayOrders(){ const n = new Date(); return ORDERS.filter(o => sameDay(new Date(o.time), n)); }
@@ -853,12 +1013,12 @@ function renderHome(){
 
   const C = counts(t), top = C.top.slice(0, 6), max = top[0]?.[1].q || 1;
   $("topList").innerHTML = (t.length ? `
-    <div class="kv"><span>🍗 دجاج انباع</span><b>${nf(C.chicken)} دجاجة</b></div>
-    ${C.lamb ? `<div class="kv"><span>🍖 لحم انباع</span><b>${ar(C.lamb)} قطعة</b></div>` : ""}
-    <div class="kv"><span>🥛 كاسات لبن ويه الوجبات</span><b>${ar(C.laban)} كاسة</b></div>
-    ${C.labanDrink ? `<div class="kv"><span>🥛 لبن انباع كمشروب</span><b>${ar(C.labanDrink)} كاسة</b></div>` : ""}` : "")
+    <div class="kv"><span>دجاج انباع</span><b>${nf(C.chicken)} دجاجة</b></div>
+    ${C.lamb ? `<div class="kv"><span>لحم انباع</span><b>${ar(C.lamb)} قطعة</b></div>` : ""}
+    <div class="kv"><span>كاسات لبن ويه الوجبات</span><b>${ar(C.laban)} كاسة</b></div>
+    ${C.labanDrink ? `<div class="kv"><span>لبن انباع كمشروب</span><b>${ar(C.labanDrink)} كاسة</b></div>` : ""}` : "")
     + (top.length ? top.map(([n,r], i) => `
-    <div class="list-row"><div class="grow"><strong>${i === 0 ? "🥇 " : ""}${esc(n)}</strong><div class="bar"><i style="width:${r.q/max*100}%"></i></div></div>
+    <div class="list-row"><div class="grow"><strong><span class="rank">${ar(i+1)}</span>${esc(n)}</strong><div class="bar"><i style="width:${r.q/max*100}%"></i></div></div>
     <div class="amt num">${ar(r.q)}</div></div>`).join("")
     : emptyBox("ماكو مبيعات اليوم", "تطلع هنا الأصناف الأكثر طلباً."));
 }
@@ -875,6 +1035,7 @@ let orderType = "صالة";
 let payType = "نقد";
 
 function renderCashier(){
+  renderAttAsk();
   if(MENU.find(c => c.id === activeCat)?.kind === "drinks") activeCat = MENU[0].id;
   $("cats").innerHTML = MENU.filter(c => c.kind !== "drinks").map(c => `<button data-cat="${c.id}" class="${c.id===activeCat?"active":""}">${c.name}</button>`).join("");
   const cat = MENU.find(c => c.id === activeCat) || MENU[0];
@@ -910,8 +1071,12 @@ function renderCashier(){
   }
   const drinks = MENU.find(c => c.kind === "drinks");
   const quick = drinks ? [...drinks.items].sort((a,b) => (b.id === "soda") - (a.id === "soda")) : [];
-  $("quickStrip").innerHTML = quick.length ? `<span class="strip-t">⚡ سريع</span>${quick.map(it => `<button class="chip" data-add="${it.id}|0">${esc(it.name)}<b>${money(it.sizes[0].p)}</b></button>`).join("")}` : "";
+  $("quickStrip").innerHTML = quick.length ? `<span class="strip-t">سريع</span>${quick.map(it => `<button class="chip" data-add="${it.id}|0">${esc(it.name)}<b>${money(it.sizes[0].p)}</b></button>`).join("")}` : "";
   $("menuArea").innerHTML = h;
+  /* المواد اللي خلصت: تبين باهتة وما تنضاف */
+  const outIds = MENU.flatMap(c => c.items).filter(x => x.out).map(x => x.id);
+  document.querySelectorAll("#menuArea [data-add], #quickStrip [data-add]").forEach(el => { if(outIds.includes(el.dataset.add.split("|")[0])) el.classList.add("is-out"); });
+  document.querySelectorAll("#menuArea .card.item").forEach(card => { const b = card.querySelector("[data-add]"); if(b && outIds.includes(b.dataset.add.split("|")[0])) card.classList.add("is-out-card"); });
   renderCart();
 }
 
@@ -924,6 +1089,7 @@ const onAdd = e => {
   const b = e.target.closest("[data-add]"); if(!b) return;
   const [id, i] = b.dataset.add.split("|");
   const it = MENU.flatMap(c => c.items).find(x => x.id === id);
+  if(!it) return; if(it.out) return toast(it.name + " خلص اليوم");
   const z = it.sizes[+i];
   const key = id + "|" + i;
   const ex = CART.find(l => l.key === key);
@@ -991,10 +1157,10 @@ function fillDrivers(sel){
 }
 $("dDriver").addEventListener("change", e => {
   if(e.target.value !== "__new") return;
-  const n = (prompt("اسم الدلفري الجديد؟") || "").trim();
-  if(n){ const ds = store.get("drivers", []); if(!ds.includes(n)){ ds.push(n); store.set("drivers", ds); } fillDrivers(n); } else fillDrivers("");
+  fillDrivers("");
+  askName("دلفري جديد", "اسم الدلفري", n => { const ds = store.get("drivers", []); if(!ds.includes(n)){ ds.push(n); store.set("drivers", ds); } fillDrivers(n); });
 });
-function resetCart(){ CART = []; ["cDisc","cRef","cNote","dPhone"].forEach(id => $(id).value = ""); setPay("نقد"); renderCart(); }
+function resetCart(){ CART = []; ["cDisc","cRef","cNote","dPhone"].forEach(id => $(id).value = ""); if($("dPhoneHint")) $("dPhoneHint").textContent = ""; setPay("نقد"); renderCart(); }
 $("clearCart").onclick = () => { resetCart(); closeSheets(); };
 $("cartBar").onclick = () => { $("cart").classList.add("open"); $("sheetDim").classList.add("show"); };
 
@@ -1065,7 +1231,7 @@ function renderKitchen(){
           <span class="tag tag-ink">${o.type}${o.ref ? " · " + esc(o.ref) : ""}</span>
           <small class="num ${m >= 20 && s !== "ready" ? "late" : ""}">${ar(m)} دقيقة</small></div>
         <ul>${o.lines.map(l => `<li><b class="num">${ar(l.qty)}×</b>${lineName(l)}</li>`).join("")}</ul>
-        ${o.driver ? `<div class="note">🛵 ${esc(o.driver)}</div>` : ""}
+        ${o.driver ? `<div class="note">الدلفري: ${esc(o.driver)}</div>` : ""}
         ${o.note ? `<div class="note">ملاحظة: ${esc(o.note)}</div>` : ""}
         <button class="btn ${s === "ready" ? "btn-ghost" : "btn-red"} btn-sm" data-next="${o.id}">${NEXT[s][1]}</button>
       </div>`;
@@ -1097,7 +1263,7 @@ function renderOrders(){
       <td class="num">${oFilter === "all" ? dateOf(o.time) + " " : ""}${timeOf(o.time)}</td>
       <td>${o.type}${o.ref || o.customer ? "<br><small style='color:var(--muted)'>" + esc(o.ref || [o.customer.name || o.customer.phone, o.driver].filter(Boolean).join(" · ")) + "</small>" : ""}</td>
       <td class="items-cell">${o.lines.map(l => ar(l.qty) + "× " + lineName(l)).join("، ")}</td>
-      <td>${(o.pay || "نقد") === "نقد" ? "💵 نقد" : "💳 ماستر"}</td>
+      <td>${(o.pay || "نقد") === "نقد" ? "نقد" : "ماستر"}</td>
       <td class="num"><b>${money(o.total)}</b></td>
       <td>${statusTag(o.status)}${o.cancelReason ? `<br><small style="color:var(--muted)">${esc(o.cancelReason)}</small>` : ""}</td>
       <td><div class="acts">
@@ -1126,6 +1292,7 @@ function renderMenuEdit(){
         <div class="row"><div class="grow"><strong>${esc(it.name)}</strong>${z.s ? ` <span class="tag tag-rose">${z.s}</span>` : ""}${it.desc && c.kind === "offers" ? `<br><small style="color:var(--muted)">${esc(it.desc)}</small>` : ""}</div>
         <input class="field num" inputmode="numeric" data-price="${ci}|${ii}|${zi}" value="${z.p}">
         <small style="color:var(--muted)">د.ع</small>
+        ${zi === 0 ? `<button class="btn btn-ghost btn-sm out-btn ${it.out ? "on" : ""}" data-out="${it.id}">${it.out ? "خلص" : "متوفر"}</button>` : ""}
         ${c.kind === "offers" ? `<button class="btn btn-ghost btn-sm" data-deloffer="${it.id}">حذف</button>` : ""}</div>`)).join("")}
       ${c.kind === "offers" ? `<div class="row" style="flex-wrap:wrap">
         <input class="field" id="ofName" placeholder="اسم العرض" style="flex:1;min-width:140px;width:auto;text-align:right">
@@ -1141,8 +1308,16 @@ $("menuEdit").addEventListener("click", e => {
     MENU.find(c => c.kind === "offers").items.push({ id:"o" + Date.now().toString(36), name, desc:$("ofDesc").value.trim(), sizes:[{ s:"", p }] });
     store.set("menu", MENU); renderMenuEdit(); toast("انضاف العرض");
   }
+  const ob = e.target.closest("[data-out]");
+  if(ob){ const it = MENU.flatMap(c => c.items).find(x => x.id === ob.dataset.out); it.out = !it.out; store.set("menu", MENU); renderMenuEdit(); toast(it.name + (it.out ? " خلص · يبين باهت بالكاشير" : " رجع متوفر")); return; }
   const d = e.target.closest("[data-deloffer]");
   if(d && confirm("تحذف العرض؟")){ const c = MENU.find(c => c.kind === "offers"); c.items = c.items.filter(i => i.id !== d.dataset.deloffer); store.set("menu", MENU); renderMenuEdit(); }
+});
+/* الأسعار تنحفظ وحدها أول ما تغيّرها */
+$("menuEdit").addEventListener("change", e => {
+  const inp = e.target.closest("[data-price]"); if(!inp) return;
+  const [c,i,z] = inp.dataset.price.split("|").map(Number), v = toNum(inp.value);
+  if(v > 0){ MENU[c].items[i].sizes[z].p = v; store.set("menu", MENU); toast("انحفظ السعر: " + MENU[c].items[i].name + " " + ar(v)); }
 });
 $("saveMenu").onclick = () => {
   document.querySelectorAll("[data-price]").forEach(inp => {
@@ -1177,21 +1352,21 @@ function renderReports(){
     <div class="kpis">
       <div class="card kpi red"><small>المبيعات</small><strong>${money(C.sales)}</strong></div>
       <div class="card kpi"><small>عدد الطلبات</small><strong>${ar(C.orders)}</strong></div>
-      <div class="card kpi"><small>🍗 دجاج انباع</small><strong>${nf(C.chicken)}</strong></div>
-      <div class="card kpi"><small>🥛 كاسات لبن ويه الوجبات</small><strong>${ar(C.laban)}</strong></div>
+      <div class="card kpi"><small>دجاج انباع</small><strong>${nf(C.chicken)}</strong></div>
+      <div class="card kpi"><small>كاسات لبن ويه الوجبات</small><strong>${ar(C.laban)}</strong></div>
     </div>
     <div class="two" style="margin-top:16px">
       <div class="card"><div class="card-title"><strong>شنو مشا أكثر</strong><small style="color:var(--muted)">الكمية · المبلغ</small></div>
-        ${C.top.length ? C.top.map(([n,r], i) => `<div class="list-row"><div class="grow"><strong>${["🥇 ","🥈 ","🥉 "][i] || ""}${esc(n)}</strong><div class="bar"><i style="width:${r.q/max*100}%"></i></div></div>
+        ${C.top.length ? C.top.map(([n,r], i) => `<div class="list-row"><div class="grow"><strong><span class="rank">${ar(i+1)}</span>${esc(n)}</strong><div class="bar"><i style="width:${r.q/max*100}%"></i></div></div>
           <div class="amt" style="text-align:left">${ar(r.q)}<br><small style="color:var(--muted);font-weight:400">${money(r.amt)}</small></div></div>`).join("") : emptyBox("ماكو مبيعات", "")}</div>
       <div>
         <div class="card"><div class="card-title"><strong>حسب نوع الطلب</strong></div>
           ${byType.map(([t,n,x]) => `<div class="kv"><span>${t} · ${ar(n)} طلب</span><b>${money(x)}</b></div>`).join("")}</div>
         <div class="card" style="margin-top:16px"><div class="card-title"><strong>طريقة الدفع</strong></div>
-          ${["نقد","ماستر كارد"].map(p => { const x = list.filter(o => (o.pay || "نقد") === p); return `<div class="kv"><span>${p === "نقد" ? "💵" : "💳"} ${p} · ${ar(x.length)} طلب</span><b>${money(x.reduce((s,o) => s + o.total, 0))}</b></div>`; }).join("")}</div>
+          ${["نقد","ماستر كارد"].map(p => { const x = list.filter(o => (o.pay || "نقد") === p); return `<div class="kv"><span>${p === "نقد" ? "" : ""} ${p} · ${ar(x.length)} طلب</span><b>${money(x.reduce((s,o) => s + o.total, 0))}</b></div>`; }).join("")}</div>
         <div class="card" style="margin-top:16px"><div class="card-title"><strong>معلومات</strong></div>
           <div class="kv"><span>متوسط الطلب</span><b>${money(C.orders ? C.sales / C.orders : 0)}</b></div>
-          ${C.lamb ? `<div class="kv"><span>🍖 لحم انباع</span><b>${ar(C.lamb)} قطعة</b></div>` : ""}
+          ${C.lamb ? `<div class="kv"><span>لحم انباع</span><b>${ar(C.lamb)} قطعة</b></div>` : ""}
           <div class="kv"><span>أزحم وقت</span><b>${busy ? hourName(+busy[0]) + " · " + ar(busy[1]) + " طلب" : "—"}</b></div>
           <div class="kv"><span>طلبات ملغية</span><b>${ar(cancelled.length)}</b></div></div>
       </div>
@@ -1202,10 +1377,1259 @@ function renderReports(){
 }
 $("p-reports").addEventListener("click", e => { const b = e.target.closest("[data-rp]"); if(!b) return; repP = b.dataset.rp; renderReports(); });
 
+/* =====================================================================
+   الموظفون — يومية فقط
+   الحساب يتراكم وحده: اللي ما ينطى اليوم يتأجل لباچر، والسلفة تنخصم من اليومية الجاية
+   الرصيد موجب = المطعم يطلبه · سالب = هو يطلب المطعم (سلفة)
+   ===================================================================== */
+const ROLES = ["كاشير","كابتن الصالة","مطبخ","خدمة","دلفري","تنظيف","أخرى"];
+const KIND = { wage:["يومية",1], bonus:["مكافأة",1], pay:["استلم",-1], advance:["سلفة",-1], deduct:["خصم",-1] };
+const REASONS = {
+  advance:["سلفة عادية","علاج","ظرف عائلي","إيجار","أخرى"],
+  bonus:["شغل زايد","يوم زحمة","عيدية","تشجيع","أخرى"],
+  deduct:["تأخير","غياب بدون إذن","كسر أو تلف","عجز بالقاصة","أخرى"],
+  pay:["يومية","دفعة من الحساب"]
+};
+let EMPS = store.get("employees", []);
+let LEDGER = store.get("ledger", []);
+let ATT = store.get("attendance", {});
+const saveStaff = () => { store.set("employees", EMPS); store.set("ledger", LEDGER); store.set("attendance", ATT); };
+const empById = id => EMPS.find(e => e.id === id);
+const sumBal = list => list.reduce((s,x) => s + KIND[x.kind][1] * x.amount, 0);
+const balance = id => sumBal(LEDGER.filter(x => x.empId === id));
+const balBefore = (id, day) => sumBal(LEDGER.filter(x => x.empId === id && x.day < day));
+const balUpTo = (id, day) => sumBal(LEDGER.filter(x => x.empId === id && x.day <= day));
+const dayOf = (id, day, kind) => LEDGER.filter(x => x.empId === id && x.day === day && x.kind === kind).reduce((s,x) => s + x.amount, 0);
+const balText = b => b === 0 ? `<span style="color:var(--muted)">صافي ✓</span>` : b > 0 ? `<b style="color:#2e7d4f">يطلب المطعم ${money(b)}</b>` : `<b style="color:#b3261e">مطلوب منه ${money(-b)}</b>`;
+function addEntry(empId, kind, amount, day, note){
+  LEDGER.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,5), empId, kind, amount, day: day || dk(new Date()), time: new Date().toISOString(), note: note || "" });
+}
+function setPresent(e, day, on){
+  ATT[day] ||= {};
+  if(on && !ATT[day][e.id]){ ATT[day][e.id] = true; addEntry(e.id, "wage", e.rate, day, "يومية"); }
+  if(!on && ATT[day][e.id]){ delete ATT[day][e.id]; LEDGER = LEDGER.filter(x => !(x.empId === e.id && x.kind === "wage" && x.day === day)); }
+}
+
+/* الدوام: كل عامل إله وقت يجي ووقت يطلع. التسليم بس الساعة ١٠ مساءً */
+const PAY_HOUR = 22;
+const SHIFT_START = ["10:30","12:00","14:00","16:00","18:00"], SHIFT_END = ["22:00","23:00","00:00"];
+const hm12 = t => { const [h,m] = t.split(":").map(Number), hh = h % 12 || 12; return ar(hh + (m ? ":" + String(m).padStart(2,"0") : "")) + (h < 12 ? " ص" : " م"); };
+const shiftOf = e => ({ start: e.start || "10:30", end: e.end || "22:00" });
+/* التسليم ثابت: من الساعة ١٠ مساءً لحد ١٢ بالليل، ولليوم نفسه بس. غير هذا الوقت ما يصير تسليم */
+const canPayNow = day => day === dk(new Date()) && new Date().getHours() >= PAY_HOUR;
+const PAY_MSG = "التسليم بس الساعة ١٠ مساءً";
+let ASKED = store.get("attAsked", {});
+/* سؤال الحضور: أول ما يوصل وقت دوام العامل يطلع للكاشير «هل حضر فلان؟» */
+function attQuestions(){
+  const day = dk(new Date()), now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
+  return EMPS.filter(e => e.active !== false).filter(e => { const [h,m] = shiftOf(e).start.split(":").map(Number);
+    return mins >= h * 60 + m && !(ATT[day] || {})[e.id] && !(ASKED[day] || {})[e.id]; });
+}
+function renderAttAsk(){
+  const q = ROLE ? attQuestions() : [];
+  const html = q.map(e => `<div class="att-ask"><div><b>هل حضر ${esc(e.name)} اليوم؟</b><small>${esc(e.role)} · دوامه من ${hm12(shiftOf(e).start)} إلى ${hm12(shiftOf(e).end)}</small></div>
+    <div class="att-btns"><button class="btn btn-red btn-sm" data-att="here" data-id="${e.id}">حضر ✓</button><button class="btn btn-ghost btn-sm" data-att="away" data-id="${e.id}">ما حضر</button></div></div>`).join("");
+  document.querySelectorAll(".att-box").forEach(b => b.innerHTML = html);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-att]"); if(!b) return;
+  const day = dk(new Date()), emp = EMPS.find(x => x.id === b.dataset.id); if(!emp) return;
+  (ASKED[day] ||= {})[emp.id] = b.dataset.att; store.set("attAsked", ASKED);
+  if(b.dataset.att === "here"){ setPresent(emp, day, true); saveStaff(); toast(`${emp.name} حاضر ✓`); } else toast(`${emp.name} غايب اليوم`);
+  renderAttAsk(); if(location.hash.slice(1) === "staff") renderStaff();
+});
+setInterval(renderAttAsk, 30000);
+
+let staffTab = "today", staffDay = null;
+function renderStaff(){
+  if(!staffDay) staffDay = dk(new Date());
+  const tabs = [["today","اليوم"],["accounts","الحسابات"],["add","عامل جديد"]];
+  const act = EMPS.filter(e => e.active !== false);
+  const day = staffDay, isToday = day === dk(new Date());
+  let body = "";
+  if(staffTab === "today"){
+    const att = ATT[day] || {};
+    const rows = act.map(e => ({ e, here: !!att[e.id], before: balBefore(e.id, day), wage: dayOf(e.id, day, "wage"),
+      extra: dayOf(e.id, day, "bonus") - dayOf(e.id, day, "deduct") - dayOf(e.id, day, "advance"), paid: dayOf(e.id, day, "pay"), due: balUpTo(e.id, day) }));
+    const dueAll = rows.filter(r => r.due > 0).reduce((s,r) => s + r.due, 0);
+    const here = rows.filter(r => r.here), done = rows.filter(r => r.paid > 0 && r.due <= 0);
+    const payT = r => { const x = LEDGER.filter(l => l.empId === r.e.id && l.day === day && l.kind === "pay").slice(-1)[0]; return x?.time ? timeOf(x.time) : ""; };
+    const allDone = here.length > 0 && here.every(r => r.paid > 0 && r.due <= 0);
+    const canPay = canPayNow(day);
+    body = act.length ? `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+        <strong style="font-size:15px">${isToday ? "اليوم" : new Date(day + "T12:00:00").toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"long"})}</strong>
+        <span style="display:flex;gap:6px;align-items:center">${rows.some(r => !r.here) ? `<button class="btn btn-ghost btn-sm" data-st="allPresent">الكل حاضر</button>` : ""}
+          <input type="date" class="field" id="staffDay" value="${day}" style="width:auto;padding:6px 10px"></span></div>
+      <div class="card handover ${allDone ? "ok" : ""}">
+        ${allDone ? `<div class="ho-big">تم التسليم ✓</div><div class="ho-sub">كل العمال استلموا يومياتهم${done.length ? " · آخر تسليم " + payT(done[done.length - 1]) : ""}</div>`
+          : `<div><div class="ho-t">تسليم آخر اليوم · الساعة ١٠ مساءً</div>
+               <div class="ho-sub">حاضرين ${ar(here.length)} · استلموا ${ar(done.length)} · باقي ${ar(rows.filter(r => r.due > 0).length)}</div></div>
+             ${!canPay ? `<div class="ho-wait">${isToday ? "التسليم يبدي الساعة ١٠ مساءً" : "التسليم بس بيومه الساعة ١٠ مساءً"}</div>` : dueAll ? `<button class="btn ho-btn" data-st="payAll">سلّم الكل · ${money(dueAll)}</button>` : ""}`}
+      </div>
+      <div class="emp-grid">${rows.map(r => {
+        const paidDone = r.paid > 0 && r.due <= 0;
+        const parts = [r.wage ? `يومية ${money(r.wage)}` : "", r.before > 0 ? `متأجل ${money(r.before)}` : "", r.before < 0 ? `سلفة سابقة −${money(-r.before)}` : "", r.extra ? `${r.extra > 0 ? "+" : "−"}${money(Math.abs(r.extra))}` : ""].filter(Boolean).join(" · ");
+        return `<div class="card emp-card ${paidDone ? "done" : ""} ${!r.here && !r.due ? "off" : ""}">
+          <div class="ec-top"><div><strong>${esc(r.e.name)}</strong><small>${r.e.role}</small></div>
+            <div class="att-seg"><button data-st="setAtt" data-v="1" data-id="${r.e.id}" class="${r.here ? "on" : ""}">حاضر</button><button data-st="setAtt" data-v="0" data-id="${r.e.id}" class="${!r.here && (ASKED[day] || {})[r.e.id] === "away" ? "off" : ""}">غايب</button></div></div>
+          <div class="ec-state">${r.here ? `<span class="st-here">حاضر اليوم</span>` : (ASKED[day] || {})[r.e.id] === "away" ? `<span class="st-away">غايب اليوم</span>` : `<span class="st-none">ما انسجّل حضوره بعد</span>`}</div>
+          <div class="ec-mid">${paidDone ? `<div class="ec-done">استلم ✓</div><small>استلم ${money(r.paid)}${payT(r) ? " الساعة " + payT(r) : ""}</small>`
+            : r.due > 0 ? `<div class="ec-due">مطلوبله ${money(r.due)}</div><small><b style="color:#b26a00">ما استلم بعد</b>${parts ? " · " + parts : ""}</small>`
+            : r.due < 0 ? `<div class="ec-neg">عليه ${money(-r.due)}</div><small>سلفة تنخصم من اليومية الجاية</small>`
+            : `<div class="ec-none">—</div><small>${r.here ? "ماكو حساب اليوم" : "غايب اليوم"}</small>`}</div>
+          <small class="ec-shift">الدوام ${hm12(shiftOf(r.e).start)} – ${hm12(shiftOf(r.e).end)}</small>
+          <div class="ec-acts">${r.due > 0 ? (canPay ? `<button class="btn btn-red" data-st="payFull" data-id="${r.e.id}">سلّم</button>` : `<span class="ec-wait">التسليم ١٠ م</span>`) : ""}
+            <button class="btn btn-ghost btn-sm" data-st="form" data-id="${r.e.id}" data-k="${r.due > 0 ? "pay" : "advance"}">${r.due > 0 ? "جزء / سلفة / خصم" : "سلفة / مكافأة / خصم"}</button>
+            ${r.paid > 0 ? `<button class="btn btn-ghost btn-sm" data-st="undoPay" data-id="${r.e.id}">تراجع عن التسليم</button>` : ""}</div>
+        </div>`; }).join("")}</div>
+      <div class="card" style="margin-top:12px;padding:12px 16px;font-size:12.5px;line-height:2;color:var(--muted)">
+        من يوصل وقت دوام كل عامل، يطلع للكاشير سؤال «هل حضر؟». التسليم ما ينفتح إلا الساعة ١٠ مساءً، وبعدها «سلّم» أو «سلّم الكل» ويصير «تم التسليم ✓». إذا ما استلم، يتأجل لباجر ويتجمع ويه يوميته وحده.</div>`
+      : `<div class="card">${emptyBox("ماكو عمال بعد", "أضفهم من «عامل جديد»")}</div>`;
+  } else if(staffTab === "accounts"){
+    const bals = EMPS.map(e => balance(e.id));
+    body = `<div class="kpis" style="grid-template-columns:1fr 1fr;margin-top:0">
+        <div class="card kpi"><small>العمال يطلبون المطعم</small><strong>${money(bals.filter(b => b > 0).reduce((s,b) => s + b, 0))}</strong></div>
+        <div class="card kpi"><small>على العمال (سلف)</small><strong>${money(-bals.filter(b => b < 0).reduce((s,b) => s + b, 0))}</strong></div></div>
+      <div class="card" style="margin-top:14px">${EMPS.length ? EMPS.map(e => `<div class="list-row" data-st="open" data-id="${e.id}" style="cursor:pointer;${e.active === false ? "opacity:.5" : ""}">
+        <div class="no">${esc(e.name.slice(0,1))}</div>
+        <div class="grow"><strong>${esc(e.name)}</strong><small>${e.role} · يومية ${money(e.rate)}${e.active === false ? " · موقوف" : ""}</small></div>
+        <div class="amt">${balText(balance(e.id))}</div></div>`).join("") : emptyBox("ماكو عمال", "")}</div>
+      <p style="color:var(--muted);font-size:12px">اضغط على العامل حتى تشوف كشف حسابه.</p>`;
+  } else {
+    body = `<div class="card" style="max-width:560px"><div class="card-title"><strong>عامل جديد</strong></div>
+      <div style="padding:16px 18px;display:grid;gap:10px">
+        <input class="field" id="emName" placeholder="الاسم">
+        <input class="field" id="emPhone" placeholder="الهاتف (اختياري)" inputmode="tel">
+        <div><small style="color:var(--muted)">الوظيفة</small><div class="seg" style="flex-wrap:wrap;border-radius:16px;max-width:none;margin-top:4px">${ROLES.map((r,i) => `<button data-role="${r}" class="${i === 0 ? "active" : ""}">${r}</button>`).join("")}</div></div>
+        <div><small style="color:var(--muted)">اليومية</small><div class="chips-row" style="margin-top:4px">${[15000,20000,25000,30000,35000].map(v => `<button class="chip" data-fill="emRate" data-v="${v}">${money(v)}</button>`).join("")}</div></div>
+        <input class="field" id="emRate" placeholder="أو اكتب اليومية" inputmode="numeric">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div><small style="color:var(--muted)">يجي الساعة</small><input type="time" class="field" id="emStart" value="10:30" style="margin-top:4px"></div>
+          <div><small style="color:var(--muted)">يطلع الساعة</small><input type="time" class="field" id="emEnd" value="22:00" style="margin-top:4px"></div></div>
+        <button class="btn btn-red" data-st="add">إضافة العامل</button>
+        <small style="color:var(--muted)">الدلفري يطلع وحده بقائمة الدلفرية بالكاشير.</small>
+      </div></div>`;
+  }
+  $("p-staff").innerHTML = `<div class="seg" style="margin-bottom:16px">${tabs.map(([k,t]) => `<button data-stab="${k}" class="${staffTab === k ? "active" : ""}">${t}</button>`).join("")}</div>${body}`;
+}
+
+/* نافذة: سلفة · مكافأة · خصم · دفعة — بأزرار بدون كتابة */
+let formKind = "advance", formEmp = null;
+function openForm(id, kind){
+  formEmp = id; formKind = kind || "advance";
+  const payOk = canPayNow(staffDay || dk(new Date())); if(formKind === "pay" && !payOk) formKind = "advance";
+  const e = empById(id), due = balUpTo(id, staffDay || dk(new Date()));
+  const amounts = formKind === "pay" ? [...new Set([due, Math.round(due / 2 / 250) * 250, 5000, 10000].filter(v => v > 0 && v <= due))] : [2000, 5000, 10000, 15000, 25000];
+  $("receipt").innerHTML = `<h3 style="margin:0 0 2px">${esc(e.name)}</h3>
+    <div style="color:var(--muted);font-size:12px;margin-bottom:12px">الحساب هسه: ${balText(due)}</div>
+    <div class="seg" style="max-width:none;margin-bottom:12px">${[["pay","دفعة"],["advance","سلفة"],["bonus","مكافأة"],["deduct","خصم"]].filter(([k]) => k !== "pay" || payOk).map(([k,t]) => `<button data-fk="${k}" class="${formKind === k ? "active" : ""}">${t}</button>`).join("")}</div>
+    <small style="color:var(--muted)">المبلغ</small>
+    <div class="chips-row" style="margin:4px 0 8px">${amounts.map(v => `<button class="chip" data-fill="fAmt" data-v="${v}">${money(v)}</button>`).join("")}</div>
+    <input class="field" id="fAmt" inputmode="numeric" placeholder="أو اكتب المبلغ">
+    <small style="color:var(--muted);display:block;margin-top:10px">السبب</small>
+    <div class="chips-row" id="fReasons" style="margin-top:4px">${REASONS[formKind].map((r,i) => `<button class="chip ${i === 0 ? "on" : ""}" data-reason2="${r}">${r}</button>`).join("")}</div>
+    <button class="btn btn-red" style="width:100%;margin-top:14px" data-st="saveForm">تسجيل ${KIND[formKind][0]}</button>`;
+  $("receiptOverlay").classList.add("show");
+}
+
+let repMonth = null;
+function empStatement(id){
+  const e = empById(id), all = LEDGER.filter(x => x.empId === id), b = balance(id);
+  const today = dk(new Date());
+  if(!repMonth) repMonth = today.slice(0, 7);
+  const since = [e.created, ...all.map(x => x.day)].filter(Boolean).sort()[0] || today;
+  const sumK = (list, k) => list.filter(x => x.kind === k).reduce((s,x) => s + x.amount, 0);
+  const mList = all.filter(x => x.day.slice(0,7) === repMonth);
+  const [yy, mm] = repMonth.split("-").map(Number), daysInM = new Date(yy, mm, 0).getDate();
+  const lastDay = repMonth === today.slice(0,7) ? +today.slice(8) : daysInM;
+  const presentDays = Object.keys(ATT).filter(d => d.slice(0,7) === repMonth && ATT[d][id]).sort();
+  const absent = Math.max(0, lastDay - presentDays.length - (since.slice(0,7) === repMonth ? +since.slice(8) - 1 : 0));
+  const totalDays = Object.keys(ATT).filter(d => ATT[d][id]).length;
+  const months = [...new Set([today.slice(0,7), ...all.map(x => x.day.slice(0,7))])].sort().reverse().slice(0, 6);
+  const deliveries = e.role === "دلفري" ? ORDERS.filter(o => o.driver === e.name && o.status !== "cancelled") : [];
+  const mDel = deliveries.filter(o => dk(o.time).slice(0,7) === repMonth);
+  const firstWd = new Date(yy, mm - 1, 1).getDay();
+  const cal = [...Array((firstWd + 1) % 7).fill(""), ...Array.from({ length: daysInM }, (_, k) => k + 1)];
+  const monthName = new Date(yy, mm - 1, 15).toLocaleDateString("ar-IQ", { month:"long", year:"numeric" });
+  const row = (t, v, c) => `<div class="kv" style="padding:8px 0"><span>${t}</span><b${c ? ` style="color:${c}"` : ""}>${v}</b></div>`;
+  $("receipt").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+      <div><h3 style="margin:0 0 2px">${esc(e.name)}</h3>
+        <div style="color:var(--muted);font-size:12px;line-height:1.8">${e.role} · يومية ${money(e.rate)}${e.phone ? " · " + ltr(ar(esc(e.phone))) : ""}<br>يشتغل ويانا من ${ltr(ar(since.split("-").reverse().join("/")))} · ${ar(totalDays)} يوم دوام${e.active === false ? " · <b style='color:#b3261e'>موقوف</b>" : ""}</div></div>
+      <span class="no">${esc(e.name.slice(0,1))}</span></div>
+    <div class="total-tag" style="margin:12px 0"><span>${b > 0 ? "يطلب المطعم" : b < 0 ? "عليه للمطعم" : "الحساب"}</span><div><strong>${b ? money(Math.abs(b)) : "صافي ✓"}</strong>${b ? "<small>د.ع</small>" : ""}</div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap" class="no-print">
+      <button class="btn btn-red btn-sm" data-st="form" data-id="${id}" data-k="${b > 0 ? "pay" : "advance"}">+ دفعة / سلفة / مكافأة / خصم</button>
+      ${b > 0 && canPayNow(dk(new Date())) ? `<button class="btn btn-ghost btn-sm" data-st="settle" data-id="${id}">تصفية ${money(b)}</button>` : ""}
+      <button class="btn btn-ghost btn-sm" data-st="stop" data-id="${id}">${e.active === false ? "رجّعه للشغل" : "إيقاف"}</button>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap" class="no-print"><small style="color:var(--muted)">اليومية:</small>
+      ${[15000,20000,25000,30000,35000].map(v => `<button class="chip ${e.rate === v ? "on" : ""}" data-st="setRate" data-id="${id}" data-v="${v}" style="padding:5px 9px;font-size:12px">${money(v)}</button>`).join("")}</div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap" class="no-print"><small style="color:var(--muted)">الدوام: يجي</small>
+      <input type="time" class="field" data-shift="start" data-id="${id}" value="${shiftOf(e).start}" style="width:auto;padding:5px 8px">
+      <small style="color:var(--muted)">يطلع</small>
+      <input type="time" class="field" data-shift="end" data-id="${id}" value="${shiftOf(e).end}" style="width:auto;padding:5px 8px"></div>
+
+    <div class="rep-sec"><div class="rep-h"><b>تقرير ${monthName}</b>
+      <select class="field" id="repMonthSel" data-emp="${id}" style="width:auto;padding:5px 10px">${months.map(m => `<option value="${m}" ${m === repMonth ? "selected" : ""}>${new Date(m + "-15").toLocaleDateString("ar-IQ",{month:"long",year:"numeric"})}</option>`).join("")}</select></div>
+      ${row("أيام الدوام", `${ar(presentDays.length)} يوم`)}
+      ${row("أيام الغياب", `${ar(absent)} يوم`, absent ? "#b3261e" : "")}
+      ${row("مجموع اليوميات", money(sumK(mList, "wage")))}
+      ${row("مكافآت", money(sumK(mList, "bonus")), "#2e7d4f")}
+      ${row("سلف", money(sumK(mList, "advance")), "#b3261e")}
+      ${row("خصومات", money(sumK(mList, "deduct")), "#b3261e")}
+      ${row("استلم فلوس", money(sumK(mList, "pay")))}
+      ${e.role === "دلفري" ? row("توصيلات", `${ar(mDel.length)} طلب · ${money(mDel.reduce((s,o) => s + o.total, 0))}`) : ""}
+    </div>
+
+    <div class="rep-sec"><div class="rep-h"><b>الحضور</b><small style="color:var(--muted)">● حاضر</small></div>
+      <div class="cal">${["س","ح","ن","ث","ر","خ","ج"].map(d => `<span class="cal-h">${d}</span>`).join("")}
+        ${cal.map(d => { if(!d) return "<span></span>"; const k = repMonth + "-" + String(d).padStart(2,"0"); const on = (ATT[k] || {})[id], fut = k > today;
+          return `<span class="cal-d ${on ? "on" : fut ? "fut" : k >= since ? "off" : "fut"}">${ar(d)}</span>`; }).join("")}</div></div>
+
+    ${months.length > 1 ? `<div class="rep-sec"><div class="rep-h"><b>آخر الأشهر</b></div>
+      <table><tr><td style="color:var(--muted)">الشهر</td><td style="color:var(--muted)">دوام</td><td style="color:var(--muted)">يوميات</td><td style="color:var(--muted)">سلف</td></tr>
+      ${months.map(m => { const L = all.filter(x => x.day.slice(0,7) === m); return `<tr><td>${new Date(m + "-15").toLocaleDateString("ar-IQ",{month:"short"})}</td><td>${ar(Object.keys(ATT).filter(d => d.slice(0,7) === m && ATT[d][id]).length)}</td><td>${money(sumK(L,"wage"))}</td><td>${money(sumK(L,"advance"))}</td></tr>`; }).join("")}</table></div>` : ""}
+
+    <div class="rep-sec"><div class="rep-h"><b>كل الحركات</b><small style="color:var(--muted)">من البداية: يوميات ${money(sumK(all,"wage"))} · استلم ${money(sumK(all,"pay"))}</small></div>
+    <table>${all.slice().reverse().slice(0, 60).map(x => `<tr><td>${ltr(ar(x.day.slice(5).split("-").reverse().join("/")))} · ${KIND[x.kind][0]}${x.note && x.note !== "يومية" ? ` <small style="color:var(--muted)">${esc(x.note)}</small>` : ""}</td>
+      <td style="color:${KIND[x.kind][1] > 0 ? "#2e7d4f" : "#b3261e"}">${KIND[x.kind][1] > 0 ? "+" : "−"}${money(x.amount)}</td>
+      <td class="no-print"><button class="x-del" data-st="del" data-id="${x.id}" data-emp="${id}" title="حذف">×</button></td></tr>`).join("") || `<tr><td style="color:var(--muted)">ماكو حركات</td></tr>`}</table></div>`;
+  $("receiptOverlay").classList.add("show");
+}
+document.addEventListener("change", e => { if(e.target.id === "repMonthSel"){ repMonth = e.target.value; empStatement(e.target.dataset.emp); } });
+
+document.addEventListener("click", e => {
+  const tab = e.target.closest("[data-stab]"); if(tab){ staffTab = tab.dataset.stab; renderStaff(); return; }
+  const role = e.target.closest("[data-role]"); if(role){ role.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === role)); return; }
+  const fill = e.target.closest("[data-fill]"); if(fill){ $(fill.dataset.fill).value = fill.dataset.v; fill.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === fill)); return; }
+  const fk = e.target.closest("[data-fk]"); if(fk){ openForm(formEmp, fk.dataset.fk); return; }
+  const rs = e.target.closest("[data-reason2]"); if(rs){ rs.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === rs)); return; }
+  const b = e.target.closest("[data-st]"); if(!b) return;
+  const id = b.dataset.id, emp = empById(id), day = staffDay || dk(new Date());
+  switch(b.dataset.st){
+    case "add": {
+      const name = $("emName").value.trim(), rate = toNum($("emRate").value);
+      if(!name) return toast("اكتب اسم العامل"); if(!rate) return toast("اختار اليومية");
+      EMPS.push({ id:"e" + Date.now().toString(36), name, phone:$("emPhone").value.trim(), role: document.querySelector("[data-role].active").dataset.role, rate, active:true, created: dk(new Date()),
+        start: $("emStart").value || "10:30", end: $("emEnd").value || "22:00" });
+      saveStaff(); toast("انضاف " + name); staffTab = "today"; renderStaff(); break; }
+    case "toggle": setPresent(emp, day, !(ATT[day] || {})[id]); saveStaff(); renderStaff(); break;
+    case "setAtt": { const on = b.dataset.v === "1";
+      if(!on && dayOf(id, day, "pay") > 0) return toast("استلم يوميته، تراجع عن التسليم أول");
+      setPresent(emp, day, on); (ASKED[day] ||= {})[id] = on ? "here" : "away"; store.set("attAsked", ASKED); saveStaff(); renderStaff(); renderAttAsk(); break; }
+    case "undoPay": { const paid = dayOf(id, day, "pay"); if(!paid || !confirm(`تتراجع عن تسليم ${emp.name} (${ar(paid)})؟`)) return;
+      LEDGER = LEDGER.filter(x => !(x.empId === id && x.day === day && x.kind === "pay")); saveStaff(); toast("انلغى التسليم"); renderStaff(); break; }
+    case "allPresent": EMPS.filter(x => x.active !== false).forEach(x => setPresent(x, day, true)); saveStaff(); toast("الكل حاضر ✓"); renderStaff(); break;
+    case "payFull": { if(!canPayNow(day)) return toast(PAY_MSG); const due = balUpTo(id, day); if(due <= 0) return; addEntry(id, "pay", due, day, "يومية"); saveStaff(); toast(`${emp.name} استلم ${ar(due)} ✓`); renderStaff(); break; }
+    case "payAll": { if(!canPayNow(day)) return toast(PAY_MSG); let n = 0; const tot = EMPS.filter(x => x.active !== false).reduce((s,x) => s + Math.max(0, balUpTo(x.id, day)), 0);
+      if(!confirm(`تسلّم كل العمال ${ar(tot)} دينار؟`)) return;
+      EMPS.filter(x => x.active !== false).forEach(x => { const due = balUpTo(x.id, day); if(due > 0){ addEntry(x.id, "pay", due, day, "يومية"); n++; } });
+      saveStaff(); toast(`تم التسليم · ${ar(n)} عمال ✓`); renderStaff(); break; }
+    case "form": openForm(id, b.dataset.k); break;
+    case "saveForm": {
+      const amt = toNum($("fAmt").value); if(!amt) return toast("اختار المبلغ");
+      if(formKind === "pay" && !canPayNow(day)) return toast(PAY_MSG);
+      const reason = (document.querySelector("#fReasons .chip.on") || {}).dataset?.reason2 || "";
+      const w = empById(formEmp); addEntry(formEmp, formKind, amt, day, reason); saveStaff();
+      $("receiptOverlay").classList.remove("show"); renderStaff();
+      const nb = balUpTo(formEmp, day);
+      toast(`${KIND[formKind][0]} ${ar(amt)} · ${w.name} ${nb > 0 ? "يطلب " + ar(nb) : nb < 0 ? "عليه " + ar(-nb) + " تنخصم من يومياته" : "صافي"}`); break; }
+    case "open": repMonth = null; empStatement(id); break;
+    case "settle": { if(!canPayNow(dk(new Date()))) return toast(PAY_MSG); const bl = balance(id); if(!confirm(`تنطي ${emp.name} ${bl} وتصفّي حسابه؟`)) return; addEntry(id, "pay", bl, dk(new Date()), "تصفية الحساب"); saveStaff(); empStatement(id); renderStaff(); break; }
+    case "setStart": emp.start = b.dataset.v; saveStaff(); empStatement(id); renderStaff(); toast("الدوام يبدي " + hm12(emp.start)); break;
+    case "setEnd": emp.end = b.dataset.v; saveStaff(); empStatement(id); renderStaff(); toast("الدوام يخلص " + hm12(emp.end)); break;
+    case "setRate": emp.rate = +b.dataset.v; saveStaff(); empStatement(id); renderStaff(); toast("اليومية صارت " + ar(emp.rate)); break;
+    case "stop": emp.active = emp.active === false; saveStaff(); empStatement(id); renderStaff(); break;
+    case "del": { const x = LEDGER.find(y => y.id === id); if(!x || !confirm(`تحذف «${KIND[x.kind][0]} ${x.amount}»؟`)) return;
+      if(x.kind === "wage" && ATT[x.day]) delete ATT[x.day][x.empId];
+      LEDGER = LEDGER.filter(y => y.id !== id); saveStaff(); empStatement(b.dataset.emp); renderStaff(); break; }
+  }
+});
+document.addEventListener("change", e => { if(e.target.id === "staffDay"){ staffDay = e.target.value || dk(new Date()); renderStaff(); } });
+
+/* =====================================================================
+   المصاريف — بسيطة: تختار النوع والمبلغ بأزرار
+   ===================================================================== */
+const EXP_DEFAULT = ["مولدة","كهرباء","ماء","غاز","إيجار","صيانة","تنظيف","نقل","ضيافة","أخرى"];
+let EXPS = store.get("expenses", []);
+let EXP_TYPES = store.get("expTypes", EXP_DEFAULT);
+if(!EXP_TYPES.includes("غدا العمال")){ EXP_TYPES.splice(Math.max(0, EXP_TYPES.indexOf("أخرى")), 0, "غدا العمال"); store.set("expTypes", EXP_TYPES); }
+let FIXED = store.get("fixedExp", []);
+const saveExp = () => { store.set("expenses", EXPS); store.set("expTypes", EXP_TYPES); store.set("fixedExp", FIXED); };
+const expIcon = t => esc(String(t).slice(0,1));
+let expTab = "today", expType = null, expMonth = null, exSrc = "قاصة";
+const fixedPaid = (f, m) => EXPS.some(x => x.fixedId === f.id && x.day.slice(0,7) === m);
+
+function renderExpenses(){
+  const today = dk(new Date()); if(!expMonth) expMonth = today.slice(0,7);
+  if(!EXP_TYPES.includes(expType)) expType = EXP_TYPES[0];
+  const tabs = [["today","اليوم"],["month","الشهر"],["fixed","الثابتة"],["draw","حسابي"]];
+  let body = "";
+  if(expTab === "today"){
+    const list = EXPS.filter(x => x.day === today).slice().reverse();
+    body = `<div class="two">
+      <div class="card"><div class="card-title"><strong>مصروف جديد</strong></div>
+        <div style="padding:14px 18px;display:grid;gap:12px">
+          <div><small style="color:var(--muted)">النوع</small>
+            <div class="chips-row" style="margin-top:6px">${EXP_TYPES.map(t => `<button class="chip ${t === expType ? "on" : ""}" data-ex="type" data-v="${esc(t)}">${esc(t)}</button>`).join("")}
+              <button class="chip" data-ex="newType">+ نوع جديد</button></div></div>
+          <div><small style="color:var(--muted)">المبلغ</small>
+            <div class="chips-row" style="margin-top:6px">${[1000,2500,5000,10000,25000,50000].map(v => `<button class="chip" data-fill="exAmt" data-v="${v}">${money(v)}</button>`).join("")}</div>
+            <input class="field" id="exAmt" inputmode="numeric" placeholder="أو اكتب المبلغ" style="margin-top:8px"></div>
+          <div><small style="color:var(--muted)">منين انطيت الفلوس؟</small>
+            <div class="seg" style="max-width:none;margin-top:6px">${[["قاصة","من قاصة المطعم"],["جيبي","من جيبي"]].map(([k,t]) => `<button data-ex="src" data-v="${k}" class="${exSrc === k ? "active" : ""}">${t}</button>`).join("")}</div></div>
+          <input class="field" id="exNote" placeholder="ملاحظة (اختياري)">
+          <button class="btn btn-red" data-ex="add">تسجيل ${esc(expType)}</button>
+        </div></div>
+      <div class="card"><div class="card-title"><strong>مصاريف اليوم</strong><b>${money(list.reduce((s,x) => s + x.amount, 0))} د.ع</b></div>
+        ${list.length ? list.map(x => `<div class="list-row"><div class="no">${expIcon(x.cat)}</div>
+          <div class="grow"><strong>${esc(x.cat)}</strong><small>${timeOf(x.time)}${x.src === "جيبي" ? " · من جيبي" : ""}${x.note ? " · " + esc(x.note) : ""}</small></div>
+          <div class="amt">${money(x.amount)}</div><button class="x-del" data-ex="del" data-id="${x.id}" title="حذف">×</button></div>`).join("") : emptyBox("ماكو مصاريف اليوم", "")}</div>
+    </div>`;
+  } else if(expTab === "month"){
+    const list = EXPS.filter(x => x.day.slice(0,7) === expMonth);
+    const total = list.reduce((s,x) => s + x.amount, 0);
+    const byCat = {}; list.forEach(x => byCat[x.cat] = (byCat[x.cat] || 0) + x.amount);
+    const cats = Object.entries(byCat).sort((a,b) => b[1] - a[1]), max = cats[0]?.[1] || 1;
+    const byDay = {}; list.forEach(x => byDay[x.day] = (byDay[x.day] || 0) + x.amount);
+    const months = [...new Set([today.slice(0,7), ...EXPS.map(x => x.day.slice(0,7))])].sort().reverse();
+    body = `<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+        <select class="field" id="expMonthSel" style="width:auto">${months.map(m => `<option value="${m}" ${m === expMonth ? "selected" : ""}>${new Date(m + "-15").toLocaleDateString("ar-IQ",{month:"long",year:"numeric"})}</option>`).join("")}</select>
+        <span class="card kpi red" style="padding:10px 16px"><small>مجموع المصاريف</small><strong style="font-size:19px;margin-top:2px">${money(total)} د.ع</strong></span></div>
+      <div class="two">
+        <div class="card"><div class="card-title"><strong>حسب النوع</strong></div>
+          ${cats.length ? cats.map(([c,v]) => `<div class="list-row"><div class="no">${expIcon(c)}</div><div class="grow"><strong>${esc(c)}</strong><div class="bar"><i style="width:${v/max*100}%"></i></div></div><div class="amt">${money(v)}</div></div>`).join("") : emptyBox("ماكو مصاريف", "")}</div>
+        <div class="card"><div class="card-title"><strong>يوم بيوم</strong></div>
+          ${Object.keys(byDay).length ? Object.entries(byDay).sort((a,b) => a[0] < b[0] ? 1 : -1).map(([d,v]) => `<div class="kv"><span>${new Date(d + "T12:00:00").toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"numeric"})}</span><b>${money(v)}</b></div>`).join("") : emptyBox("ماكو", "")}</div>
+      </div>
+      <div class="sec-title"><h3>كل مصاريف الشهر</h3><span class="rule"></span></div>
+      <div class="card table-wrap">${list.length ? `<table class="table"><tr><th>اليوم</th><th>النوع</th><th>ملاحظة</th><th>المبلغ</th><th></th></tr>
+        ${list.slice().reverse().map(x => `<tr><td>${ltr(ar(x.day.slice(5).split("-").reverse().join("/")))}</td><td>${esc(x.cat)}</td><td style="color:var(--muted)">${esc(x.note || "")}</td><td><b>${money(x.amount)}</b></td><td><button class="x-del" data-ex="del" data-id="${x.id}">×</button></td></tr>`).join("")}</table>` : emptyBox("ماكو", "")}</div>`;
+  } else if(expTab === "draw"){
+    body = drawsHTML();
+  } else {
+    const m = today.slice(0,7), total = FIXED.reduce((s,f) => s + f.amount, 0);
+    body = `<div class="card" style="padding:14px 18px;margin-bottom:14px;color:var(--muted);font-size:13px;line-height:1.8">
+        المصاريف اللي تتكرر كل شهر (إيجار، أمبيرات المولدة...). كل شهر تضغط <b style="color:var(--ink)">«انطيتها»</b> وتنسجّل وحدها بالمصاريف.</div>
+      <div class="two">
+        <div class="card"><div class="card-title"><strong>الثابتة</strong><b>${money(total)} بالشهر</b></div>
+          ${FIXED.length ? FIXED.map(f => `<div class="list-row"><div class="no">${expIcon(f.name)}</div>
+            <div class="grow"><strong>${esc(f.name)}</strong><small>${money(f.amount)} بالشهر · ${fixedPaid(f, m) ? "انطيت هالشهر ✓" : "ما انطيت هالشهر"}</small></div>
+            ${fixedPaid(f, m) ? `<span class="tag tag-sage">✓</span>` : `<button class="btn btn-red btn-sm" data-ex="payFixed" data-id="${f.id}">انطيتها</button>`}
+            <button class="x-del" data-ex="delFixed" data-id="${f.id}">×</button></div>`).join("") : emptyBox("ماكو مصاريف ثابتة", "")}</div>
+        <div class="card"><div class="card-title"><strong>إضافة مصروف ثابت</strong></div>
+          <div style="padding:14px 18px;display:grid;gap:10px">
+            <div class="chips-row">${["إيجار","مولدة","كهرباء","ماء","إنترنت","حراسة"].map((t,i) => `<button class="chip ${i === 0 ? "on" : ""}" data-fixname="${t}">${t}</button>`).join("")}</div>
+            <input class="field" id="fxAmt" inputmode="numeric" placeholder="المبلغ الشهري">
+            <button class="btn btn-red" data-ex="addFixed">إضافة</button>
+          </div></div>
+      </div>`;
+  }
+  $("p-expenses").innerHTML = `<div class="seg" style="margin-bottom:16px">${tabs.map(([k,t]) => `<button data-extab="${k}" class="${expTab === k ? "active" : ""}">${t}</button>`).join("")}</div>${body}`;
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-extab]"); if(t){ expTab = t.dataset.extab; renderExpenses(); return; }
+  const fn = e.target.closest("[data-fixname]"); if(fn){ fn.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === fn)); return; }
+  const b = e.target.closest("[data-ex]"); if(!b) return;
+  const today = dk(new Date());
+  switch(b.dataset.ex){
+    case "type": expType = b.dataset.v; renderExpenses(); break;
+    case "src": exSrc = b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); break;
+    case "newType": askName("نوع مصروف جديد", "مثلاً: أكياس، مناديل", n => { if(!EXP_TYPES.includes(n)) EXP_TYPES.push(n); expType = n; saveExp(); renderExpenses(); }); break;
+    case "add": { const amount = toNum($("exAmt").value); if(!amount) return toast("اختار المبلغ");
+      EXPS.push({ id:"x" + Date.now().toString(36), day: today, time: new Date().toISOString(), cat: expType, amount, note: $("exNote").value.trim(), src: exSrc });
+      exSrc = "قاصة"; saveExp(); toast(`انسجّل ${expType} · ${ar(amount)}`); renderExpenses(); break; }
+    case "del": if(!confirm("تحذف هذا المصروف؟")) return; EXPS = EXPS.filter(x => x.id !== b.dataset.id); saveExp(); renderExpenses(); break;
+    case "addFixed": { const amount = toNum($("fxAmt").value); if(!amount) return toast("اكتب المبلغ الشهري");
+      const name = document.querySelector("[data-fixname].on").dataset.fixname;
+      FIXED.push({ id:"f" + Date.now().toString(36), name, amount }); saveExp(); renderExpenses(); break; }
+    case "payFixed": { const f = FIXED.find(x => x.id === b.dataset.id);
+      EXPS.push({ id:"x" + Date.now().toString(36), day: today, time: new Date().toISOString(), cat: EXP_TYPES.includes(f.name) ? f.name : "أخرى", amount: f.amount, note: f.name + " · شهر " + ar(+today.slice(5,7)), fixedId: f.id });
+      saveExp(); toast("انسجّل · " + f.name); renderExpenses(); break; }
+    case "delFixed": if(!confirm("تحذف المصروف الثابت؟")) return; FIXED = FIXED.filter(x => x.id !== b.dataset.id); saveExp(); renderExpenses(); break;
+  }
+});
+document.addEventListener("change", e => { if(e.target.id === "expMonthSel"){ expMonth = e.target.value; renderExpenses(); } });
+
+
+/* ---------- السحوبات: فلوس يأخذها المالك أو أهله من الدخل (مو مصروف للمطعم) ---------- */
+let DRAWS = store.get("withdrawals", []);
+let PEOPLE = store.get("drawPeople", ["المالك"]);
+let drawWho = null, drawMonth = null;
+const saveDraws = () => { store.set("withdrawals", DRAWS); store.set("drawPeople", PEOPLE); store.set("ownerIn", OWN_IN); };
+let OWN_IN = store.get("ownerIn", []);
+let drDir = "out";
+const OWNER = () => PEOPLE[0];
+/* حركات المالك: كل شي انطاه من جيبه (+) وكل شي أخذه من المطعم (−) */
+function ownerMoves(){
+  return [
+    ...OWN_IN.map(x => ({ id:x.id, src:"in", day:x.day, time:x.time, t:"حطيت فلوس بالمطعم" + (x.note ? " · " + x.note : ""), a:x.amount })),
+    ...PURS.filter(x => x.pay === "جيبي").map(x => ({ day:x.day, time:x.time, t:`اشتريت ${x.item} · ${ar(x.qty)} ${x.unit}`, a:x.total })),
+    ...EXPS.filter(x => x.src === "جيبي").map(x => ({ day:x.day, time:x.time, t:`دفعت ${x.cat}${x.note ? " · " + x.note : ""}`, a:x.amount })),
+    ...DRAWS.filter(x => x.who === OWNER()).map(x => ({ id:x.id, src:"out", day:x.day, time:x.time, t:"أخذت من المطعم" + (x.note ? " · " + x.note : ""), a:-x.amount }))
+  ].sort((a,b) => (a.time || a.day) < (b.time || b.day) ? -1 : 1);
+}
+function drawsHTML(){
+  const today = dk(new Date()); if(!drawMonth) drawMonth = today.slice(0,7);
+  if(!PEOPLE.includes(drawWho)) drawWho = PEOPLE[0];
+  const mv = ownerMoves(), gave = mv.filter(x => x.a > 0).reduce((s,x) => s + x.a, 0), took = -mv.filter(x => x.a < 0).reduce((s,x) => s + x.a, 0), bal = gave - took;
+  const others = DRAWS.filter(x => x.who !== OWNER() && x.day.slice(0,7) === drawMonth);
+  const byWho = {}; others.forEach(x => byWho[x.who] = (byWho[x.who] || 0) + x.amount);
+  const months = [...new Set([today.slice(0,7), ...DRAWS.map(x => x.day.slice(0,7))])].sort().reverse();
+  let run = 0; const rows = mv.map(x => ({ ...x, run: run += x.a })).reverse();
+  return `<div class="card" style="padding:16px 18px;margin-bottom:14px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div style="background:var(--cream-2);border-radius:12px;padding:10px 12px"><small style="color:var(--muted)">انطيت من جيبي</small><div style="font-weight:700;font-size:18px;color:#2e7d4f">${money(gave)}</div></div>
+        <div style="background:var(--cream-2);border-radius:12px;padding:10px 12px"><small style="color:var(--muted)">أخذت من المطعم</small><div style="font-weight:700;font-size:18px;color:#b3261e">${money(took)}</div></div>
+      </div>
+      <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:${bal > 0 ? "#e7f2ea" : bal < 0 ? "#f8e6e2" : "var(--cream-2)"};font-size:14.5px;line-height:1.7">
+        ${bal > 0 ? `<b>المطعم مطلوبلك ${money(bal)} د.ع</b><br><small style="color:var(--muted)">يعني انطيت من جيبك أكثر مما أخذت. من تاخذ من الدخل تنزل وحدها.</small>`
+          : bal < 0 ? `<b>أخذت من المطعم أكثر مما انطيت بـ ${money(-bal)} د.ع</b><br><small style="color:var(--muted)">هذا يعتبر سحب من دخل المطعم إلك.</small>`
+          : `<b>حسابك ويه المطعم صافي ✓</b>`}</div>
+    </div>
+    <div class="two">
+      <div class="card"><div class="card-title"><strong>حركة جديدة</strong></div>
+        <div style="padding:14px 18px;display:grid;gap:12px">
+          <div class="seg" style="max-width:none">${[["out","أخذت من المطعم"],["in","انطيت من جيبي"]].map(([k,t]) => `<button data-dr="dir" data-v="${k}" class="${drDir === k ? "active" : ""}">${t}</button>`).join("")}</div>
+          ${drDir === "out" ? `<div><small style="color:var(--muted)">منو أخذ؟</small>
+            <div class="chips-row" style="margin-top:6px">${PEOPLE.map((p,i) => `<button class="chip ${p === drawWho ? "on" : ""}" data-dr="who" data-v="${esc(p)}">${i === 0 ? "اني" : esc(p)}</button>`).join("")}
+              <button class="chip" data-dr="newWho">+ شخص</button></div></div>`
+            : `<div style="font-size:12.5px;color:var(--muted);line-height:1.7">فلوس حطيتها بالمطعم من عندك (مثلاً قاصة فارغة، أو دفعت شي بإيدك). إذا اشتريت مادة أو دفعت مصروف من جيبك، سجّله من المشتريات أو المصاريف واختار <b style="color:var(--ink)">«من جيبي»</b> وينحسب هنا وحده.</div>`}
+          <div><small style="color:var(--muted)">المبلغ</small>
+            <div class="chips-row" style="margin-top:6px">${[5000,10000,25000,50000,100000,250000].map(v => `<button class="chip" data-fill="drAmt" data-v="${v}">${money(v)}</button>`).join("")}</div>
+            <input class="field" id="drAmt" inputmode="numeric" placeholder="أو اكتب المبلغ" style="margin-top:8px"></div>
+          <input class="field" id="drNote" placeholder="ملاحظة (اختياري)">
+          <button class="btn btn-red" data-dr="add">${drDir === "in" ? "تسجيل: انطيت من جيبي" : "تسجيل: " + (drawWho === OWNER() ? "اني أخذت" : esc(drawWho) + " أخذ")}</button>
+        </div></div>
+      <div class="card"><div class="card-title"><strong>حسابي ويه المطعم</strong><small style="color:var(--muted)">الباقي</small></div>
+        ${rows.length ? rows.slice(0,40).map(x => `<div class="list-row"><div class="no" style="color:${x.a > 0 ? "#2e7d4f" : "#b3261e"}">${x.a > 0 ? "+" : "−"}</div>
+          <div class="grow"><strong>${esc(x.t)}</strong><small>${ltr(ar(x.day.slice(5).split("-").reverse().join("/")))}${x.time ? " · " + timeOf(x.time) : ""} · الباقي ${money(x.run)}</small></div>
+          <div class="amt" style="color:${x.a > 0 ? "#2e7d4f" : "#b3261e"}">${money(Math.abs(x.a))}</div>${x.id ? `<button class="x-del" data-dr="del" data-src="${x.src}" data-id="${x.id}">×</button>` : ""}</div>`).join("")
+          : emptyBox("ماكو حركات بعد", "")}</div>
+    </div>
+    <div class="sec-title"><h3>سحوبات الأهل</h3><span class="rule"></span>
+      <select class="field" id="drawMonthSel" style="width:auto;padding:5px 10px">${months.map(m => `<option value="${m}" ${m === drawMonth ? "selected" : ""}>${new Date(m + "-15").toLocaleDateString("ar-IQ",{month:"long",year:"numeric"})}</option>`).join("")}</select></div>
+    <div class="card">${others.length ? Object.entries(byWho).sort((a,b) => b[1] - a[1]).map(([w,v]) => `<div class="kv"><span>${esc(w)}</span><b>${money(v)}</b></div>`).join("")
+      + others.slice().reverse().map(x => `<div class="list-row"><div class="no">${esc(x.who.slice(0,1))}</div><div class="grow"><strong>${esc(x.who)}</strong><small>${ltr(ar(x.day.slice(5).split("-").reverse().join("/")))} · ${timeOf(x.time)}${x.note ? " · " + esc(x.note) : ""}</small></div><div class="amt">${money(x.amount)}</div><button class="x-del" data-dr="del" data-src="out" data-id="${x.id}">×</button></div>`).join("")
+      : emptyBox("ماكو سحوبات للأهل بهالشهر", "اختار «+ شخص» لما ابنك أو أحد من أهلك ياخذ")}</div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-dr]"); if(!b) return;
+  switch(b.dataset.dr){
+    case "dir": drDir = b.dataset.v; renderExpenses(); break;
+    case "who": drawWho = b.dataset.v; renderExpenses(); break;
+    case "newWho": askName("شخص جديد", "مثلاً: ابني علي", n => { if(!PEOPLE.includes(n)) PEOPLE.push(n); drawWho = n; saveDraws(); renderExpenses(); }); break;
+    case "add": { const amount = toNum($("drAmt").value); if(!amount) return toast("اختار المبلغ");
+      if(drDir === "in"){ OWN_IN.push({ id:"o" + Date.now().toString(36), day: dk(new Date()), time: new Date().toISOString(), amount, note: $("drNote").value.trim() });
+        saveDraws(); toast("انسجّل: انطيت " + ar(amount)); renderExpenses(); break; }
+      DRAWS.push({ id:"w" + Date.now().toString(36), day: dk(new Date()), time: new Date().toISOString(), who: drawWho, amount, note: $("drNote").value.trim() });
+      saveDraws(); toast(`انسجّل سحب ${drawWho} · ${ar(amount)}`); renderExpenses(); break; }
+    case "del": if(!confirm("تحذف هذي الحركة؟")) return;
+      if(b.dataset.src === "in") OWN_IN = OWN_IN.filter(x => x.id !== b.dataset.id); else DRAWS = DRAWS.filter(x => x.id !== b.dataset.id);
+      saveDraws(); renderExpenses(); break;
+  }
+});
+document.addEventListener("change", e => { if(e.target.id === "drawMonthSel"){ drawMonth = e.target.value; renderExpenses(); } });
+
+/* ---------- نافذة إضافة اسم (بدل نافذة المتصفح) ---------- */
+let askCb = null;
+function askName(title, ph, cb){
+  askCb = cb; $("printBtn").style.display = "none";
+  $("receipt").innerHTML = `<h3 style="margin:0 0 12px">${esc(title)}</h3>
+    <input class="field" id="askIn" placeholder="${esc(ph)}" autocomplete="off">
+    <button class="btn btn-red" style="width:100%;margin-top:12px" id="askOk">إضافة</button>`;
+  $("receiptOverlay").classList.add("show"); setTimeout(() => $("askIn").focus(), 50);
+}
+function askDone(){ const n = ($("askIn").value || "").trim(); if(!n) return toast("اكتب الاسم");
+  $("receiptOverlay").classList.remove("show"); $("printBtn").style.display = ""; const cb = askCb; askCb = null; cb && cb(n); }
+document.addEventListener("click", e => { if(e.target.id === "askOk") askDone(); if(e.target.closest("#closeReceipt")) $("printBtn").style.display = ""; });
+document.addEventListener("keydown", e => { if(e.target.id === "askIn" && e.key === "Enter") askDone(); });
+
+/* =====================================================================
+   المشتريات — سجل بسيط: شنو اشتريت، كم، بكم، من منو، نقد لو دين
+   ===================================================================== */
+const PUR_DEFAULT = [
+  { name:"دجاج", unit:"كارتون" }, { name:"لحم", unit:"كيلو" }, { name:"تمن", unit:"شوال" },
+  { name:"لبن كاسات", unit:"كارتون" }, { name:"ببسي", unit:"صندوق" }, { name:"دهن", unit:"تنكة" },
+  { name:"خبز", unit:"كارت" }, { name:"علب سفري", unit:"كارتون" }
+];
+const PUR_UNITS = store.get("purUnits", ["كارت","كارتون","صندوق","شوال","كيس","كيلو","تنكة","ربطة","حبة","بطل","درزن"]);
+const UNIT_FIX = { "كرتونة":"كارتون", "قطعة":"حبة", "قنينة":"بطل" };
+let PITEMS = store.get("purItems", PUR_DEFAULT).map(i => ({ ...i, unit: UNIT_FIX[i.unit] || i.unit }));
+/* الصمون صار «خبز» يجي بالكارت، وكل كارت ١٠ */
+PITEMS.forEach(i => { if(i.name === "صمون"){ i.name = "خبز"; i.unit = "كارت"; } });
+if(!PUR_UNITS.includes("كارت")) PUR_UNITS.unshift("كارت");
+let PURS = store.get("purchases", []).map(x => ({ ...x, unit: UNIT_FIX[x.unit] || x.unit, item: x.item === "صمون" ? "خبز" : x.item }));
+let pUnit = null;
+let SUPS = store.get("suppliers2", []);
+let SPAYS = store.get("supPays2", []);
+const savePur = () => { store.set("purItems", PITEMS); store.set("purchases", PURS); store.set("suppliers2", SUPS); store.set("supPays2", SPAYS); };
+let purTab = "new", pItem = null, pSup = "", pPay = "نقد", pMonth = null;
+const lastPur = name => PURS.filter(x => x.item === name).slice(-1)[0];
+const supDebt = n => PURS.filter(x => x.supplier === n && x.pay === "دين").reduce((s,x) => s + x.total, 0) - SPAYS.filter(x => x.supplier === n).reduce((s,x) => s + x.amount, 0);
+
+function renderPurchases(){
+  const today = dk(new Date()); if(!pMonth) pMonth = today.slice(0,7);
+  if(!PITEMS.some(i => i.name === pItem)) pItem = PITEMS[0]?.name;
+  const tabs = [["new","فاتورة جديدة"],["log","السجل"],["sup","الموردين"]];
+  let body = "";
+  if(purTab === "new"){
+    const it = PITEMS.find(i => i.name === pItem) || {}, last = lastPur(pItem);
+    if(!PUR_UNITS.includes(pUnit)) pUnit = (last && last.unit) || it.unit || PUR_UNITS[0];
+    const todayList = PURS.filter(x => x.day === today).slice().reverse();
+    body = `<div class="two">
+      <div class="card"><div class="card-title"><strong>فاتورة شراء</strong></div>
+        <div style="padding:14px 18px;display:grid;gap:12px">
+          <div><small style="color:var(--muted)">المادة</small>
+            <div class="chips-row" style="margin-top:6px">${PITEMS.map(i => `<button class="chip ${i.name === pItem ? "on" : ""}" data-pu="item" data-v="${esc(i.name)}">${esc(i.name)}</button>`).join("")}
+              <button class="chip" data-pu="newItem">+ مادة</button></div></div>
+          ${last ? `<div style="font-size:12.5px;color:var(--muted);background:var(--cream-2);border-radius:10px;padding:8px 12px">آخر مرة: ${ar(last.qty)} ${esc(last.unit)} بـ ${money(last.total)} · ال${esc(last.unit)} بـ <b style="color:var(--ink)">${money(last.total / last.qty)}</b>${last.supplier ? " · من " + esc(last.supplier) : ""}</div>` : ""}
+          <div><small style="color:var(--muted)">شلون تشتريها؟ (كارتون، كيلو...)</small>
+            <div class="chips-row" style="margin-top:6px">${PUR_UNITS.map(u => `<button class="chip ${u === pUnit ? "on" : ""}" data-pu="unit" data-v="${esc(u)}">${esc(u)}</button>`).join("")}
+              <button class="chip" data-pu="newUnit">+ إضافة</button></div></div>
+          <div><small style="color:var(--muted)">شگد <span id="puUnitLbl">${esc(pUnit)}</span>؟</small>
+            <div class="stepper"><button class="st-b" data-pu="qty" data-v="-1">−</button><input class="field" id="puQty" value="1" inputmode="decimal"><button class="st-b" data-pu="qty" data-v="1">+</button></div></div>
+          <div><small style="color:var(--muted)">شگد دفعت بالكامل؟ <span id="puHint"></span></small>
+            <input class="field" id="puTotal" inputmode="numeric" placeholder="المبلغ كله" value="${last ? Math.round(last.total / last.qty) : ""}" style="margin-top:4px">
+            <div class="chips-row" style="margin-top:6px">${[-1000,-250,250,1000].map(v => `<button class="chip" data-pu="adj" data-v="${v}">${v > 0 ? "+" : "−"}${money(Math.abs(v))}</button>`).join("")}</div></div>
+          <div><small style="color:var(--muted)">المورد</small>
+            <div class="chips-row" style="margin-top:6px"><button class="chip ${!pSup ? "on" : ""}" data-pu="sup" data-v="">بدون</button>${SUPS.map(n => `<button class="chip ${n === pSup ? "on" : ""}" data-pu="sup" data-v="${esc(n)}">${esc(n)}</button>`).join("")}
+              <button class="chip" data-pu="newSup">+ مورد</button></div></div>
+          <div><small style="color:var(--muted)">منين انطيت الفلوس؟</small>
+            <div class="seg" style="max-width:none;margin-top:6px">${[["نقد","من القاصة"],["جيبي","من جيبي"],["دين","بالدين"]].map(([p,t]) => `<button data-pu="pay" data-v="${p}" class="${pPay === p ? "active" : ""}">${t}</button>`).join("")}</div></div>
+          <button class="btn btn-red" data-pu="add">تسجيل الشراء</button>
+        </div></div>
+      <div class="card"><div class="card-title"><strong>مشتريات اليوم</strong><b>${money(todayList.reduce((s,x) => s + x.total, 0))} د.ع</b></div>
+        ${todayList.length ? todayList.map(x => `<div class="list-row"><div class="no">${esc(x.item.slice(0,1))}</div>
+          <div class="grow"><strong>${esc(x.item)} · ${ar(x.qty)} ${esc(x.unit)}</strong><small>${timeOf(x.time)}${x.supplier ? " · " + esc(x.supplier) : ""} · ${x.pay === "دين" ? "دين" : x.pay === "جيبي" ? "من جيبي" : "من القاصة"}</small></div>
+          <div class="amt">${money(x.total)}</div><button class="x-del" data-pu="del" data-id="${x.id}">×</button></div>`).join("") : emptyBox("ماكو مشتريات اليوم", "")}</div>
+    </div>`;
+  } else if(purTab === "log"){
+    const list = PURS.filter(x => x.day.slice(0,7) === pMonth);
+    const months = [...new Set([today.slice(0,7), ...PURS.map(x => x.day.slice(0,7))])].sort().reverse();
+    const byItem = {}; list.forEach(x => { const r = byItem[x.item] ||= { q:0, unit:x.unit, t:0, n:0 }; r.q += x.qty; r.t += x.total; r.n++; });
+    const items = Object.entries(byItem).sort((a,b) => b[1].t - a[1].t), max = items[0]?.[1].t || 1;
+    body = `<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+        <select class="field" id="pMonthSel" style="width:auto">${months.map(m => `<option value="${m}" ${m === pMonth ? "selected" : ""}>${new Date(m + "-15").toLocaleDateString("ar-IQ",{month:"long",year:"numeric"})}</option>`).join("")}</select>
+        <span class="card kpi red" style="padding:10px 16px"><small>مجموع المشتريات</small><strong style="font-size:19px;margin-top:2px">${money(list.reduce((s,x) => s + x.total, 0))} د.ع</strong></span>
+        <span class="card kpi" style="padding:10px 16px"><small>منها دين</small><strong style="font-size:19px;margin-top:2px">${money(list.filter(x => x.pay === "دين").reduce((s,x) => s + x.total, 0))}</strong></span></div>
+      <div class="card"><div class="card-title"><strong>حسب المادة</strong><small style="color:var(--muted)">الكمية · المبلغ · متوسط سعر الوحدة</small></div>
+        ${items.length ? items.map(([n,r]) => `<div class="list-row"><div class="no">${esc(n.slice(0,1))}</div>
+          <div class="grow"><strong>${esc(n)} · ${ar(r.q)} ${esc(r.unit)}</strong><div class="bar"><i style="width:${r.t/max*100}%"></i></div></div>
+          <div class="amt" style="text-align:left">${money(r.t)}<br><small style="color:var(--muted);font-weight:400">ال${esc(r.unit)} ${money(r.t / r.q)}</small></div></div>`).join("") : emptyBox("ماكو مشتريات بهالشهر", "")}</div>
+      <div class="sec-title"><h3>كل فواتير الشهر</h3><span class="rule"></span></div>
+      <div class="card table-wrap">${list.length ? `<table class="table"><tr><th>اليوم</th><th>المادة</th><th>الكمية</th><th>المورد</th><th>الدفع</th><th>المبلغ</th><th></th></tr>
+        ${list.slice().reverse().map(x => `<tr><td>${ltr(ar(x.day.slice(5).split("-").reverse().join("/")))}</td><td><b>${esc(x.item)}</b></td><td>${ar(x.qty)} ${esc(x.unit)}</td><td>${esc(x.supplier || "—")}</td><td>${x.pay === "جيبي" ? "من جيبي" : x.pay === "دين" ? "دين" : "قاصة"}</td><td><b>${money(x.total)}</b></td><td><button class="x-del" data-pu="del" data-id="${x.id}">×</button></td></tr>`).join("")}</table>` : emptyBox("ماكو", "")}</div>`;
+  } else {
+    const month = today.slice(0,7);
+    body = `<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn btn-red btn-sm" data-pu="newSup">+ مورد جديد</button></div>
+      ${SUPS.length ? `<div class="card">${SUPS.map(n => { const d = supDebt(n), m = PURS.filter(x => x.supplier === n && x.day.slice(0,7) === month).reduce((s,x) => s + x.total, 0);
+        return `<div class="list-row"><div class="no">${esc(n.slice(0,1))}</div>
+          <div class="grow"><strong>${esc(n)}</strong><small>اشترينا منه هالشهر ${money(m)}</small></div>
+          <div class="amt">${d > 0 ? `<b style="color:#b3261e">دين ${money(d)}</b>` : `<span style="color:var(--muted)">صافي ✓</span>`}</div>
+          <div class="acts">${d > 0 ? `<button class="btn btn-red btn-sm" data-pu="paySup" data-v="${esc(n)}">تسديد</button>` : ""}<button class="btn btn-ghost btn-sm" data-pu="supStmt" data-v="${esc(n)}">الكشف</button></div></div>`; }).join("")}</div>`
+        : `<div class="card">${emptyBox("ماكو موردين", "أضف المجزرة، مورد المشروبات، محل التمن...")}</div>`}`;
+  }
+  $("p-purchases").innerHTML = `<div class="seg" style="margin-bottom:16px">${tabs.map(([k,t]) => `<button data-putab="${k}" class="${purTab === k ? "active" : ""}">${t}</button>`).join("")}</div>${body}`;
+  updPuHint();
+}
+function updPuHint(){
+  const h = $("puHint"); if(!h) return;
+  const q = parseFloat(String($("puQty").value).replace(/[٠-٩]/g, d => AR.indexOf(d))) || 0, t = toNum($("puTotal").value), last = lastPur(pItem);
+  if(!q || !t){ h.textContent = ""; return; }
+  const u = t / q, lu = last ? last.total / last.qty : 0, ch = lu ? Math.round((u - lu) / lu * 100) : 0;
+  h.innerHTML = `· ال${esc(pUnit)} بـ ${money(u)}${ch ? ` <b style="color:${ch > 0 ? "#b3261e" : "#2e7d4f"}">(${ch > 0 ? "أغلى" : "أرخص"} ${ar(Math.abs(ch))}٪ من آخر مرة)</b>` : ""}`;
+}
+function supStatement(n){
+  const rows = [...PURS.filter(x => x.supplier === n).map(x => ({ d:x.day, t:`${x.item} · ${ar(x.qty)} ${x.unit} · ${x.pay}`, a:x.total, debt: x.pay === "دين" ? x.total : 0 })),
+                ...SPAYS.filter(x => x.supplier === n).map(x => ({ d:x.day, t:"تسديد", a:x.amount, debt:-x.amount }))].sort((a,b) => a.d < b.d ? -1 : 1);
+  let run = 0;
+  $("receipt").innerHTML = `<h3 style="margin:0 0 4px">كشف حساب: ${esc(n)}</h3>
+    <div class="total-tag" style="margin:10px 0"><span>الدين</span><div><strong>${money(supDebt(n))}</strong><small>د.ع</small></div></div>
+    <table>${rows.map(r => { run += r.debt; return `<tr><td>${ltr(ar(r.d.slice(5).split("-").reverse().join("/")))} · ${esc(r.t)}</td><td>${money(r.a)}</td><td style="color:var(--muted)">${money(run)}</td></tr>`; }).reverse().join("") || `<tr><td style="color:var(--muted)">ماكو</td></tr>`}</table>`;
+  $("receiptOverlay").classList.add("show");
+}
+document.addEventListener("input", e => { if(["puQty","puTotal"].includes(e.target.id)) updPuHint(); });
+document.addEventListener("change", e => {
+  if(e.target.id === "pMonthSel"){ pMonth = e.target.value; renderPurchases(); }
+});
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-putab]"); if(t){ purTab = t.dataset.putab; renderPurchases(); return; }
+  const b = e.target.closest("[data-pu]"); if(!b) return;
+  switch(b.dataset.pu){
+    case "item": pItem = b.dataset.v; pUnit = null; renderPurchases(); break;
+    case "unit": { pUnit = b.dataset.v; const it = PITEMS.find(i => i.name === pItem); if(it){ it.unit = pUnit; savePur(); }
+      b.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); $("puUnitLbl").textContent = pUnit; updPuHint(); break; }
+    case "newItem": askName("مادة جديدة", "مثلاً: طماطة معجون، مناديل", n => { if(!PITEMS.some(i => i.name === n)) PITEMS.push({ name:n, unit:"حبة" }); pItem = n; pUnit = null; savePur(); renderPurchases(); }); break;
+    case "newUnit": askName("شلون تشتريها؟", "مثلاً: طبگة، باكيت، جليك", n => { if(!PUR_UNITS.includes(n)){ PUR_UNITS.push(n); store.set("purUnits", PUR_UNITS); }
+      pUnit = n; const it = PITEMS.find(i => i.name === pItem); if(it) it.unit = n; savePur(); renderPurchases(); }); break;
+    case "qty": { const old = numIn("puQty") || 1, v = Math.max(1, old + +b.dataset.v), t = toNum($("puTotal").value);
+      $("puQty").value = v; if(t) $("puTotal").value = Math.round(t / old * v); updPuHint(); break; }
+    case "adj": { $("puTotal").value = Math.max(0, toNum($("puTotal").value) + +b.dataset.v); updPuHint(); break; }
+    case "sup": pSup = b.dataset.v; b.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); break;
+    case "newSup": askName("مورد جديد", "مثلاً: مجزرة النجف", n => { if(!SUPS.includes(n)) SUPS.push(n); pSup = n; savePur(); renderPurchases(); }); break;
+    case "pay": pPay = b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); break;
+    case "add": {
+      const qty = parseFloat(String($("puQty").value).replace(/[٠-٩]/g, d => AR.indexOf(d))) || 0, total = toNum($("puTotal").value), unit = pUnit;
+      if(!qty) return toast("اكتب الكمية"); if(!total) return toast("اكتب شگد دفعت");
+      if(pPay === "دين" && !pSup) return toast("اختار المورد حتى ينسجّل الدين عليه");
+      PURS.push({ id:"p" + Date.now().toString(36), day: dk(new Date()), time: new Date().toISOString(), item: pItem, qty, unit, total, supplier: pSup, pay: pPay });
+      const it = PITEMS.find(i => i.name === pItem); if(it) it.unit = unit;
+      savePur(); toast(`انسجّل: ${pItem} · ${ar(total)}`); pPay = "نقد"; renderPurchases(); break; }
+    case "del": if(!confirm("تحذف هذي الفاتورة؟")) return; PURS = PURS.filter(x => x.id !== b.dataset.id); savePur(); renderPurchases(); break;
+    case "paySup": { const n = b.dataset.v, d = supDebt(n); const v = toNum(prompt(`شگد سدّدت لـ ${n}؟ (الدين ${d})`, d) || ""); if(!v) return;
+      SPAYS.push({ id:"s" + Date.now().toString(36), day: dk(new Date()), time: new Date().toISOString(), supplier: n, amount: Math.min(v, d) }); savePur(); toast("انسجّل التسديد"); renderPurchases(); break; }
+    case "supStmt": supStatement(b.dataset.v); break;
+  }
+});
+
+/* =====================================================================
+   المخزون — شگد عدنا من كل مادة. يزيد من المشتريات، وينقص من البيع أو الطبخ أو الصرف
+   ===================================================================== */
+const INV_DEF = {
+  "دجاج":      { piece:"دجاجة", per:10, min:20, link:"cook", meat:"chicken" },
+  "لبن كاسات": { piece:"كاسة",  per:24, min:48, link:"laban" },
+  "ببسي":      { piece:"علبة",  per:24, min:24, link:"soda" },
+  "لحم":       { piece:"قطعة",  per:2,  min:6,  link:"cook", meat:"lamb" },
+  "تمن":       { piece:"شوال",  per:1,  min:1,  link:"" },
+  "دهن":       { piece:"تنكة",  per:1,  min:1,  link:"" },
+  "خبز":       { piece:"خبزة",  per:10, min:30, link:"bread" },
+  "علب سفري":  { piece:"كارتون", per:1, min:1,  link:"" }
+};
+let INV = store.get("invSet", {});
+if(INV["صمون"]){ delete INV["صمون"]; }
+if(INV["خبز"]) INV["خبز"].link = "bread";
+let IMOVES = store.get("invMoves", []).map(x => x.item === "صمون" ? { ...x, item:"خبز", kind: x.kind === "count" ? "count-old" : x.kind } : x).filter(x => x.kind !== "count-old");
+let COOK = store.get("cook", {});
+/* ترحيل: الشكل القديم {cooked, left} صار { chicken:{down,left}, lamb:{down,left} } */
+Object.values(COOK).forEach(v => { if("cooked" in v || "left" in v){ v.chicken = { down: v.cooked || 0, left: v.left }; delete v.cooked; delete v.left; } });
+if(INV["دجاج"]) INV["دجاج"].meat = "chicken";
+if(INV["لحم"] && !INV["لحم"].link) INV["لحم"] = { ...INV_DEF["لحم"], min: INV["لحم"].min };
+const MEATS = { chicken:{ n:"الدجاج", item:"دجاج", p:"دجاجة", chips:[10,20,30,40,50,60] }, lamb:{ n:"اللحم", item:"لحم", p:"قطعة", chips:[4,6,8,10,15,20] } };
+const saveInv = () => { store.set("invSet", INV); store.set("invMoves", IMOVES); store.set("cook", COOK); };
+let invTab = "stock", invForm = null;
+const invCfg = name => { const it = PITEMS.find(i => i.name === name) || {};
+  return INV[name] ||= { ...(INV_DEF[name] || { piece: it.unit || "حبة", per:1, min:0, link:"" }) }; };
+const LINK_TXT = { bread:"ينقص وحده: ويه كل صينية خبزة", cook:"ينقص وحده من «التنزيل اليومي»", laban:"ينقص وحده ويه كل طلب (كاسات اللبن)", soda:"ينقص وحده ويه كل ببسي ينباع" };
+const prevDay = d => { const x = new Date(d + "T12:00"); x.setDate(x.getDate() - 1); return dk(x); };
+const ordersOn = day => ORDERS.filter(o => o.status !== "cancelled" && dk(o.time) === day);
+
+/* كل الحركات بالترتيب، وكل جرد يصفّر العدّ على الرقم الصحيح */
+function invEvents(name){
+  const c = invCfg(name), ev = [];
+  PURS.filter(x => x.item === name).forEach(x => ev.push({ t:x.time, q: x.qty * (x.unit === c.piece ? 1 : c.per), txt:`شراء ${ar(x.qty)} ${x.unit}` }));
+  IMOVES.filter(x => x.item === name).forEach(x => ev.push({ t:x.time, q:x.qty, set:x.kind === "count", id:x.id, txt: x.kind === "count" ? "جرد" : x.kind === "waste" ? "تالف" + (x.note ? " · " + x.note : "") : "صرف" + (x.note ? " · " + x.note : "") }));
+  if(c.link === "cook") Object.entries(COOK).forEach(([d,v]) => { const m = v[c.meat || "chicken"]; if(m && m.down) ev.push({ t:d + "T08:00:00", q:-m.down, txt:`نزّلنا ${ar(m.down)}` }); });
+  if(c.link === "laban" || c.link === "soda" || c.link === "bread") ORDERS.filter(o => o.status !== "cancelled").forEach(o => {
+    const k = counts([o]); const q = c.link === "bread" ? k.bread : c.link === "laban" ? k.laban + k.labanDrink : o.lines.filter(l => l.key.split("|")[0] === "soda").reduce((s,l) => s + l.qty, 0);
+    if(q) ev.push({ t:o.time, q:-q, auto:true, txt:"طلبات" });
+  });
+  return ev.sort((a,b) => a.t < b.t ? -1 : 1);
+}
+function invStock(name){ let s = 0; invEvents(name).forEach(e => s = e.set ? e.q : s + e.q); return s; }
+function invDailyUse(name){
+  const from = new Date(); from.setDate(from.getDate() - 7);
+  const used = -invEvents(name).filter(e => !e.set && e.q < 0 && new Date(e.t) >= from).reduce((s,e) => s + e.q, 0);
+  return used / 7;
+}
+/* التنزيل اليومي: دجاج ولحم */
+function sold(day, m = "chicken"){ return counts(ordersOn(day))[m]; }
+function carry(day, m = "chicken", depth = 0){
+  const y = prevDay(day), v = COOK[y]?.[m];
+  if(v && v.left != null) return v.left;
+  if(depth > 6 || (!v && !ordersOn(y).length)) return 0;
+  return Math.max(0, carry(y, m, depth + 1) + (v?.down || 0) - sold(y, m));
+}
+function meatDay(day, m){ const v = COOK[day]?.[m] || {}, c = carry(day, m), d = v.down || 0, s = sold(day, m), left = c + d - s;
+  return { c, d, s, left, real: v.left }; }
+
+function renderInventory(){
+  const today = dk(new Date());
+  const tabs = [["stock","الموجود"],["cook","التنزيل"],["set","الإعدادات"],["log","الحركات"]];
+  let body = "";
+  if(invTab === "stock"){
+    const rows = PITEMS.map(i => { const c = invCfg(i.name), ev = invEvents(i.name), s = invStock(i.name), use = invDailyUse(i.name), has = ev.length > 0;
+      const tUse = -ev.filter(e => !e.set && e.q < 0 && dk(e.t) === today).reduce((x,e) => x + e.q, 0);
+      const st = !has ? ["ما انسجّل","var(--muted)","var(--cream-2)"] : s <= 0 ? ["خلص","#b3261e","#f8e6e2"] : s <= c.min ? ["قليل، اشتري","#b3261e","#f8e6e2"] : ["كافي","#2e7d4f","#e7f2ea"];
+      return { n:i.name, c, s, use, has, tUse, st }; });
+    const low = rows.filter(r => r.has && r.s <= r.c.min);
+    body = `${low.length ? `<div class="card" style="padding:12px 16px;margin-bottom:14px;background:#f8e6e2;border-color:#e8c4bb;line-height:1.8">
+        <b style="color:#b3261e">لازم تشتري:</b> ${low.map(r => esc(r.n)).join("، ")}</div>` : ""}
+      <div class="inv-grid">${rows.map(r => `<div class="card inv-card">
+        <div class="inv-head"><strong>${esc(r.n)}</strong><span class="tag" style="background:${r.st[2]};color:${r.st[1]}">${r.st[0]}</span></div>
+        <div class="inv-nums">
+          <div><small>الموجود</small><b style="${r.has && r.s <= r.c.min ? "color:#b3261e" : ""}">${r.has ? nf(Math.max(0, r.s)) : "—"}</b><small>${esc(r.c.piece)}${(() => { const u = (PITEMS.find(i => i.name === r.n) || {}).unit; if(!r.has || r.c.per <= 1 || !u || u === r.c.piece || r.s < r.c.per) return ""; const a = Math.floor(r.s / r.c.per), b = Math.round(r.s - a * r.c.per); return `<br>${ar(a)} ${esc(u)}${b ? " و" + ar(b) : ""}`; })()}</small></div>
+          <div><small>صرفنا اليوم</small><b>${nf(r.tUse)}</b><small>${esc(r.c.piece)}</small></div>
+          <div><small>يكفي</small><b>${r.has && r.use > 0 && r.s > 0 ? ar(Math.floor(r.s / r.use)) : "—"}</b><small>يوم</small></div>
+        </div>
+        <div class="inv-foot"><small>${LINK_TXT[r.c.link] || "الصرف تسجّله إنت بزر «صرفنا»"}</small>
+          <div class="acts">${r.c.link ? "" : `<button class="btn btn-red btn-sm" data-iv="form" data-k="use" data-v="${esc(r.n)}">صرفنا</button>`}
+          <button class="btn btn-ghost btn-sm" data-iv="form" data-k="count" data-v="${esc(r.n)}">عدّيته بإيدي</button></div></div>
+      </div>`).join("")}</div>`;
+  } else if(invTab === "set"){
+    const stp = (k, v, label) => `<div class="list-row"><div class="grow"><strong>${label}</strong></div>
+      <div class="stepper" style="width:150px"><button class="st-b" data-ivs="${k}" data-v="-1">−</button><input class="field" value="${ar(v)}" readonly style="text-align:center"><button class="st-b" data-ivs="${k}" data-v="1">+</button></div></div>`;
+    body = `<div class="two">
+      <div class="card"><div class="card-title"><strong>كاسات اللبن ويه الأكل</strong></div>
+        <div style="padding:0 18px 10px;font-size:12.5px;color:var(--muted)">ويه كل طلب، كاسات اللبن تنقص من المخزون حسب هالأرقام.</div>
+        ${stp("ch|ربع", LABAN_CH["ربع"], "ربع دجاجة")}${stp("ch|نص", LABAN_CH["نص"], "نص دجاجة")}${stp("ch|كاملة", LABAN_CH["كاملة"], "دجاجة كاملة")}
+        ${stp("lamb|قطعة", LABAN_LAMB["قطعة"], "لحم قطعة")}${stp("lamb|قطعتين", LABAN_LAMB["قطعتين"], "لحم قطعتين")}
+        <div class="card-title" style="border-top:1px solid var(--line);margin-top:6px"><strong>الخبز ويه الأكل</strong></div>
+        <div style="padding:0 18px 10px;font-size:12.5px;color:var(--muted)">كم خبزة تطلع ويه كل صينية.</div>
+        ${[["ربع","ربع دجاجة"],["نص","نص دجاجة"],["كاملة","دجاجة كاملة"],["قطعة","لحم قطعة"],["قطعتين","لحم قطعتين"]].map(([k,t]) => stp("bread|" + k, BREAD[k], t)).join("")}</div>
+      <div class="card"><div class="card-title"><strong>المواد</strong></div>
+        <div style="padding:0 18px 10px;font-size:12.5px;color:var(--muted)">كم وحدة بالكارتون أو الصندوق، ووقت ينبهك إذا نزلت.</div>
+        ${PITEMS.map(i => { const c = invCfg(i.name), u = i.unit || "";
+          return `<div style="border-top:1px solid var(--line);padding:12px 18px"><strong>${esc(i.name)}</strong>
+            ${u && u !== c.piece ? `<div class="set-line"><span>كم ${esc(c.piece)} بالـ${esc(u)}؟</span><div class="stepper"><button class="st-b" data-ivs="per|${esc(i.name)}" data-v="-1">−</button><input class="field" value="${ar(c.per)}" readonly style="text-align:center"><button class="st-b" data-ivs="per|${esc(i.name)}" data-v="1">+</button></div></div>` : ""}
+            <div class="set-line"><span>نبهني إذا نزل عن</span><div class="stepper"><button class="st-b" data-ivs="min|${esc(i.name)}" data-v="-1">−</button><input class="field" value="${ar(c.min)}" readonly style="text-align:center"><button class="st-b" data-ivs="min|${esc(i.name)}" data-v="1">+</button></div></div></div>`; }).join("")}</div>
+    </div>`;
+  } else if(invTab === "cook"){
+    const k = counts(ordersOn(today));
+    const days = []; for(let i = 1; i <= 6; i++){ const x = new Date(); x.setDate(x.getDate() - i); days.push(dk(x)); }
+    const box = m => { const M = MEATS[m], r = meatDay(today, m);
+      return `<div class="card meat-card">
+        <div class="card-title"><strong>${M.n}</strong><small style="color:var(--muted)">بالـ${M.p}</small></div>
+        <div class="meat-flow">
+          <div><small>بايت من البارحة</small><b>${nf(r.c)}</b></div><i>+</i>
+          <div class="hl"><small>نزّلنا اليوم</small><b>${nf(r.d)}</b></div><i>−</i>
+          <div><small>انباع</small><b>${nf(r.s)}</b></div><i>=</i>
+          <div class="${r.left < 0 ? "bad" : "res"}"><small>الباقي</small><b>${nf(r.left)}</b></div>
+        </div>
+        ${r.left < 0 ? `<div class="meat-warn">انباع أكثر من اللي نزّلتوه. زيد رقم التنزيل.</div>` : ""}
+        <div style="padding:4px 18px 16px">
+          <small style="color:var(--muted)">شگد نزّلتوا ${M.n} اليوم؟</small>
+          <div class="chips-row" style="margin:6px 0 8px">${M.chips.map(n => `<button class="chip ${r.d === n ? "on" : ""}" data-iv="down" data-m="${m}" data-v="${n}">${ar(n)}</button>`).join("")}</div>
+          <div class="stepper"><button class="st-b" data-iv="downStep" data-m="${m}" data-v="-1">−</button><input class="field" value="${ar(r.d)}" readonly style="text-align:center;font-weight:700"><button class="st-b" data-iv="downStep" data-m="${m}" data-v="1">+</button></div>
+          <button class="btn btn-ghost btn-sm" style="margin-top:10px" data-iv="realLeft" data-m="${m}">آخر الليل: عدّيت الباقي بإيدي</button>
+          ${r.real != null ? `<div style="font-size:12.5px;margin-top:6px;color:${r.real < r.left - 0.01 ? "#b3261e" : "var(--muted)"}">عدّيت ${nf(r.real)}${r.real < r.left - 0.01 ? ` · ناقص ${nf(r.left - r.real)} عن المفروض` : ""} · هذا اللي يبات لباجر</div>` : ""}
+        </div></div>`; };
+    body = `<div class="card" style="padding:12px 16px;margin-bottom:14px;font-size:13px;line-height:1.9;color:var(--muted)">
+        كل يوم الصبح دوس <b style="color:var(--ink)">شگد نزّلتوا</b> دجاج ولحم. المبيوع يطلع وحده من الكاشير، والباقي يبات لباجر وحده.</div>
+      <div class="two">${box("chicken")}${box("lamb")}</div>
+      <div class="card" style="margin-top:14px"><div class="card-title"><strong>الأيام اللي فاتت</strong></div>
+        <div class="table-wrap"><table class="table"><tr><th>اليوم</th><th>دجاج نزّلنا</th><th>انباع</th><th>بات</th><th>لحم نزّلنا</th><th>انباع</th><th>بات</th></tr>
+        ${days.map(d => { const c = meatDay(d, "chicken"), l = meatDay(d, "lamb");
+          return `<tr><td>${new Date(d + "T12:00").toLocaleDateString("ar-IQ",{weekday:"long"})}</td><td><b>${nf(c.d)}</b></td><td>${nf(c.s)}</td><td>${nf(c.real ?? Math.max(0,c.left))}</td><td><b>${nf(l.d)}</b></td><td>${nf(l.s)}</td><td>${nf(l.real ?? Math.max(0,l.left))}</td></tr>`; }).join("")}</table></div></div>
+      <div class="card" style="margin-top:14px"><div class="card-title"><strong>ويه طلبات اليوم طلع</strong></div>
+        <div class="kv"><span>كاسات لبن ويه الأكل</span><b>${ar(k.laban)}</b></div>
+        <div class="kv"><span>لبن انباع مشروب</span><b>${ar(k.labanDrink)}</b></div>
+        <div class="kv"><span>خبز طلع ويه الأكل</span><b>${ar(k.bread)}</b></div>
+        <div class="kv"><span>ببسي انباع</span><b>${ar(ordersOn(today).reduce((x,o) => x + o.lines.filter(l => l.key.split("|")[0] === "soda").reduce((y,l) => y + l.qty, 0), 0))}</b></div></div>`;
+  } else {
+    const all = PITEMS.flatMap(i => invEvents(i.name).filter(e => !e.auto).map(e => ({ ...e, n:i.name, p:invCfg(i.name).piece }))).sort((a,b) => a.t < b.t ? 1 : -1).slice(0, 80);
+    body = `<div class="card">${all.length ? all.map(e => `<div class="list-row"><div class="no" style="color:${e.set ? "var(--ink)" : e.q > 0 ? "#2e7d4f" : "#b3261e"}">${e.set ? "=" : e.q > 0 ? "+" : "−"}</div>
+      <div class="grow"><strong>${esc(e.n)} · ${esc(e.txt)}</strong><small>${ltr(ar(e.t.slice(5,10).split("-").reverse().join("/")))}${e.t.length > 19 ? " · " + timeOf(e.t) : ""}</small></div>
+      <div class="amt">${nf(Math.abs(e.q))} <small style="font-weight:400;color:var(--muted)">${esc(e.p)}</small></div>${e.id ? `<button class="x-del" data-iv="del" data-id="${e.id}">×</button>` : ""}</div>`).join("") : emptyBox("ماكو حركات بعد", "اشتري من «المشتريات» وتطلع هنا")}</div>`;
+  }
+  $("p-inventory").innerHTML = `<div class="seg" style="margin-bottom:16px">${tabs.map(([k,t]) => `<button data-ivtab="${k}" class="${invTab === k ? "active" : ""}">${t}</button>`).join("")}</div>${body}`;
+}
+
+function openInvForm(kind, name){
+  invForm = { kind, name }; const c = invCfg(name), s = invStock(name);
+  $("printBtn").style.display = "none";
+  let h = `<h3 style="margin:0 0 2px">${esc(name)}</h3><div style="color:var(--muted);font-size:12px;margin-bottom:12px">الموجود بالنظام: ${nf(s)} ${esc(c.piece)}</div>`;
+  if(kind === "use") h += `<div class="seg" style="max-width:none;margin-bottom:10px"><button data-ivk="use" class="active">صرفنا</button><button data-ivk="waste">تالف</button></div>
+      <small style="color:var(--muted)">شگد ${esc(c.piece)}؟</small>
+      <div class="chips-row" style="margin:4px 0 8px">${[1,2,3,5,10].map(v => `<button class="chip" data-fill="ivQ" data-v="${v}">${ar(v)}</button>`).join("")}</div>
+      <input class="field" id="ivQ" inputmode="decimal" placeholder="أو اكتب العدد">`;
+  if(kind === "count"){ const u = (PITEMS.find(i => i.name === name) || {}).unit || "";
+    invForm.cu = 0; invForm.cp = 0; invForm.per = c.per; invForm.multi = c.per > 1 && u && u !== c.piece;
+    const st = (k, lbl) => `<div class="set-line" style="margin-top:12px"><span style="font-size:14px;color:var(--ink)">${lbl}</span>
+      <div class="stepper"><button class="st-b" data-ivc="${k}" data-v="-1">−</button><input class="field" id="ivc_${k}" value="٠" readonly style="text-align:center;font-weight:700"><button class="st-b" data-ivc="${k}" data-v="1">+</button></div></div>`;
+    h += `<small style="color:var(--muted)">عدّ اللي موجود بإيدك:</small>
+      ${invForm.multi ? st("u", `كم ${esc(u)} مليان؟`) + st("p", `وكم ${esc(c.piece)} مفرّدة؟`) : st("p", `كم ${esc(c.piece)}؟`)}
+      <div class="kv" style="margin-top:14px;border-radius:10px;background:var(--cream-2)"><span>المجموع</span><b id="ivcTot">٠ ${esc(c.piece)}</b></div>
+      <input type="hidden" id="ivQ" value="0">`; }
+  if(kind === "set") h += `<small style="color:var(--muted)">شنو نعدّ بيه؟</small>
+      <div class="chips-row" style="margin:4px 0 10px">${[...new Set([c.piece, "حبة","دجاجة","كاسة","علبة","بطل","كيلو","كيس","شوال","تنكة","كارتون"])].map(u => `<button class="chip ${u === c.piece ? "on" : ""}" data-ivp="${esc(u)}">${esc(u)}</button>`).join("")}</div>
+      <small style="color:var(--muted)">كم <span id="ivPc">${esc(c.piece)}</span> بالـ${esc((PITEMS.find(i => i.name === name) || {}).unit || "")} الوحدة؟</small>
+      <div class="chips-row" style="margin:4px 0 8px">${[1,6,10,12,24,30].map(v => `<button class="chip ${c.per === v ? "on" : ""}" data-fill="ivPer" data-v="${v}">${ar(v)}</button>`).join("")}</div>
+      <input class="field" id="ivPer" inputmode="numeric" value="${c.per}">
+      <small style="color:var(--muted);display:block;margin-top:10px">نبهني إذا نزل عن:</small>
+      <input class="field" id="ivMin" inputmode="numeric" value="${c.min}" style="margin-top:4px">`;
+  h += `<button class="btn btn-red" style="width:100%;margin-top:14px" data-iv="saveForm">حفظ</button>`;
+  $("receipt").innerHTML = h; $("receiptOverlay").classList.add("show");
+}
+const numIn = id => parseFloat(String($(id).value).replace(/[٠-٩]/g, d => AR.indexOf(d))) || 0;
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-ivtab]"); if(t){ invTab = t.dataset.ivtab; renderInventory(); return; }
+  const k = e.target.closest("[data-ivk]"); if(k){ invForm.kind = k.dataset.ivk; k.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === k)); return; }
+  const sv = e.target.closest("[data-ivs]"); if(sv){ const [k, n] = sv.dataset.ivs.split("|"), d = +sv.dataset.v;
+    if(k === "ch") LABAN_CH[n] = Math.max(0, LABAN_CH[n] + d), saveLaban();
+    else if(k === "lamb") LABAN_LAMB[n] = Math.max(0, LABAN_LAMB[n] + d), saveLaban();
+    else if(k === "bread") BREAD[n] = Math.max(0, BREAD[n] + d), saveBread();
+    else { const c = invCfg(n); c[k] = Math.max(k === "per" ? 1 : 0, c[k] + d); saveInv(); }
+    renderInventory(); return; }
+  const cc = e.target.closest("[data-ivc]"); if(cc && invForm){ const k = "c" + cc.dataset.ivc; invForm[k] = Math.max(0, (invForm[k] || 0) + +cc.dataset.v);
+    $("ivc_" + cc.dataset.ivc).value = ar(invForm[k]); const tot = (invForm.multi ? invForm.cu * invForm.per : 0) + invForm.cp;
+    $("ivQ").value = tot; $("ivcTot").textContent = ar(tot) + " " + invCfg(invForm.name).piece; return; }
+  const pc = e.target.closest("[data-ivp]"); if(pc){ invForm.piece = pc.dataset.ivp; pc.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === pc)); $("ivPc").textContent = pc.dataset.ivp; return; }
+  const b = e.target.closest("[data-iv]"); if(!b) return;
+  const today = dk(new Date()), now = new Date().toISOString();
+  switch(b.dataset.iv){
+    case "form": openInvForm(b.dataset.k, b.dataset.v); break;
+    case "saveForm": { const f = invForm, c = invCfg(f.name);
+      if(f.kind === "set"){ c.per = numIn("ivPer") || 1; c.min = numIn("ivMin"); if(f.piece) c.piece = f.piece; }
+      let msg = "انسجّل";
+      if(f.kind !== "set"){ if($("ivQ").value === "") return toast("اكتب العدد"); const q = numIn("ivQ");
+        if(f.kind === "count"){ const d = q - invStock(f.name); msg = Math.abs(d) < 0.01 ? "الجرد مضبوط ✓" : d < 0 ? `ناقص ${nf(-d)} ${c.piece} عن المسجّل` : `زايد ${nf(d)} ${c.piece} عن المسجّل`; }
+        IMOVES.push({ id:"m" + Date.now().toString(36), day: today, time: now, item: f.name, kind: f.kind, qty: f.kind === "count" ? q : -q });
+      }
+      saveInv(); $("receiptOverlay").classList.remove("show"); $("printBtn").style.display = "";
+      toast(f.kind === "set" ? "انحفظ" : msg); renderInventory(); break; }
+    case "down": case "downStep": { const m = b.dataset.m, v = ((COOK[today] ||= {})[m] ||= {});
+      v.down = b.dataset.iv === "down" ? +b.dataset.v : Math.max(0, (v.down || 0) + +b.dataset.v); saveInv(); renderInventory(); break; }
+    case "realLeft": { const m = b.dataset.m, r = meatDay(today, m);
+      const x = prompt(`شگد بقى ${MEATS[m].p} فعلاً؟ (المفروض ${Math.max(0, Math.round(r.left * 100) / 100)})`, r.real ?? Math.max(0, r.left)); if(x === null) return;
+      const n = parseFloat(String(x).replace(/[٠-٩]/g, d => AR.indexOf(d))); if(isNaN(n)) return;
+      ((COOK[today] ||= {})[m] ||= {}).left = n; saveInv(); renderInventory(); break; }
+    case "del": if(!confirm("تحذف هذي الحركة؟")) return; IMOVES = IMOVES.filter(x => x.id !== b.dataset.id); saveInv(); renderInventory(); break;
+  }
+});
+
+
+/* حساب القاصة لفترة: نستخدمه بالتقرير وبالمطابقة */
+function cashCalc(A, B){
+  const inR = d => d >= A && d <= B, sum = (l, f) => l.reduce((s,x) => s + f(x), 0);
+  const ok = ORDERS.filter(o => o.status !== "cancelled" && inR(dk(o.time)));
+  const card = sum(ok.filter(o => o.pay === "ماستر كارد"), o => o.total), sales = sum(ok, o => o.total);
+  const purCash = sum(PURS.filter(x => inR(x.day) && x.pay === "نقد"), x => x.total);
+  const expCash = sum(EXPS.filter(x => inR(x.day) && x.src !== "جيبي"), x => x.amount);
+  const staff = sum(LEDGER.filter(x => inR(x.day) && (x.kind === "pay" || x.kind === "advance")), x => x.amount);
+  const draws = sum(DRAWS.filter(x => inR(x.day)), x => x.amount), sp = sum(SPAYS.filter(x => inR(x.day)), x => x.amount), oin = sum(OWN_IN.filter(x => inR(x.day)), x => x.amount);
+  return { n: ok.length, sales, card, cash: sales - card, purCash, expCash, staff, draws, sp, oin, out: purCash + expCash + staff + draws + sp };
+}
+/* ---------- المطابقة ---------- */
+let RECON = store.get("recon", {});
+let finMode = "report", rc = null;
+function rcFor(day){
+  if(!rc || rc.day !== day){ const r = RECON[day];
+    rc = r ? { day, open:r.open, totalIn: r.total != null ? String(r.total) : "", cardIn:r.cardIn ?? "", who:r.who || "", note:r.note || "", leave:r.leave ?? 0 }
+           : { day, open: RECON[prevDay(day)]?.leave ?? 0, totalIn:"", cardIn:"", who:"", note:"" }; }
+  return rc;
+}
+function renderRecon(day){
+  const r = rcFor(day), c = cashCalc(day, day), saved = RECON[day];
+  const expected = r.open + c.cash + c.oin - c.out;
+  const counted = toNum(r.totalIn), any = r.totalIn !== "";
+  const diff = counted - expected, cardDiff = r.cardIn === "" ? null : toNum(r.cardIn) - c.card;
+  const people = ["اني", ...EMPS.filter(e => e.active !== false && (e.role === "كاشير" || e.role === "كابتن الصالة")).map(e => e.name)];
+  const kv = (t, v, st = "") => `<div class="kv"${st ? ` style="${st}"` : ""}><span>${t}</span><b>${v}</b></div>`;
+  const res = !any ? ["عدّ الفلوس اللي بالقاصة حتى تطلع النتيجة", "var(--muted)", "var(--cream-2)"]
+    : Math.abs(diff) < 1 ? ["مطابق ✓", "#2e7d4f", "#e7f2ea"]
+    : diff < 0 ? [`ناقص ${money(-diff)} د.ع`, "#b3261e", "#f8e6e2"] : [`زايد ${money(diff)} د.ع`, "#8a5a00", "#fbf0d9"];
+  const hist = Object.entries(RECON).sort((a,b) => a[0] < b[0] ? 1 : -1).slice(0, 14);
+  return `
+    ${saved ? `<div class="card" style="padding:10px 16px;margin-bottom:12px;background:#e7f2ea;font-size:13px">انثبتت مطابقة هذا اليوم ${timeOf(saved.time)}${saved.who ? " · سلّم: " + esc(saved.who) : ""}. تكدر تعدّلها وتثبتها مرة ثانية.</div>` : ""}
+    <div class="two">
+      <div class="card"><div class="card-title"><strong>١. حسب النظام</strong><small style="color:var(--muted)">شگد لازم يكون بالقاصة</small></div>
+        <div style="padding:10px 18px"><small style="color:var(--muted)">بداية اليوم: شگد جان بالقاصة فكّة؟</small>
+          <div class="chips-row" style="margin-top:6px">${[0,10000,25000,50000,100000].map(v => `<button class="chip ${r.open === v ? "on" : ""}" data-rc="open" data-v="${v}">${v ? money(v) : "ولا شي"}</button>`).join("")}</div></div>
+        ${kv("بداية اليوم", money(r.open))}
+        ${kv(`مبيعات نقد · ${ar(c.n)} طلب`, "+ " + money(c.cash))}
+        ${c.oin ? kv("حطيت من جيبك", "+ " + money(c.oin)) : ""}
+        ${kv("مشتريات من القاصة", "− " + money(c.purCash))}
+        ${kv("مصاريف من القاصة", "− " + money(c.expCash))}
+        ${(() => { const g = {}; EXPS.filter(x => x.day === day && x.src !== "جيبي").forEach(x => g[x.cat] = (g[x.cat] || 0) + x.amount);
+          return Object.entries(g).map(([n,v]) => `<div class="kv" style="padding-right:34px;font-size:12.5px;color:var(--muted)"><span>${esc(n)}</span><span>${money(v)}</span></div>`).join(""); })()}
+        ${kv("دفعات وسلف العمال", "− " + money(c.staff))}
+        ${c.sp ? kv("تسديد موردين", "− " + money(c.sp)) : ""}
+        ${kv("سحوبات", "− " + money(c.draws))}
+        ${kv(`<b style="color:var(--ink)">المفروض بالقاصة</b>`, money(expected) + " د.ع", "background:var(--cream-2);font-size:15px")}
+      </div>
+      <div class="card"><div class="card-title"><strong>٢. شگد عدّيت بالقاصة؟</strong></div>
+        <div style="padding:14px 18px">
+          <small style="color:var(--muted)">عدّ الفلوس النقد اللي بالقاصة واكتب المجموع</small>
+          <input class="field" id="rcTotal" inputmode="numeric" value="${r.totalIn ? ar(r.totalIn) : ""}" placeholder="مثلاً ٢٥٠٠٠٠" style="margin-top:8px;font-size:22px;font-weight:700;text-align:center;padding:14px">
+          <div id="rcTotFmt" style="text-align:center;margin-top:6px;color:var(--muted);font-size:13px">${any ? money(counted) + " د.ع" : ""}</div>
+        </div></div>
+    </div>
+    <div class="card" style="margin-top:14px;padding:18px;text-align:center;background:${res[2]}">
+      <small style="color:var(--muted)">النتيجة</small>
+      <div id="rcRes" style="font-size:26px;font-weight:800;color:${res[1]};margin-top:4px">${res[0]}</div>
+      ${any ? `<div id="rcResSub" style="font-size:12.5px;color:var(--muted);margin-top:4px">المفروض ${money(expected)} · عدّيت ${money(counted)}</div>` : ""}
+    </div>
+    <div class="two" style="margin-top:14px">
+      <div class="card"><div class="card-title"><strong>٣. الماستر كارد</strong></div>
+        ${kv("حسب النظام", money(c.card) + " د.ع")}
+        <div style="padding:10px 18px"><small style="color:var(--muted)">مجموع وصل الجهاز آخر اليوم</small>
+          <input class="field" id="rcCard" inputmode="numeric" value="${esc(r.cardIn)}" placeholder="اكتب المبلغ" style="margin-top:6px">
+          <div id="rcCardRes" style="font-size:13px;margin-top:8px;font-weight:600;color:${cardDiff == null ? "var(--muted)" : Math.abs(cardDiff) < 1 ? "#2e7d4f" : "#b3261e"}">${cardDiff == null ? "" : Math.abs(cardDiff) < 1 ? "مطابق ✓" : cardDiff < 0 ? `ناقص ${money(-cardDiff)}` : `زايد ${money(cardDiff)}`}</div></div>
+      </div>
+      <div class="card"><div class="card-title"><strong>٤. التسليم</strong></div>
+        <div style="padding:12px 18px;display:grid;gap:12px">
+          <div><small style="color:var(--muted)">منو سلّم القاصة؟</small>
+            <div class="chips-row" style="margin-top:6px">${people.map(n => `<button class="chip ${r.who === n ? "on" : ""}" data-rc="who" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>
+          <div><small style="color:var(--muted)">شگد تركت بالقاصة فكّة لباجر؟</small>
+            <div class="chips-row" style="margin-top:6px">${[0,10000,25000,50000,100000].map(v => `<button class="chip ${(r.leave ?? 0) === v ? "on" : ""}" data-rc="leave" data-v="${v}">${v ? money(v) : "ولا شي"}</button>`).join("")}</div></div>
+          <input class="field" id="rcNote" value="${esc(r.note)}" placeholder="ملاحظة (مثلاً سبب النقص)">
+          <button class="btn btn-red" data-rc="save" ${any ? "" : "disabled style='opacity:.5'"}>تثبيت المطابقة</button>
+        </div></div>
+    </div>
+    <div class="sec-title"><h3>المطابقات اللي فاتت</h3><span class="rule"></span></div>
+    <div class="card">${hist.length ? hist.map(([d,x]) => `<div class="list-row"><div class="no" style="color:${Math.abs(x.diff) < 1 ? "#2e7d4f" : x.diff < 0 ? "#b3261e" : "#8a5a00"}">${Math.abs(x.diff) < 1 ? "✓" : x.diff < 0 ? "−" : "+"}</div>
+        <div class="grow"><strong>${new Date(d + "T12:00").toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"long"})}</strong><small>المفروض ${money(x.expected)} · عدّيت ${money(x.total)}${x.who ? " · " + esc(x.who) : ""}${x.note ? " · " + esc(x.note) : ""}</small></div>
+        <div class="amt" style="color:${Math.abs(x.diff) < 1 ? "#2e7d4f" : x.diff < 0 ? "#b3261e" : "#8a5a00"}">${Math.abs(x.diff) < 1 ? "مطابق" : (x.diff < 0 ? "ناقص " : "زايد ") + money(Math.abs(x.diff))}</div></div>`).join("")
+      : emptyBox("ماكو مطابقات بعد", "آخر كل يوم عدّ القاصة وثبّت المطابقة")}</div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-rc]"); if(!b || !rc) return;
+  switch(b.dataset.rc){
+    case "open": rc.open = +b.dataset.v; break;
+    case "who": rc.who = b.dataset.v; break;
+    case "leave": rc.leave = +b.dataset.v; break;
+    case "save": { if(rc.totalIn === "") return toast("اكتب شگد عدّيت بالقاصة"); const c = cashCalc(rc.day, rc.day), expected = rc.open + c.cash + c.oin - c.out, total = toNum(rc.totalIn);
+      RECON[rc.day] = { open: rc.open, total, expected, diff: total - expected, cardIn: rc.cardIn, card: c.card, who: rc.who, note: rc.note, time: new Date().toISOString(), leave: rc.leave ?? 0 };
+      store.set("recon", RECON); toast(Math.abs(total - expected) < 1 ? "انثبتت · مطابق ✓" : `انثبتت · ${total < expected ? "ناقص" : "زايد"} ${ar(Math.abs(total - expected))}`); break; }
+  }
+  renderFinal();
+});
+document.addEventListener("input", e => {
+  if(!rc) return;
+  if(e.target.id === "rcTotal"){ rc.totalIn = toNum(e.target.value) || e.target.value.trim() === "" ? (e.target.value.trim() === "" ? "" : String(toNum(e.target.value))) : "0";
+    $("rcTotFmt").textContent = rc.totalIn === "" ? "" : money(toNum(rc.totalIn)).replace(/[\u2066\u202D\u202C\u2069]/g, "") + " د.ع";
+    clearTimeout(rc.t); rc.t = setTimeout(() => { renderFinal(); const el = $("rcTotal"); if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 900); }
+  if(e.target.id === "rcCard"){ rc.cardIn = e.target.value; const c = cashCalc(rc.day, rc.day), d = toNum(rc.cardIn) - c.card, el = $("rcCardRes");
+    el.textContent = rc.cardIn === "" ? "" : Math.abs(d) < 1 ? "مطابق ✓" : d < 0 ? `ناقص ${money(-d)}` : `زايد ${money(d)}`; el.style.color = Math.abs(d) < 1 ? "#2e7d4f" : "#b3261e"; }
+  if(e.target.id === "rcNote") rc.note = e.target.value;
+});
+/* =====================================================================
+   التقرير النهائي — يومي / أسبوعي / شهري: كل الحركات وحساب القاصة
+   ===================================================================== */
+let finP = "day", finOff = 0, finF = "all";
+function finRange(){
+  const now = new Date(); let a, b;
+  if(finP === "day"){ a = new Date(now); a.setDate(a.getDate() + finOff); b = new Date(a); }
+  else if(finP === "week"){ b = new Date(now); b.setDate(b.getDate() + finOff * 7); a = new Date(b); a.setDate(a.getDate() - 6); }
+  else { a = new Date(now.getFullYear(), now.getMonth() + finOff, 1); b = new Date(a.getFullYear(), a.getMonth() + 1, 0); }
+  return [dk(a), dk(b)];
+}
+function renderFinal(){
+  if(finMode === "recon") finP = "day";
+  const [A, B] = finRange(), inR = d => d >= A && d <= B;
+  const fmt = d => new Date(d + "T12:00").toLocaleDateString("ar-IQ", { weekday: finP === "day" ? "long" : undefined, day:"numeric", month:"long" });
+  const label = finP === "month" ? new Date(A + "T12:00").toLocaleDateString("ar-IQ",{month:"long",year:"numeric"}) : finP === "day" ? fmt(A) : `من ${fmt(A)} إلى ${fmt(B)}`;
+  const ords = ORDERS.filter(o => inR(dk(o.time))), ok = ords.filter(o => o.status !== "cancelled"), canc = ords.filter(o => o.status === "cancelled");
+  const sum = (l, f) => l.reduce((s,x) => s + f(x), 0);
+  const sales = sum(ok, o => o.total), card = sum(ok.filter(o => o.pay === "ماستر كارد"), o => o.total), cashSales = sales - card;
+  const purs = PURS.filter(x => inR(x.day)), exps = EXPS.filter(x => inR(x.day)), draws = DRAWS.filter(x => inR(x.day)), oin = OWN_IN.filter(x => inR(x.day)), spays = SPAYS.filter(x => inR(x.day));
+  const staffOut = LEDGER.filter(x => inR(x.day) && (x.kind === "pay" || x.kind === "advance"));
+  const purCash = sum(purs.filter(x => x.pay === "نقد"), x => x.total), purPocket = sum(purs.filter(x => x.pay === "جيبي"), x => x.total), purDebt = sum(purs.filter(x => x.pay === "دين"), x => x.total);
+  const expCash = sum(exps.filter(x => x.src !== "جيبي"), x => x.amount), expPocket = sum(exps.filter(x => x.src === "جيبي"), x => x.amount);
+  const staffT = sum(staffOut, x => x.amount), drawT = sum(draws, x => x.amount), spT = sum(spays, x => x.amount), inT = sum(oin, x => x.amount);
+  const openT = finP === "day" ? (RECON[A]?.open || 0) : 0;
+  const outT = purCash + expCash + staffT + drawT + spT, drawer = openT + cashSales + inT - outT;
+  const C = counts(ok);
+  let chDown = 0, lmDown = 0; Object.entries(COOK).forEach(([d,v]) => { if(inR(d)){ chDown += v.chicken?.down || 0; lmDown += v.lamb?.down || 0; } });
+  const soda = sum(ok, o => o.lines.filter(l => l.key.split("|")[0] === "soda").reduce((s,l) => s + l.qty, 0));
+  const group = (l, k, v) => { const g = {}; l.forEach(x => g[k(x)] = (g[k(x)] || 0) + v(x)); return Object.entries(g).sort((a,b) => b[1] - a[1]); };
+  const kv = (t, v, st = "") => `<div class="kv"${st ? ` style="${st}"` : ""}><span>${t}</span><b>${v}</b></div>`;
+  const sub = rows => rows.map(([n,v]) => `<div class="kv" style="padding-right:34px;font-size:12.5px;color:var(--muted)"><span>${esc(n)}</span><span>${money(v)}</span></div>`).join("");
+
+  /* كل الحركات */
+  const mv = [];
+  if(finP === "day") ok.forEach(o => mv.push({ t:o.time, f:"sale", txt:`طلب ${ar(o.no)} · ${o.type}${o.pay === "ماستر كارد" ? " · ماستر كارد" : ""}`, a:o.total }));
+  else { const byD = {}; ok.forEach(o => { const d = dk(o.time); const r = byD[d] ||= { n:0, s:0 }; r.n++; r.s += o.total; });
+    Object.entries(byD).forEach(([d,r]) => mv.push({ t:d + "T23:59:00", f:"sale", txt:`مبيعات ${fmt(d)} · ${ar(r.n)} طلب`, a:r.s })); }
+  canc.forEach(o => mv.push({ t:o.time, f:"sale", txt:`طلب ${ar(o.no)} ملغي${o.cancelReason ? " · " + o.cancelReason : ""}`, a:0, muted:true }));
+  purs.forEach(x => mv.push({ t:x.time, f:"pur", txt:`شراء ${x.item} · ${ar(x.qty)} ${x.unit}${x.supplier ? " · " + x.supplier : ""} · ${x.pay === "جيبي" ? "من جيبك" : x.pay === "دين" ? "دين" : "من القاصة"}`, a:-x.total, muted: x.pay !== "نقد" }));
+  spays.forEach(x => mv.push({ t:x.time, f:"pur", txt:`تسديد لـ ${x.supplier}`, a:-x.amount }));
+  exps.forEach(x => mv.push({ t:x.time, f:"exp", txt:`${x.cat}${x.note ? " · " + x.note : ""}${x.src === "جيبي" ? " · من جيبك" : ""}`, a:-x.amount, muted: x.src === "جيبي" }));
+  staffOut.forEach(x => mv.push({ t:x.time || x.day + "T12:00", f:"staff", txt:`${empById(x.empId)?.name || "موظف"} · ${KIND[x.kind][0]}${x.note ? " · " + x.note : ""}`, a:-x.amount }));
+  draws.forEach(x => mv.push({ t:x.time, f:"draw", txt:`${x.who === OWNER() ? "اني أخذت" : x.who + " أخذ"}${x.note ? " · " + x.note : ""}`, a:-x.amount }));
+  oin.forEach(x => mv.push({ t:x.time, f:"draw", txt:`حطيت من جيبي${x.note ? " · " + x.note : ""}`, a:x.amount }));
+  mv.sort((a,b) => a.t < b.t ? 1 : -1);
+  const F = [["all","الكل"],["sale","المبيعات"],["pur","المشتريات"],["exp","المصاريف"],["staff","الموظفين"],["draw","حسابي والسحوبات"]];
+  const shown = mv.filter(x => finF === "all" || x.f === finF);
+
+  const modeBar = `<div class="seg no-print" style="max-width:none;margin-bottom:12px">${[["report","التقرير"],["recon","المطابقة"]].map(([k,t]) => `<button data-fin="mode" data-v="${k}" class="${finMode === k ? "active" : ""}">${t}</button>`).join("")}</div>`;
+  if(finMode === "recon"){
+    $("p-final").innerHTML = modeBar + `<div class="fin-bar"><div class="fin-nav"><button class="btn btn-ghost btn-sm" data-fin="off" data-v="-1">اليوم السابق</button><strong>${label}</strong>
+      <button class="btn btn-ghost btn-sm" data-fin="off" data-v="1" ${finOff >= 0 ? "disabled style='opacity:.4'" : ""}>التالي</button></div></div>` + renderRecon(A);
+    return;
+  }
+  $("p-final").innerHTML = modeBar + `
+    <div class="fin-bar no-print">
+      <div class="seg" style="max-width:none">${[["day","يومي"],["week","أسبوعي"],["month","شهري"]].map(([k,t]) => `<button data-fin="p" data-v="${k}" class="${finP === k ? "active" : ""}">${t}</button>`).join("")}</div>
+      <div class="fin-nav"><button class="btn btn-ghost btn-sm" data-fin="off" data-v="-1">السابق</button><strong>${label}</strong>
+        <button class="btn btn-ghost btn-sm" data-fin="off" data-v="1" ${finOff >= 0 ? "disabled style='opacity:.4'" : ""}>التالي</button></div>
+      <button class="btn btn-red btn-sm" data-fin="print"><svg class="ico"><use href="#i-print"/></svg>طباعة</button>
+    </div>
+    <div class="print-only" style="display:none;margin-bottom:10px"><h2 style="margin:0">مندي بوابة اليمن · التقرير ${finP === "day" ? "اليومي" : finP === "week" ? "الأسبوعي" : "الشهري"}</h2><div>${label}</div></div>
+    <div class="grid-3 fin-kpis">
+      <div class="card kpi red"><small>المبيعات</small><strong>${money(sales)}</strong><small>${ar(ok.length)} طلب</small></div>
+      <div class="card kpi"><small>طلع من القاصة</small><strong>${money(outT)}</strong><small>مشتريات، مصاريف، عمال، سحوبات</small></div>
+      <div class="card kpi"><small>المفروض بالقاصة</small><strong style="color:${drawer < 0 ? "#b3261e" : "#2e7d4f"}">${money(drawer)}</strong><small>${finP === "day" && RECON[A] ? (Math.abs(RECON[A].diff) < 1 ? "المطابقة: مطابق ✓" : `المطابقة: ${RECON[A].diff < 0 ? "ناقص" : "زايد"} ${money(Math.abs(RECON[A].diff))}`) : "نقد فقط، بدون الماستر كارد"}</small></div>
+    </div>
+    <div class="two" style="margin-top:14px">
+      <div class="card"><div class="card-title"><strong>حساب القاصة</strong></div>
+        ${openT ? kv("بداية اليوم (فكّة)", money(openT)) : ""}
+        ${kv("مبيعات نقد", "+ " + money(cashSales))}
+        ${inT ? kv("حطيت من جيبك", "+ " + money(inT)) : ""}
+        ${kv("مشتريات من القاصة", "− " + money(purCash))}
+        ${spT ? kv("تسديد ديون الموردين", "− " + money(spT)) : ""}
+        ${kv("مصاريف من القاصة", "− " + money(expCash))}
+        ${kv("دفعات وسلف العمال", "− " + money(staffT))}
+        ${kv("سحوبات", "− " + money(drawT))}
+        ${kv(`<b style="color:var(--ink)">المفروض موجود بالقاصة</b>`, money(drawer) + " د.ع", "background:var(--cream-2);font-size:15px")}
+        ${card ? kv("ماستر كارد (بالبنك، مو بالقاصة)", money(card)) : ""}
+        ${purPocket + expPocket ? kv("دفعتها من جيبك (مو من القاصة)", money(purPocket + expPocket)) : ""}
+        ${purDebt ? kv("اشتريت بالدين", money(purDebt)) : ""}
+      </div>
+      <div class="card"><div class="card-title"><strong>المبيعات</strong></div>
+        ${["صالة","سفري","توصيل"].map(t => { const l = ok.filter(o => o.type === t); return kv(`${t} · ${ar(l.length)} طلب`, money(sum(l, o => o.total))); }).join("")}
+        ${kv("نقد", money(cashSales))}${kv("ماستر كارد", money(card))}
+        ${kv(`ملغية · ${ar(canc.length)} طلب`, money(sum(canc, o => o.total)), "color:var(--muted)")}
+        ${kv("دجاج انباع", nf(C.chicken) + " دجاجة")}${kv("لحم انباع", ar(C.lamb) + " قطعة")}
+        ${kv("كاسات لبن ويه الأكل", ar(C.laban))}${kv("لبن مشروب", ar(C.labanDrink))}${kv("خبز ويه الأكل", ar(C.bread))}${kv("ببسي", ar(soda))}
+      </div>
+    </div>
+    <div class="two" style="margin-top:14px">
+      <div class="card"><div class="card-title"><strong>وين راحت الفلوس</strong></div>
+        ${kv("المشتريات كلها", money(sum(purs, x => x.total)))}${sub(group(purs, x => x.item, x => x.total))}
+        ${kv("المصاريف كلها", money(sum(exps, x => x.amount)))}${sub(group(exps, x => x.cat, x => x.amount))}
+        ${kv("العمال", money(staffT))}${sub(group(staffOut, x => empById(x.empId)?.name || "موظف", x => x.amount))}
+        ${kv("السحوبات", money(drawT))}${sub(group(draws, x => x.who === OWNER() ? "اني" : x.who, x => x.amount))}
+      </div>
+      <div class="card"><div class="card-title"><strong>الدلفري</strong><small style="color:var(--muted)">الطلبات اللي وصّلها كل واحد</small></div>
+        ${(() => { const g = {}; ok.filter(o => o.type === "توصيل").forEach(o => { const k = o.driver || "بدون اسم"; const r = g[k] ||= { n:0, s:0, cash:0 }; r.n++; r.s += o.total; if(o.pay !== "ماستر كارد") r.cash += o.total; });
+          const e = Object.entries(g); return e.length ? e.sort((a,b) => b[1].n - a[1].n).map(([n,r]) => kv(`${esc(n)} · ${ar(r.n)} طلب`, money(r.s) + (r.cash !== r.s ? ` <small style="color:var(--muted);font-weight:400">(نقد ${money(r.cash)})</small>` : ""))).join("") : `<div style="padding:12px 18px;color:var(--muted);font-size:13px">ماكو توصيل بهالفترة</div>`; })()}
+        <div class="card-title" style="border-top:1px solid var(--line)"><strong>الدجاج واللحم</strong></div>
+        ${kv("دجاج نزّلنا", ar(chDown))}${kv("دجاج انباع", nf(C.chicken))}
+        ${kv("لحم نزّلنا", ar(lmDown) + " قطعة")}${kv("لحم انباع", ar(C.lamb) + " قطعة")}
+        ${C.top.length ? `<div class="card-title" style="border-top:1px solid var(--line)"><strong>أكثر شي مشا</strong></div>` + C.top.slice(0,5).map(([n,r],i) => kv(`<span class="rank">${ar(i+1)}</span> ${esc(n)}`, ar(r.q))).join("") : ""}
+      </div>
+    </div>
+    <div class="sec-title"><h3>كل الحركات</h3><span class="rule"></span><small style="color:var(--muted)">${ar(shown.length)} حركة</small></div>
+    <div class="chips-row no-print" style="margin-bottom:10px">${F.map(([k,t]) => `<button class="chip ${finF === k ? "on" : ""}" data-fin="f" data-v="${k}">${t}</button>`).join("")}</div>
+    <div class="card">${shown.length ? shown.map(x => `<div class="list-row" style="${x.muted ? "opacity:.6" : ""}">
+        <div class="no" style="color:${x.a > 0 ? "#2e7d4f" : x.a < 0 ? "#b3261e" : "var(--muted)"}">${x.a > 0 ? "+" : x.a < 0 ? "−" : "×"}</div>
+        <div class="grow"><strong>${esc(x.txt)}</strong><small>${finP !== "day" ? ltr(ar(x.t.slice(5,10).split("-").reverse().join("/"))) + " · " : ""}${timeOf(x.t)}</small></div>
+        <div class="amt" style="color:${x.a > 0 ? "#2e7d4f" : x.a < 0 ? "#b3261e" : "var(--muted)"}">${x.a ? money(Math.abs(x.a)) : "—"}</div></div>`).join("")
+      : emptyBox("ماكو حركات", "")}</div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-fin]"); if(!b) return;
+  if(b.dataset.fin === "p"){ finP = b.dataset.v; finOff = 0; }
+  if(b.dataset.fin === "mode"){ finMode = b.dataset.v; if(finMode === "recon"){ finP = "day"; finOff = 0; } }
+  if(b.dataset.fin === "off") finOff = Math.min(0, finOff + +b.dataset.v);
+  if(b.dataset.fin === "f") finF = b.dataset.v;
+  if(b.dataset.fin === "print"){ document.body.classList.add("pr-final"); window.print(); setTimeout(() => document.body.classList.remove("pr-final"), 500); return; }
+  renderFinal();
+});
+
+/* الزبون القديم: من تكتب رقمه يطلعلك شگد طلب قبل وآخر طلب */
+document.addEventListener("input", e => {
+  if(e.target.id !== "dPhone") return;
+  const ph = toNum(e.target.value) ? String(e.target.value).replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/\D/g, "") : "", h = $("dPhoneHint");
+  if(ph.length < 7){ h.textContent = ""; return; }
+  const prev = ORDERS.filter(o => o.customer && String(o.customer.phone || "").replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/\D/g, "") === ph && o.status !== "cancelled");
+  if(!prev.length){ h.textContent = "زبون جديد"; return; }
+  const last = prev[prev.length - 1];
+  h.innerHTML = `<b style="color:var(--red)">زبون قديم</b> · طلب ${ar(prev.length)} مرة · آخر مرة: ${esc(last.lines.map(l => lineName(l)).join("، "))}${last.driver ? " · وصّله " + esc(last.driver) : ""}`;
+});
+/* =====================================================================
+   النسخة الاحتياطية — البيانات محفوظة بالجهاز، فلازم نسخة بملف حتى ما تضيع
+   ===================================================================== */
+const allData = () => { const o = {}; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k.startsWith("bawabat.") && k !== "bawabat.lastBackup") o[k] = localStorage.getItem(k); } return o; };
+function renderBackup(){
+  const last = store.get("lastBackup", null), d = allData(), size = Object.values(d).reduce((s,v) => s + v.length, 0);
+  const days = last ? Math.floor((Date.now() - new Date(last)) / 864e5) : null;
+  const cnt = k => (store.get(k, []) || []).length;
+  $("p-backup").innerHTML = `
+    <div class="card" style="padding:16px 18px;margin-bottom:14px;line-height:1.9;font-size:13.5px;background:${days == null || days >= 3 ? "#f8e6e2" : "#e7f2ea"}">
+      ${last ? `آخر نسخة احتياطية: <b>${new Date(last).toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"long"})}</b> (${days === 0 ? "اليوم" : "قبل " + ar(days) + " يوم"})` : `<b style="color:#b3261e">ما سوّيت نسخة احتياطية أبداً.</b>`}<br>
+      <span style="color:var(--muted)">كل البيانات محفوظة داخل هذا الجهاز بس. إذا انمسح المتصفح أو خرب الجهاز تروح. نزّل نسخة كل يوم أو يومين ودزها لنفسك بالواتساب أو احفظها.</span></div>
+    <div class="two">
+      <div class="card"><div class="card-title"><strong>نزّل نسخة</strong></div>
+        <div style="padding:14px 18px;display:grid;gap:12px">
+          <div style="font-size:13px;color:var(--muted);line-height:1.8">ملف واحد بيه كلشي: ${ar(cnt("orders"))} طلب، ${ar(cnt("purchases"))} شراء، ${ar(cnt("expenses"))} مصروف، ${ar(cnt("employees"))} موظف. الحجم ${ar(Math.max(1, Math.round(size / 1024)))} كيلوبايت.</div>
+          <button class="btn btn-red" data-bk="save">تنزيل النسخة الاحتياطية</button></div></div>
+      <div class="card"><div class="card-title"><strong>رجّع نسخة</strong></div>
+        <div style="padding:14px 18px;display:grid;gap:12px">
+          <div style="font-size:13px;color:var(--muted);line-height:1.8">إذا تبدّل الجهاز أو انمسحت البيانات: اختار ملف النسخة وترجع كل البيانات مثل ما جانت. <b style="color:#b3261e">البيانات الحالية تتبدّل بالنسخة.</b></div>
+          <label class="btn btn-ghost" style="text-align:center;cursor:pointer">اختيار ملف النسخة<input type="file" id="bkFile" accept=".json,application/json" style="display:none"></label></div></div>
+    </div>
+    <div class="sec-title"><h3>الرقم السري</h3><span class="rule"></span></div>
+    <div class="two">
+      <div class="card"><div class="card-title"><strong>المالك</strong><small style="color:var(--muted)">يدخل لكلشي</small></div>
+        <div style="padding:14px 18px"><button class="btn btn-ghost" style="width:100%" data-wipe="pinO">تغيير رقم المالك</button></div></div>
+      <div class="card"><div class="card-title"><strong>الكاشير</strong><small style="color:var(--muted)">يدخل بس للكاشير والطلبات</small></div>
+        <div style="padding:14px 18px;display:grid;gap:8px">
+          <div style="font-size:13px;color:${store.get("pinCashier", null) ? "#2e7d4f" : "var(--muted)"}">${store.get("pinCashier", null) ? "رقم الكاشير محطوط ✓" : "ماكو رقم للكاشير. هسه بس المالك يدخل."}</div>
+          <button class="btn btn-ghost" data-wipe="pinC">${store.get("pinCashier", null) ? "تغيير رقم الكاشير" : "حط رقم للكاشير"}</button>
+          ${store.get("pinCashier", null) ? `<button class="btn btn-ghost btn-sm" data-wipe="pinCdel">إلغاء رقم الكاشير</button>` : ""}</div></div>
+    </div>
+    <div class="sec-title"><h3>التصفير</h3><span class="rule"></span></div>
+    <div class="card" style="padding:14px 18px">
+      <div style="font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:12px">يمسح الطلبات والمشتريات والمصاريف وحسابات العمال والمخزون والمطابقة للفترة اللي تختارها. يحتاج <b style="color:var(--ink)">رقم المالك</b>، وقبل ما يمسح ينزل نسخة احتياطية وحده حتى إذا غلطت ترجعها. المنيو والموظفين والموردين ما ينمسحون.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="btn btn-ghost" style="color:#b3261e;border-color:#e8c4bb" data-wipe="day">تصفير اليوم</button>
+        <button class="btn btn-ghost" style="color:#b3261e;border-color:#e8c4bb" data-wipe="month">تصفير الشهر</button></div>
+    </div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-bk]"); if(!b) return;
+  const blob = new Blob([JSON.stringify({ app:"bawabat", v:1, at:new Date().toISOString(), data: allData() })], { type:"application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `bawabat-backup-${dk(new Date())}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  store.set("lastBackup", new Date().toISOString()); toast("نزلت النسخة الاحتياطية ✓"); renderBackup();
+});
+document.addEventListener("change", e => {
+  if(e.target.id !== "bkFile" || !e.target.files[0]) return;
+  const f = e.target.files[0], rd = new FileReader();
+  rd.onload = () => { try{
+      const j = JSON.parse(rd.result); if(j.app !== "bawabat" || !j.data) throw 0;
+      if(!confirm(`ترجّع نسخة ${new Date(j.at).toLocaleDateString("ar-IQ")}؟ البيانات الحالية تتبدّل.`)) return;
+      Object.keys(allData()).forEach(k => localStorage.removeItem(k));
+      Object.entries(j.data).forEach(([k,v]) => localStorage.setItem(k, v));
+      alert("رجعت البيانات ✓"); location.hash = "home"; location.reload();
+    }catch(err){ toast("الملف مو نسخة احتياطية صحيحة"); } };
+  rd.readAsText(f); e.target.value = "";
+});
+
+/* ---------- تنبيهات الرئيسية: الشغلات اللي لازم تنسوّى ---------- */
+function homeAlerts(){
+  const today = dk(new Date()), y = prevDay(today), al = [];
+  try{
+    const low = PITEMS.filter(i => { const c = invCfg(i.name); return invEvents(i.name).length && invStock(i.name) <= c.min; }).map(i => i.name);
+    if(low.length) al.push(["لازم تشتري: " + low.join("، "), "inventory"]);
+    if(new Date().getHours() >= 11 && !COOK[today]?.chicken?.down) al.push(["ما انسجّل تنزيل الدجاج اليوم", "inventory", () => { invTab = "cook"; }]);
+    if(ordersOn(y).length && !RECON[y]) al.push(["ما انسوّت مطابقة القاصة لليوم السابق", "final", () => { finMode = "recon"; finP = "day"; finOff = -1; }]);
+    const lb = store.get("lastBackup", null);
+    if(ORDERS.length && (!lb || Date.now() - new Date(lb) > 3 * 864e5)) al.push([lb ? "صارلك أكثر من ٣ أيام بدون نسخة احتياطية" : "ما سوّيت نسخة احتياطية للبيانات", "backup"]);
+  }catch(e){}
+  window._alerts = al;
+  $("homeAlerts").innerHTML = al.length ? `<div class="card" style="margin-bottom:16px">${al.map((a,i) => `<div class="list-row" style="cursor:pointer" data-alert="${i}"><div class="no" style="background:#f8e6e2;color:#b3261e">!</div><div class="grow"><strong>${esc(a[0])}</strong></div><span style="color:var(--red);font-size:13px;font-weight:600">افتح</span></div>`).join("")}</div>` : "";
+}
+document.addEventListener("click", e => { const r = e.target.closest("[data-alert]"); if(!r) return; const a = window._alerts[+r.dataset.alert]; a[2] && a[2](); go(a[1]); });
+
+/* =====================================================================
+   القفل والرقم السري: المالك يدخل لكلشي، الكاشير بس للكاشير والطلبات
+   ===================================================================== */
+const CASHIER_PAGES = ["cashier", "orders"];
+let ROLE = sessionStorage.getItem("bawabat.role") || null;
+const hashPin = async p => { const t = "bawabat|" + p;
+  try{ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join(""); }
+  catch(e){ let h = 5381; for(const ch of t) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0; return "h" + h; } };
+const allowed = key => ROLE === "owner" || (ROLE === "cashier" && CASHIER_PAGES.includes(key));
+
+function buildNav(){
+  const vis = PAGES.filter(p => allowed(p.key));
+  $("sideNav").innerHTML = vis.map(navBtn).join("");
+  $("moreNav").innerHTML = vis.filter(p => !p.tab).map(navBtn).join("");
+  const tabs = ROLE === "cashier" ? vis : vis.filter(p => p.tab);
+  $("tabbar").innerHTML = tabs.map(p => `<button data-go="${p.key}">${icon(p.icon)}<span>${p.title}</span></button>`).join("")
+    + (ROLE === "owner" ? `<button id="moreBtn">${icon("dots")}<span>المزيد</span></button>` : "")
+;
+  if($("moreBtn")) $("moreBtn").onclick = () => { $("moreSheet").classList.add("open"); $("sheetDim").classList.add("show"); };
+  document.querySelectorAll(".role-name").forEach(el => el.textContent = ROLE === "cashier" ? "الكاشير" : "المالك");
+}
+
+let pinBuf = "", pinMode = "enter", pinFirst = "";
+function showLock(mode){
+  pinMode = mode || (store.get("pinOwner", null) ? "enter" : "setup"); pinBuf = ""; pinFirst = "";
+  $("lockScreen").classList.add("show"); closeSheets(); $("receiptOverlay").classList.remove("show"); drawPin();
+}
+function drawPin(msg){
+  const t = { enter:["النظام مقفول", "اكتب الرقم السري"], setup:["أهلاً بيك", "اختار رقم سري للمالك (٤ أرقام أو أكثر)"], confirm:["أكّد الرقم", "اكتب نفس الرقم مرة ثانية"] }[pinMode];
+  $("lkTitle").textContent = t[0]; $("lkSub").textContent = msg || t[1];
+  $("lkSub").style.color = msg ? "#ffd9cf" : "";
+  $("lkDots").innerHTML = Array.from({ length: Math.max(4, pinBuf.length) }, (_, i) => `<i class="${i < pinBuf.length ? "on" : ""}"></i>`).join("");
+}
+async function pinDone(){
+  if(pinBuf.length < 4) return drawPin("الرقم لازم ٤ أرقام أو أكثر");
+  if(pinMode === "setup"){ pinFirst = pinBuf; pinBuf = ""; pinMode = "confirm"; return drawPin(); }
+  if(pinMode === "confirm"){
+    if(pinBuf !== pinFirst){ pinMode = "setup"; pinBuf = ""; return drawPin("الرقمين مو نفس الشي، عيد من جديد"); }
+    store.set("pinOwner", await hashPin(pinBuf)); return unlock("owner");
+  }
+  const h = await hashPin(pinBuf);
+  if(h === store.get("pinOwner", null)) return unlock("owner");
+  if(h === store.get("pinCashier", null)) return unlock("cashier");
+  pinBuf = ""; drawPin("الرقم غلط"); $("lkDots").classList.add("shake"); setTimeout(() => $("lkDots").classList.remove("shake"), 400);
+}
+function unlock(role){
+  ROLE = role; sessionStorage.setItem("bawabat.role", role); $("lockScreen").classList.remove("show"); buildNav();
+  const k = location.hash.slice(1) || (role === "cashier" ? "cashier" : "home"); go(allowed(k) ? k : "cashier");
+}
+function lockNow(){ ROLE = null; sessionStorage.removeItem("bawabat.role"); showLock("enter"); }
+document.addEventListener("click", e => {
+  if(e.target.closest("[data-lock]")) return lockNow();
+  const k = e.target.closest("[data-pk]"); if(!k) return;
+  const v = k.dataset.pk;
+  if(v === "del") pinBuf = pinBuf.slice(0, -1); else if(v === "ok") return pinDone(); else if(pinBuf.length < 8) pinBuf += v;
+  drawPin(); if(pinMode === "enter" && pinBuf.length >= 4){ clearTimeout(window._pt); window._pt = setTimeout(() => { if(pinBuf.length >= 4) pinDone(); }, 600); }
+});
+document.addEventListener("keydown", e => {
+  if(!$("lockScreen").classList.contains("show")) return;
+  if(/^[0-9]$/.test(e.key) && pinBuf.length < 8){ pinBuf += e.key; drawPin(); }
+  else if(e.key === "Backspace"){ pinBuf = pinBuf.slice(0, -1); drawPin(); }
+  else if(e.key === "Enter") pinDone();
+});
+
+/* تأكيد برقم المالك قبل الشغلات الخطرة */
+let askPinCb = null;
+function askOwnerPin(title, cb){
+  askPinCb = cb; $("printBtn").style.display = "none";
+  $("receipt").innerHTML = `<h3 style="margin:0 0 6px">${esc(title)}</h3><div style="color:var(--muted);font-size:13px;margin-bottom:12px">اكتب الرقم السري مال المالك حتى تكمل</div>
+    <input class="field" id="opPin" type="password" inputmode="numeric" autocomplete="off" style="text-align:center;font-size:22px;letter-spacing:6px">
+    <button class="btn btn-red" style="width:100%;margin-top:12px" id="opOk">تأكيد</button>`;
+  $("receiptOverlay").classList.add("show"); setTimeout(() => $("opPin").focus(), 50);
+}
+async function opCheck(){ const v = toNum($("opPin").value) ? String($("opPin").value).replace(/[٠-٩]/g, d => AR.indexOf(d)) : "";
+  if(await hashPin(v) !== store.get("pinOwner", null)){ toast("الرقم السري غلط"); $("opPin").value = ""; return; }
+  $("receiptOverlay").classList.remove("show"); $("printBtn").style.display = ""; const cb = askPinCb; askPinCb = null; cb && cb(); }
+document.addEventListener("click", e => { if(e.target.id === "opOk") opCheck(); });
+document.addEventListener("keydown", e => { if(e.target.id === "opPin" && e.key === "Enter") opCheck(); });
+
+/* التصفير: يمسح بيانات اليوم أو الشهر. قبلها ينزل نسخة احتياطية وحده */
+function wipe(pref){
+  const inP = d => typeof d === "string" && d.startsWith(pref), dOf = x => x.day || (x.time ? dk(x.time) : "");
+  const n = { o: ORDERS.filter(o => inP(dk(o.time))).length };
+  ORDERS = ORDERS.filter(o => !inP(dk(o.time))); store.set("orders", ORDERS);
+  PURS = PURS.filter(x => !inP(dOf(x))); SPAYS = SPAYS.filter(x => !inP(dOf(x))); savePur();
+  EXPS = EXPS.filter(x => !inP(dOf(x))); saveExp();
+  DRAWS = DRAWS.filter(x => !inP(dOf(x))); OWN_IN = OWN_IN.filter(x => !inP(dOf(x))); saveDraws();
+  LEDGER = LEDGER.filter(x => !inP(dOf(x))); Object.keys(ATT).forEach(d => inP(d) && delete ATT[d]); saveStaff();
+  IMOVES = IMOVES.filter(x => !inP(dOf(x))); Object.keys(COOK).forEach(d => inP(d) && delete COOK[d]); saveInv();
+  Object.keys(RECON).forEach(d => inP(d) && delete RECON[d]); store.set("recon", RECON); rc = null;
+  return n.o;
+}
+function downloadBackup(){
+  const blob = new Blob([JSON.stringify({ app:"bawabat", v:1, at:new Date().toISOString(), data: allData() })], { type:"application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `bawabat-backup-${dk(new Date())}-${Date.now().toString(36).slice(-4)}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); store.set("lastBackup", new Date().toISOString());
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-wipe]"); if(!b) return;
+  const k = b.dataset.wipe, today = dk(new Date());
+  if(k === "pinC"){ askName("رقم سري للكاشير", "٤ أرقام أو أكثر", async v => { const p = String(v).replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/\D/g, "");
+      if(p.length < 4) return toast("لازم ٤ أرقام أو أكثر"); const h = await hashPin(p);
+      if(h === store.get("pinOwner", null)) return toast("لازم يختلف عن رقم المالك"); store.set("pinCashier", h); toast("انحفظ رقم الكاشير"); renderBackup(); }); return; }
+  if(k === "pinCdel"){ askOwnerPin("إلغاء رقم الكاشير", () => { localStorage.removeItem("bawabat.pinCashier"); toast("انلغى رقم الكاشير"); renderBackup(); }); return; }
+  if(k === "pinO"){ askOwnerPin("تغيير رقم المالك", () => { askName("الرقم السري الجديد للمالك", "٤ أرقام أو أكثر", async v => { const p = String(v).replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/\D/g, "");
+      if(p.length < 4) return toast("لازم ٤ أرقام أو أكثر"); store.set("pinOwner", await hashPin(p)); toast("تغيّر رقم المالك"); }); }); return; }
+  const label = k === "day" ? "تصفير اليوم" : "تصفير الشهر", pref = k === "day" ? today : today.slice(0,7);
+  askOwnerPin(label, () => {
+    if(!confirm(`${label}: كل طلبات ومشتريات ومصاريف وحسابات ${k === "day" ? "اليوم" : "هالشهر"} تنمسح.\nراح تنزل نسخة احتياطية قبلها. تكمل؟`)) return;
+    downloadBackup(); const n = wipe(pref); toast(`انمسح · ${ar(n)} طلب · ونزلت نسخة احتياطية قبلها`); renderBackup();
+  });
+});
+
+document.addEventListener("change", e => { const t = e.target.closest("[data-shift]"); if(!t || !t.value) return;
+  const emp = EMPS.find(x => x.id === t.dataset.id); if(!emp) return; emp[t.dataset.shift] = t.value; saveStaff(); renderStaff();
+  toast((t.dataset.shift === "start" ? "يجي الساعة " : "يطلع الساعة ") + hm12(t.value)); });
 /* ---------- تشغيل ---------- */
 $("todayPill").textContent = new Date().toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"long"});
 setInterval(() => { const k = location.hash.slice(1) || "home"; if(k === "home") render(k); }, 30000);
-go(location.hash.slice(1) || "home");
+if(ROLE && (ROLE !== "owner" && ROLE !== "cashier")) ROLE = null;
+if(ROLE){ buildNav(); go(location.hash.slice(1) || (ROLE === "cashier" ? "cashier" : "home")); } else { buildNav(); showLock(); }
 </script>
 </body>
 </html>
