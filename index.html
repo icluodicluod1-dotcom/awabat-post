@@ -1477,10 +1477,22 @@ const balText = b => b === 0 ? `<span style="color:var(--muted)">صافي ✓</s
 function addEntry(empId, kind, amount, day, note){
   LEDGER.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,5), empId, kind, amount, day: day || dk(new Date()), time: new Date().toISOString(), note: note || "" });
 }
+const hasWage = (id, day) => LEDGER.some(x => x.empId === id && x.kind === "wage" && x.day === day);
 function setPresent(e, day, on){
   ATT[day] ||= {};
-  if(on && !ATT[day][e.id]){ ATT[day][e.id] = true; addEntry(e.id, "wage", e.rate, day, "يومية"); }
-  if(!on && ATT[day][e.id]){ delete ATT[day][e.id]; LEDGER = LEDGER.filter(x => !(x.empId === e.id && x.kind === "wage" && x.day === day)); }
+  /* اليومية تنحسب مرة وحدة باليوم مهما انضغط الزر أو تكرر السؤال */
+  if(on){ ATT[day][e.id] = true; if(!hasWage(e.id, day)) addEntry(e.id, "wage", e.rate, day, "يومية"); }
+  else { delete ATT[day][e.id]; LEDGER = LEDGER.filter(x => !(x.empId === e.id && x.kind === "wage" && x.day === day)); }
+}
+/* تنظيف: إذا انحسبت يومية العامل أكثر من مرة بنفس اليوم نخلي وحدة بس */
+function fixWages(){
+  const seen = new Set(), sorted = LEDGER.filter(x => x.kind === "wage").sort((a,b) => (a.time || "") < (b.time || "") ? -1 : (a.time || "") > (b.time || "") ? 1 : (a.id < b.id ? -1 : 1));
+  const drop = new Set(); let attFix = false;
+  sorted.forEach(x => { const k = x.empId + "|" + x.day; if(seen.has(k)) drop.add(x.id); else seen.add(k);
+    if(!(ATT[x.day] || {})[x.empId]){ (ATT[x.day] ||= {})[x.empId] = true; attFix = true; } });
+  if(drop.size){ LEDGER = LEDGER.filter(x => !drop.has(x.id)); }
+  if(drop.size || attFix) saveStaff();
+  return drop.size;
 }
 
 /* الدوام: كل عامل إله وقت يجي ووقت يطلع. التسليم فقط الساعة 10 مساءً */
@@ -1496,7 +1508,7 @@ let ASKED = store.get("attAsked", {});
 function attQuestions(){
   const day = dk(new Date()), now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
   return EMPS.filter(e => e.active !== false).filter(e => { const [h,m] = shiftOf(e).start.split(":").map(Number);
-    return mins >= h * 60 + m && !(ATT[day] || {})[e.id] && !(ASKED[day] || {})[e.id]; });
+    return mins >= h * 60 + m && !(ATT[day] || {})[e.id] && !(ASKED[day] || {})[e.id] && !hasWage(e.id, day); });
 }
 function renderAttAsk(){
   const q = ROLE ? attQuestions() : [];
@@ -2580,7 +2592,7 @@ function renderBackup(){
     </div>
     <div class="sec-title"><h3>تصفير النظام بالكامل</h3><span class="rule"></span></div>
     <div class="card reset-box" style="padding:14px 18px">
-      <div style="font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:12px">يرجّع النظام جديداً من الصفر: يحذف كل الطلبات والحركات والموظفين والموردين والإعدادات، ويرجع المنيو للأسعار الأصلية. يبقى الرقم السري فقط. ${sbUser ? "ويُحذف كل شيء من السحابة أيضاً." : ""}</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:12px">يرجّع النظام جديداً من الصفر: يحذف كل الطلبات وآخر الطلبات، وعدد الدجاج واللحم والمخزون، والمشتريات والمصاريف والسحوبات، وحسابات العمال وحضورهم، والموردين والإعدادات، ويرجع المنيو للأسعار الأصلية. يبقى الموظفون والدلفرية والرقم السري فقط، وتتصفر الأجهزة الأخرى المربوطة تلقائياً. ${sbUser ? "ويُحذف كل شيء من السحابة أيضاً." : ""}</div>
       <div class="reset-steps">
         <button class="btn ${resetBackupOk ? "btn-ghost" : "btn-red"}" data-reset="bk">${resetBackupOk ? "✓ تم تنزيل النسخة الاحتياطية" : "1. نزّل نسخة احتياطية أولاً"}</button>
         <button class="btn btn-red" data-reset="go" ${resetBackupOk ? "" : "disabled style='opacity:.4'"}>2. تصفير النظام (بالرقم السري)</button>
@@ -2713,12 +2725,21 @@ document.addEventListener("keydown", e => { if(e.target.id === "opPin" && e.key 
 
 /* تصفير النظام بالكامل: لازم نسخة احتياطية أولاً، وبعدها الرقم السري */
 let resetBackupOk = false;
-const KEEP_ON_RESET = ["pinOwner","pinCashier","pin4"];
-async function resetSystem(){
+/* التصفير الكامل: كلشي يرجع جديد (الطلبات، الدجاج واللحم والمخزون، الحسابات...) ويبقى بس الموظفين والدلفرية والرقم السري */
+const KEEP_ON_RESET = ["pinOwner","pinCashier","pin4","employees","drivers","driverInfo"];
+function wipeLocalForReset(){
   Object.keys(allData()).forEach(k => { if(!KEEP_ON_RESET.includes(k.slice(8))) localStorage.removeItem(k); });
   localStorage.removeItem("bawabat.lastBackup");
-  if(sb && sbUser){ try{ await sb.from(SB.table).delete().eq("owner_id", sbUser.id).not("state_key", "in", `(${KEEP_ON_RESET.join(",")})`); }catch(e){} }
   ["tomb","shards","pending","lastPull"].forEach(k => localStorage.removeItem("bawabatsync." + k));
+}
+async function resetSystem(){
+  const stamp = new Date().toISOString();
+  wipeLocalForReset(); meta.set("resetSeen", stamp);
+  if(sb && sbUser){ try{
+    await sb.from(SB.table).delete().eq("owner_id", sbUser.id).not("state_key", "in", `(${KEEP_ON_RESET.join(",")})`);
+    /* علامة للأجهزة الثانية (الكاشير / الموبايل) حتى تتصفر هي هم وما ترجّع البيانات القديمة */
+    await sb.from(SB.table).upsert({ owner_id: sbUser.id, state_key: "resetStamp", state_data: stamp });
+  }catch(e){} }
   alert("تم تصفير النظام. سيبدأ من جديد."); location.hash = "home"; location.reload();
 }
 document.addEventListener("click", e => {
@@ -2922,7 +2943,7 @@ document.addEventListener("input", e => { const t = e.target; if(t.id === "opPin
    - كل جهاز يسجّل دخول بنفس حساب المطعم فيشوف نفس البيانات
    ===================================================================== */
 const SB = { url:"https://tliowfwwsfzzomzwnonu.supabase.co", key:"sb_publishable_ResU8COp4WbffQXXM668pQ_pi3y7XJy", table:"bawabat_restaurant_state" };
-const SYNC_SKIP = new Set(["lastBackup"]);
+const SYNC_SKIP = new Set(["lastBackup","resetStamp"]);
 const SHARD = { orders:o => o.time ? dk(o.time) : "", ledger:x => x.day, purchases:x => x.day, expenses:x => x.day, withdrawals:x => x.day, ownerIn:x => x.day, invMoves:x => x.day, supPays2:x => x.day };
 const MAPKEYS = new Set(["attendance","cook","recon","invSet","driverInfo","driverHand","attAsked","labanCfg","breadCfg"]);
 const meta = { get(k, d){ try{ const v = localStorage.getItem("bawabatsync." + k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
@@ -2955,7 +2976,8 @@ function mergeVal(k, a, b, preferB){
     if(r.length && r.every(x => x && typeof x === "object" && (x.time || x.day))) r.sort((x,y) => (x.time || x.day) < (y.time || y.day) ? -1 : 1);
     return r;
   }
-  if(MAPKEYS.has(k)){ const r = { ...(preferB ? a : b), ...(preferB ? b : a) }; dead.forEach(i => delete r[i]); return r; }
+  if(MAPKEYS.has(k)){ const keep = { ...((preferB ? b : a) || {}) }, other = { ...((preferB ? a : b) || {}) };
+    dead.forEach(i => { if(!(i in keep)) delete other[i]; }); return { ...other, ...keep }; }
   return preferB ? (b === undefined ? a : b) : (a === undefined ? b : a);
 }
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
@@ -2996,6 +3018,9 @@ async function pushAll(){
   if(!sb || !sbUser || syncBusy || !navigator.onLine) { syncBadge(); return; }
   syncBusy = true; let changed = false; syncErr = "";
   try{
+    /* قبل ما نرفع أي شي: إذا انعمل تصفير من جهاز ثاني نتصفر إحنا هم وما نرجّع البيانات القديمة */
+    const { data: rsRow } = await sb.from(SB.table).select("state_key,state_data").eq("owner_id", sbUser.id).eq("state_key", "resetStamp").maybeSingle();
+    if(rsRow && handleReset(rsRow.state_data)){ syncBusy = false; return; }
     const keys = [...pending]; if(keys.includes("__tomb")) keys.unshift(keys.splice(keys.indexOf("__tomb"), 1)[0]);
     for(const k of keys){ if(await pushKey(k)) changed = true; pending.delete(k); savePending(); }
     lastSyncAt = new Date();
@@ -3004,7 +3029,20 @@ async function pushAll(){
   if(changed) afterRemote();
   if(pending.size && !syncErr) schedulePush();
 }
+/* يرجع true إذا الجهاز تصفّر بسبب تصفير صار من جهاز ثاني */
+function handleReset(stamp){
+  if(!stamp || stamp === meta.get("resetSeen", null)) return false;
+  meta.set("resetSeen", stamp);
+  const lastOrder = (readLocal("orders") || []).map(o => o.time || "").sort().pop() || "";
+  if(lastOrder && lastOrder > stamp) return false; /* بياناته أحدث من التصفير */
+  wipeLocalForReset(); meta.set("resetSeen", stamp);
+  toast("تم تصفير النظام من جهاز آخر"); setTimeout(() => location.reload(), 800);
+  return true;
+}
 function applyRows(rows){
+  const rs = rows.find(r => r.state_key === "resetStamp");
+  if(rs && handleReset(rs.state_data)) return;
+  rows = rows.filter(r => r.state_key !== "resetStamp");
   let changed = false;
   rows.forEach(r => {
     const rk = r.state_key, [k, m] = rk.split("__"); if(rk === "__tomb"){ const t = tombs(); Object.keys(r.state_data || {}).forEach(x => { t[x] = [...new Set([...(t[x] || []), ...r.state_data[x]])]; }); meta.set("tomb", t); return; }
@@ -3041,7 +3079,7 @@ function reloadState(){
   Object.assign(BREAD, store.get("breadCfg", {}));
 }
 function afterRemote(){
-  reloadState();
+  reloadState(); fixWages();
   const a = document.activeElement, typing = a && /INPUT|SELECT|TEXTAREA/.test(a.tagName) && a.id !== "staffDay";
   const modal = $("receiptOverlay").classList.contains("show");
   if(ROLE && !typing && !modal){ const k = location.hash.slice(1) || "home"; render(byKey[k] ? k : "home"); }
@@ -3106,6 +3144,7 @@ document.addEventListener("click", async e => {
 });
 
 window.__syncReady = true;
+fixWages();
 
 /* ---------- تشغيل ---------- */
 $("todayPill").textContent = new Date().toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long"});
