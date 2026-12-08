@@ -1599,7 +1599,62 @@ $("p-reports").addEventListener("click", e => { const b = e.target.closest("[dat
    الحساب يتراكم وحده: اللي ما ينطى اليوم يتأجل لباچر، والسلفة تُخصم من اليومية القادمة
    الرصيد موجب = المطعم يطلبه · سالب = هو يطلب المطعم (سلفة)
    ===================================================================== */
-const ROLES = ["كاشير","كابتن الصالة","مطبخ","خدمة","دلفري","تنظيف","أخرى"];
+/* الوظائف: تقدر تضيف وتعدّل وتحذف. «كاشير» و«دلفري» ثابتات لأن الكاشير والدلفري يعتمدون عليها */
+const CORE_ROLES = ["كاشير","دلفري"];
+let ROLES = store.get("roles", ["كاشير","كابتن الصالة","مطبخ","خدمة","دلفري","تنظيف","أخرى"]);
+CORE_ROLES.forEach(r => { if(!ROLES.includes(r)) ROLES.unshift(r); });
+const saveRoles = () => store.set("roles", ROLES);
+function manageRoles(){
+  $("printBtn").style.display = "none";
+  $("receipt").innerHTML = `<h3 style="margin:0 0 4px">الوظائف</h3><p class="small" style="color:var(--muted);margin:0 0 10px">«كاشير» و«دلفري» ثابتات لأن الكاشير والدلفري يشتغلون عليها</p>
+    <div class="mg-list">${ROLES.map((r,k) => { const n = EMPS.filter(e => e.role === r).length, core = CORE_ROLES.includes(r);
+      return `<div class="mg-item"><div class="mg-top"><b>${esc(r)} <small style="color:var(--muted);font-weight:400">${n ? ar(n) + " عامل" : ""}</small></b>
+        ${core ? `<small style="color:var(--muted)">ثابتة</small>` : `<button class="btn btn-ghost btn-sm" data-rl="ren" data-k="${k}">الاسم</button><button class="x-del" data-rl="del" data-k="${k}" title="حذف">×</button>`}</div></div>`; }).join("")}</div>
+    <button class="btn btn-ghost btn-sm" data-rl="add" style="margin-top:10px">+ وظيفة جديدة</button>`;
+  $("receiptOverlay").classList.add("show");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-rl]"); if(!b) return;
+  const k = +b.dataset.k, r = ROLES[k], done = () => { saveRoles(); saveStaff(); renderStaff(); manageRoles(); };
+  if(b.dataset.rl === "add") return askName("وظيفة جديدة", "مثلاً: شوّاي، محاسب، حارس", n => { n = n.trim(); if(n && !ROLES.includes(n)) ROLES.push(n); done(); });
+  if(b.dataset.rl === "del"){ const n = EMPS.filter(x => x.role === r).length;
+    if(!confirm(`حذف الوظيفة «${r}»؟${n ? `\n${ar(n)} عامل عليها يصيرون «أخرى».` : ""}`)) return;
+    ROLES.splice(k, 1); if(!ROLES.includes("أخرى")) ROLES.push("أخرى"); EMPS.forEach(x => { if(x.role === r) x.role = "أخرى"; }); return done(); }
+  setTimeout(() => { if($("askIn")) $("askIn").value = r; $("askOk") && ($("askOk").textContent = "حفظ"); }, 60);
+  askName("اسم الوظيفة", r, n => { n = n.trim(); if(!n || n === r) return manageRoles(); if(ROLES.includes(n)) return toast("هذا الاسم موجود");
+    ROLES[k] = n; EMPS.forEach(x => { if(x.role === r) x.role = n; }); done(); });
+});
+document.addEventListener("click", e => { const b = e.target.closest("[data-eeopen]"); if(b) editEmp(b.dataset.eeopen); });
+/* تعديل بيانات العامل: الاسم، الهاتف، الوظيفة. تغيير الاسم ينقل كل سجلاته القديمة للاسم الجديد */
+function editEmp(id){
+  const e = empById(id); if(!e) return;
+  $("printBtn").style.display = "none";
+  $("receipt").innerHTML = `<h3 style="margin:0 0 12px">تعديل بيانات العامل</h3><div class="ed-grid">
+    <label class="ed-row"><span>الاسم</span><input class="field" id="eeName" value="${esc(e.name)}"></label>
+    <label class="ed-row"><span>الهاتف</span><input class="field" id="eePhone" inputmode="tel" value="${esc(e.phone || "")}"></label>
+    <div class="ed-row"><span>الوظيفة</span><div class="chips-row">${ROLES.map(r => `<button class="chip ${r === e.role ? "on" : ""}" data-eerole="${esc(r)}">${esc(r)}</button>`).join("")}</div></div>
+    <label class="ed-row"><span>اليومية</span><input class="field" id="eeRate" inputmode="numeric" value="${e.rate}"></label></div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-red" style="flex:1" data-eesave="${id}">حفظ</button>
+      <button class="btn btn-ghost" data-pickroles="1">تعديل الوظائف</button></div>`;
+  $("receiptOverlay").classList.add("show");
+}
+document.addEventListener("click", e => {
+  const r = e.target.closest("[data-eerole]"); if(r){ r.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === r)); return; }
+  if(e.target.closest("[data-pickroles]")) return manageRoles();
+  const sv = e.target.closest("[data-eesave]"); if(!sv) return;
+  const emp = empById(sv.dataset.eesave), name = $("eeName").value.trim(), rate = toNum($("eeRate").value);
+  if(!name) return toast("اكتب الاسم"); if(EMPS.some(x => x.id !== emp.id && x.name === name)) return toast("اكو عامل بنفس الاسم");
+  const old = emp.name;
+  if(name !== old){
+    ORDERS.forEach(o => { if(o.driver === old) o.driver = name; if(o.cashier === old) o.cashier = name; }); store.set("orders", ORDERS);
+    if(DINFO[old]){ DINFO[name] = DINFO[old]; delete DINFO[old]; } Object.values(DHAND).forEach(d => { if(d && d[old]){ d[name] = d[old]; delete d[old]; } }); saveDrv();
+    const dl = store.get("drivers", []); if(dl.includes(old)) store.set("drivers", dl.map(n => n === old ? name : n));
+    Object.values(RECON).forEach(x => { if(x.who === old) x.who = name; }); store.set("recon", RECON);
+    if(WHO === old) setWho(name);
+  }
+  emp.name = name; emp.phone = $("eePhone").value.trim(); emp.role = document.querySelector("[data-eerole].on")?.dataset.eerole || emp.role; if(rate) emp.rate = rate;
+  saveStaff(); toast("تم الحفظ"); renderStaff(); empStatement(emp.id);
+});
 const KIND = { wage:["يومية",1], bonus:["مكافأة",1], pay:["استلم",-1], advance:["سلفة",-1], deduct:["خصم",-1], back:["رجّع للدخل",1] };
 const REASONS = {
   advance:["سلفة عادية","علاج","ظرف عائلي","إيجار","أخرى"],
@@ -1734,7 +1789,8 @@ function renderStaff(){
       <div style="padding:16px 18px;display:grid;gap:10px">
         <input class="field" id="emName" placeholder="الاسم">
         <input class="field" id="emPhone" placeholder="الهاتف (اختياري)" inputmode="tel">
-        <div><small style="color:var(--muted)">الوظيفة</small><div class="seg" style="flex-wrap:wrap;border-radius:16px;max-width:none;margin-top:4px">${ROLES.map((r,i) => `<button data-role="${r}" class="${i === 0 ? "active" : ""}">${r}</button>`).join("")}</div></div>
+        <div><small style="color:var(--muted)">الوظيفة</small><div class="seg" style="flex-wrap:wrap;border-radius:16px;max-width:none;margin-top:4px">${ROLES.map((r,i) => `<button data-role="${esc(r)}" class="${i === 0 ? "active" : ""}">${esc(r)}</button>`).join("")}</div>
+          <div style="display:flex;gap:6px;margin-top:6px"><button class="chip" data-rl="add">+ وظيفة جديدة</button><button class="chip chip-tool" data-pickroles="1">تعديل الوظائف</button></div></div>
         <div><small style="color:var(--muted)">اليومية</small><div class="chips-row" style="margin-top:4px">${[15000,20000,25000,30000,35000].map(v => `<button class="chip" data-fill="emRate" data-v="${v}">${money(v)}</button>`).join("")}</div></div>
         <input class="field" id="emRate" placeholder="أو اكتب اليومية" inputmode="numeric">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -1795,6 +1851,7 @@ function empStatement(id){
     <div style="display:flex;gap:6px;flex-wrap:wrap" class="no-print">
       <button class="btn btn-red btn-sm" data-st="form" data-id="${id}" data-k="${b > 0 ? "pay" : "advance"}">+ دفعة / سلفة / مكافأة / خصم</button>
       ${b > 0 && canPayNow(dk(new Date())) ? `<button class="btn btn-ghost btn-sm" data-st="settle" data-id="${id}">تصفية ${money(b)}</button>` : ""}
+      <button class="btn btn-ghost btn-sm" data-eeopen="${id}">تعديل البيانات</button>
       <button class="btn btn-ghost btn-sm" data-st="stop" data-id="${id}">${e.active === false ? "إعادته للعمل" : "إيقاف"}</button>
       <button class="btn btn-ghost btn-sm emp-del" data-st="remove" data-id="${id}">حذف الموظف</button>
     </div>
