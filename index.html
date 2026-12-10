@@ -315,6 +315,11 @@ main{overflow-x:hidden}
 .o-sec b{font-size:19px;font-weight:800}
 .o-sec span{font-size:11.5px;color:var(--muted)}
 .o-sec.on{border-color:var(--red);background:#fff7f4}.o-sec.on small{color:var(--red)}
+.o-ch{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.o-ch div{display:flex;flex-direction:column;align-items:center;background:var(--cream-2);border-radius:8px;padding:3px 0}
+.o-ch i{font-style:normal;font-size:10.5px;color:var(--muted)}.o-ch b{font-size:14px!important;font-weight:800}
+.o-ch .t{background:#fbeee9}.o-ch .t b{color:var(--red)}
+.o-lm{font-size:11px;color:var(--muted);margin-top:4px}
 .o-sec.sp b{color:#8a5a00}.o-sec.sp.on{border-color:#c9952f;background:#fdf7ea}.o-sec.sp.on small{color:#8a5a00}
 .sv-kinds{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .sv-kinds div{background:var(--cream-2);border-radius:12px;padding:7px 12px;display:flex;flex-direction:column}
@@ -1597,7 +1602,15 @@ function renderOrders(){
   const ok = x => x.filter(o => o.status !== "cancelled"), tot = x => ok(x).reduce((s,o) => s + o.total, 0);
   const SECS = [["all","كل الطلبات", all], ["صالة","الصالة", all.filter(o => o.type === "صالة")], ["سفري","السفري", all.filter(o => o.type === "سفري")], ["توصيل","التوصيل", all.filter(o => o.type === "توصيل")]];
   const spentInc = spendRows(from, to).filter(r => r.s === "من الدخل").reduce((s,r) => s + r.a, 0);
-  $("oSecs").innerHTML = SECS.map(([k,t,x]) => `<button class="o-sec ${oSec === k ? "on" : ""}" data-osec="${k}"><small>${t}</small><b class="num">${money(tot(x))}</b><span>${ar(ok(x).length)} طلب</span></button>`).join("")
+  /* عدد الدجاج بكل قسم: كم ربع، كم نص، كم كاملة، والمجموع بالدجاجة */
+  const chick = x => { const g = { "ربع":0, "نص":0, "كاملة":0 }, lm = { "قطعة":0, "قطعتين":0 };
+    ok(x).forEach(o => o.lines.forEach(l => { const id = l.key.split("|")[0];
+      if((id === "mandi-chicken" || id === "bukhari-chicken") && l.size in g) g[l.size] += l.qty;
+      if(id === "lamb-mandi" && l.size in lm) lm[l.size] += l.qty; }));
+    const total = g["ربع"] * 0.25 + g["نص"] * 0.5 + g["كاملة"], lamb = lm["قطعة"] + lm["قطعتين"] * 2;
+    return `<div class="o-ch"><div><i>ربع</i><b>${g["ربع"]}</b></div><div><i>نص</i><b>${g["نص"]}</b></div><div><i>كاملة</i><b>${g["كاملة"]}</b></div><div class="t"><i>المجموع</i><b>${nf(total)}</b></div></div>`
+      + (lamb ? `<div class="o-lm">لحم: ${lm["قطعة"] ? `قطعة × ${lm["قطعة"]}` : ""}${lm["قطعة"] && lm["قطعتين"] ? " · " : ""}${lm["قطعتين"] ? `قطعتين × ${lm["قطعتين"]}` : ""} = ${lamb} قطعة</div>` : ""); };
+  $("oSecs").innerHTML = SECS.map(([k,t,x]) => `<button class="o-sec ${oSec === k ? "on" : ""}" data-osec="${k}"><small>${t}</small><b class="num">${money(tot(x))}</b><span>${ar(ok(x).length)} طلب</span>${chick(x)}</button>`).join("")
     + `<button class="o-sec sp ${oSec === "spend" ? "on" : ""}" data-osec="spend"><small>الصرفيات</small><b class="num">${money(spentInc)}</b><span>عرض فقط</span></button>`;
   if(oSec === "spend") return renderSpendView(from === "0000" ? "2000-01-01" : from, to, oneDay);
   const list = (SECS.find(x => x[0] === oSec) || SECS[0])[2];
