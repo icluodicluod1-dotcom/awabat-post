@@ -474,7 +474,7 @@ main{overflow-x:hidden}
 .del-fields{display:none;padding:10px 18px 0;grid-template-columns:1fr 1fr;gap:8px}
 .del-fields.show{display:grid}
 .del-fields .full{grid-column:1/-1}
-.del-fields .full:empty{display:none}
+.del-fields div.full:empty{display:none}
 .stock-strip{margin:0 0 12px}
 .sk-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sk{background:var(--card);border:1.5px solid #cfe5d6;border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;grid-template-areas:"top top" "big btn" "det det";gap:4px 10px;align-items:center}
@@ -914,6 +914,8 @@ main{overflow-x:hidden}
           <div class="del-fields" id="delFields">
             <input class="field" id="dPhone" placeholder="رقم هاتف الزبون" inputmode="tel" autocomplete="off">
             <select class="field" id="dDriver"></select>
+            <input class="field full" id="dArea" placeholder="اسم الحي (مثلاً: حي الأمير)" list="dAreaList" autocomplete="off">
+            <datalist id="dAreaList"></datalist>
             <div id="dPhoneHint" class="full" style="font-size:12px;color:var(--muted)"></div>
           </div>
           <div class="lines" id="lines"></div>
@@ -1463,7 +1465,7 @@ $("dDriver").addEventListener("change", e => {
   fillDrivers("");
   askName("دلفري جديد", "اسم الدلفري", n => { const ds = store.get("drivers", []); if(!ds.includes(n)){ ds.push(n); store.set("drivers", ds); } fillDrivers(n); });
 });
-function resetCart(){ CART = []; ["cDisc","cRef","cNote","dPhone"].forEach(id => $(id).value = ""); if($("dPhoneHint")) $("dPhoneHint").textContent = ""; setPay("نقد"); renderCart(); }
+function resetCart(){ CART = []; ["cDisc","cRef","cNote","dPhone","dArea"].forEach(id => $(id) && ($(id).value = "")); fillAreas(); if($("dPhoneHint")) $("dPhoneHint").textContent = ""; setPay("نقد"); renderCart(); }
 $("clearCart").onclick = () => { resetCart(); closeSheets(); };
 $("cartBar").onclick = () => { $("cart").classList.add("open"); $("sheetDim").classList.add("show"); };
 
@@ -1471,7 +1473,7 @@ $("submitOrder").onclick = () => {
   if(!CART.length) return;
   let customer = null, driver = "";
   if(orderType === "توصيل"){
-    customer = { phone: $("dPhone").value.trim() };
+    customer = { phone: $("dPhone").value.trim() }; const area = $("dArea").value.trim(); if(area) customer.area = area;
     driver = $("dDriver").value === "__new" ? "" : $("dDriver").value;
     if(!customer.phone) return toast("اكتب رقم هاتف الزبون");
     if(!driver) return toast("اختر الدلفري");
@@ -1502,7 +1504,7 @@ function showReceipt(o){
     <div class="r-head"><span class="logo"></span><strong>مندي بوابة اليمن</strong><small>النجف</small></div>
     <div class="r-meta"><span>طلب رقم <b class="num">${ar(o.no)}</b> · ${o.type}${o.ref ? " · " + esc(o.ref) : ""}</span>
       <span class="num">${dateOf(o.time)} ${timeOf(o.time)}</span></div>
-    ${o.customer ? `<div class="r-meta" style="display:block;color:var(--ink);line-height:1.8">${o.customer.name ? "الزبون: " + esc(o.customer.name) + "<br>" : ""}الهاتف: ${ltr(ar(esc(o.customer.phone)))}${o.customer.address ? "<br>" + esc(o.customer.address) : ""}${o.driver ? "<br>الدلفري: " + esc(o.driver) : ""}</div>` : ""}
+    ${o.customer ? `<div class="r-meta" style="display:block;color:var(--ink);line-height:1.8">${o.customer.name ? "الزبون: " + esc(o.customer.name) + "<br>" : ""}الهاتف: ${ltr(ar(esc(o.customer.phone)))}${o.customer.area ? "<br>الحي: " + esc(o.customer.area) : ""}${o.customer.address ? "<br>" + esc(o.customer.address) : ""}${o.driver ? "<br>الدلفري: " + esc(o.driver) : ""}</div>` : ""}
     <table>${o.lines.map(l => `<tr><td>${ar(l.qty)} × ${lineName(l)}</td><td class="num">${money(l.price*l.qty)}</td></tr>`).join("")}
       ${o.discount ? `<tr><td>خصم</td><td class="num">− ${money(o.discount)}</td></tr>` : ""}</table>
     <div class="r-meta"><span>الدفع: ${o.pay || "نقد"}</span>${o.cashier ? `<span>الكاشير: ${esc(o.cashier)}</span>` : ""}</div>
@@ -1607,7 +1609,7 @@ function renderOrders(){
     ${list.map(o => `<tr class="${o.status === "cancelled" ? "cancelled" : ""}">
       <td class="num"><b>${ar(o.no)}</b></td>
       <td class="num">${!oneDay ? dateOf(o.time) + " " : ""}${timeOf(o.time)}${o.cashier ? `<br><small style="color:var(--muted)">${esc(o.cashier)}</small>` : ""}</td>
-      <td>${o.type}${o.ref || o.customer ? "<br><small style='color:var(--muted)'>" + esc(o.ref || [o.customer.name || o.customer.phone, o.driver].filter(Boolean).join(" · ")) + "</small>" : ""}</td>
+      <td>${o.type}${o.ref || o.customer ? "<br><small style='color:var(--muted)'>" + esc(o.ref || [o.customer.area, o.customer.name || o.customer.phone, o.driver].filter(Boolean).join(" · ")) + "</small>" : ""}</td>
       <td class="items-cell">${o.lines.map(l => ar(l.qty) + "× " + lineName(l)).join("، ")}</td>
       <td>${(o.pay || "نقد") === "نقد" ? "نقد" : "ماستر"}</td>
       <td class="num"><b>${money(o.total)}</b></td>
@@ -3032,6 +3034,10 @@ document.addEventListener("click", e => {
   renderFinal();
 });
 
+/* أسماء الأحياء اللي انكتبت قبل تطلع كاقتراحات، الأكثر استعمالاً أول */
+function fillAreas(){ const g = {}; ORDERS.forEach(o => { const a = o.customer?.area; if(a) g[a] = (g[a] || 0) + 1; });
+  const dl = $("dAreaList"); if(dl) dl.innerHTML = Object.entries(g).sort((a,b) => b[1] - a[1]).slice(0, 60).map(([a]) => `<option value="${esc(a)}">`).join(""); }
+setTimeout(fillAreas, 500);
 /* الزبون القديم: من تكتب رقمه يطلعلك شگد طلب قبل وآخر طلب */
 document.addEventListener("input", e => {
   if(e.target.id !== "dPhone") return;
@@ -3040,6 +3046,7 @@ document.addEventListener("input", e => {
   const prev = ORDERS.filter(o => o.customer && String(o.customer.phone || "").replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/\D/g, "") === ph && o.status !== "cancelled");
   if(!prev.length){ h.textContent = "زبون جديد"; return; }
   const last = prev[prev.length - 1];
+  const lastArea = [...prev].reverse().find(o => o.customer.area)?.customer.area; if(lastArea && !$("dArea").value) $("dArea").value = lastArea;
   h.innerHTML = `<b style="color:var(--red)">زبون قديم</b> · طلب ${ar(prev.length)} مرات · آخر مرة: ${esc(last.lines.map(l => lineName(l)).join("، "))}${last.driver ? " · الدلفري " + esc(last.driver) : ""}`;
 });
 /* =====================================================================
@@ -3596,7 +3603,7 @@ function renderDrivers(){
           <div class="ec-acts">${x.s.n && left > 0 ? `<button class="btn btn-red" data-dv="hand" data-n="${esc(x.n)}" data-day="${day}" data-v="${left}">استلمت ${money(left)}</button>` : ""}
             ${x.h ? `<button class="btn btn-ghost btn-sm" data-dv="unhand" data-n="${esc(x.n)}" data-day="${day}">تراجع عن الاستلام</button>` : ""}
             ${x.s.n ? `<button class="btn btn-ghost btn-sm" data-dv="open" data-n="${esc(x.n)}">${drvOpen === x.n ? "إخفاء الطلبات" : "الطلبات"}</button>` : ""}</div>
-          ${drvOpen === x.n ? `<div style="border-top:1px solid var(--line);margin:0 -16px -14px">${x.s.l.slice().reverse().map(o => `<div class="kv"><span>#${o.no} · ${timeOf(o.time)} · ${esc(o.customer?.phone || "")}${o.pay === "ماستر كارد" ? " · ماستر" : ""}</span><b>${money(o.total)}</b></div>`).join("")}</div>` : ""}
+          ${drvOpen === x.n ? `<div style="border-top:1px solid var(--line);margin:0 -16px -14px">${x.s.l.slice().reverse().map(o => `<div class="kv"><span>#${o.no} · ${timeOf(o.time)}${o.customer?.area ? " · " + esc(o.customer.area) : ""} · ${esc(o.customer?.phone || "")}${o.pay === "ماستر كارد" ? " · ماستر" : ""}</span><b>${money(o.total)}</b></div>`).join("")}</div>` : ""}
         </div>`; }).join("")}</div>`
         : `<div class="card">${emptyBox("لا توجد توصيلات", isOwner ? "أضف الدلفرية من «الأسماء»" : "")}</div>`}
       <div class="card" style="margin-top:12px;padding:12px 16px;font-size:12.5px;line-height:2;color:var(--muted)">
