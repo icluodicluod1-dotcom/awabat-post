@@ -479,9 +479,30 @@ main{overflow-x:hidden}
 .del-fields{display:none;padding:10px 18px 0;grid-template-columns:1fr 1fr;gap:8px}
 .del-fields.show{display:grid}
 .del-fields .full{grid-column:1/-1}
+.sp-src{display:flex;gap:8px;padding:10px 18px;background:var(--cream-2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sp-src div{flex:1;min-width:90px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px}.sp-src div.main{border-color:#a0402a}
+.sp-src small{display:block;font-size:11px;color:var(--muted)}.sp-src b{font-size:15px}
+.sp-ro{font-size:11px;color:var(--muted);white-space:nowrap}
+.tag-sand{background:#f3e6cf;color:#7a5410}
+.sp-mbar{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}.sp-hint{font-size:12.5px;color:var(--muted)}
+.kpi-sub{display:block;font-size:11.5px;opacity:.8;margin-top:2px}
+.sp-det{margin-top:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.sp-det>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-size:14.5px}
+.sp-det>summary::-webkit-details-marker{display:none}.sp-det>summary::after{content:"عرض";font-size:12px;color:#a0402a;margin-inline-start:10px}
+.sp-det[open]>summary::after{content:"إخفاء"}.sp-det[open]>summary{border-bottom:1px solid var(--line)}
+.sp-det>summary span{margin-inline-start:auto}.sp-det>:not(summary){margin:12px}
+.kc summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline}.kc summary::-webkit-details-marker{display:none}
+.kc-cfg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.kc-cfg label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.kc-cfg .kc-chk{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}
+.kc-h{font-size:12.5px;font-weight:700;margin:6px 0}
+.kc-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kc-row{display:flex;align-items:center;justify-content:space-between;gap:6px;border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-size:12.5px}
+.kc-row.on{border-color:var(--red,#a0402a);background:var(--cream-2)}.kc-row small{color:var(--muted)}.kc-row .kc-in{width:64px;padding:6px;text-align:center}
+.kc-more{margin-top:8px;font-size:12.5px}.kc-more summary{cursor:pointer;color:var(--muted);margin-bottom:6px}
+@media(max-width:560px){.kc-grid,.kc-cfg{grid-template-columns:1fr}}
 .del-fields div.full:empty{display:none}
 .stock-strip{margin:0 0 12px}
-.sk-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sk-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 .sk{background:var(--card);border:1.5px solid #cfe5d6;border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;grid-template-areas:"top top" "big btn" "det det";gap:4px 10px;align-items:center}
 .sk-top{grid-area:top;display:flex;justify-content:space-between;align-items:center}
 .sk-top b{font-size:14.5px}
@@ -517,6 +538,7 @@ main{overflow-x:hidden}
 .mp-diff{margin-top:6px;padding:7px 10px;border-radius:10px;font-size:13px;font-weight:700}
 .mp-diff.ok{background:#e7f2ea;color:#1f5a35}.mp-diff.bad{background:#f8e6e2;color:#b3261e}.mp-diff.more{background:#fbf0d9;color:#8a5a00}
 @media(max-width:600px){
+  .sk-row{grid-template-columns:1fr 1fr}
   .sk{grid-template-columns:1fr;grid-template-areas:"top" "big" "det" "btn";padding:10px 12px}
   .sk-big strong{font-size:24px}
   .sk-btn{width:100%;margin-top:4px}
@@ -551,7 +573,7 @@ main{overflow-x:hidden}
 .sform .chips-row,.sform .stepper,.sform .seg{margin-top:8px!important}
 .ed-grid{display:grid;gap:10px}
 .kind-pick{grid-template-columns:repeat(3,1fr)}
-@media(max-width:600px){.kind-pick{grid-template-columns:1fr}}
+@media(max-width:600px){.kind-pick{grid-template-columns:repeat(3,1fr);gap:6px}.kind-pick button{padding:10px 8px;text-align:center;align-items:center}.kind-pick button b{font-size:14px}.kind-pick button small{display:none}.sp-src div{min-width:70px}}
 .wk-types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .wk-types button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;text-align:right;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px}
 .wk-types b{font-size:13.5px}.wk-types small{font-size:11.5px;color:var(--muted)}
@@ -566,6 +588,7 @@ main{overflow-x:hidden}
 .kind-pick button small{font-size:12px;color:var(--muted);line-height:1.6}
 .kind-pick button.on{border-color:var(--red);background:var(--red);}
 .kind-pick button.on b,.kind-pick button.on small{color:var(--cream)}
+@media(max-width:600px){.kind-pick button{padding:12px 6px;text-align:center;align-items:center;justify-content:center}}
 .handover{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;margin-bottom:14px;background:var(--red) var(--pattern);color:var(--cream);border:0}
 .handover.ok{background:#2e7d4f;display:block;text-align:center}
 .handover .ho-t{font-weight:700;font-size:15px}
@@ -1194,11 +1217,13 @@ const BREAD = Object.assign({ "ربع":1, "نص":1, "كاملة":1, "قطعة":1
 const saveBread = () => store.set("breadCfg", BREAD);
 function counts(list){
   const c = { chicken:0, lamb:0, laban:0, labanDrink:0, bread:0, items:{} , sales:0, orders:list.length };
+  KITEMS.forEach(k => c[k.id] = 0);
   list.forEach(o => { c.sales += o.total; o.lines.forEach(l => {
     const id = l.key.split("|")[0], k = lineName(l);
     const r = c.items[k] ||= { q:0, amt:0 }; r.q += l.qty; r.amt += l.price * l.qty;
-    if(id === "mandi-chicken" || id === "bukhari-chicken"){ c.chicken += (CHICKEN[l.size] || 0) * l.qty; c.laban += (LABAN_CH[l.size] || 0) * l.qty; c.bread += (BREAD[l.size] || 0) * l.qty; }
-    if(id === "lamb-mandi"){ c.lamb += (LAMB[l.size] || 0) * l.qty; c.laban += (LABAN_LAMB[l.size] || 0) * l.qty; c.bread += (BREAD[l.size] || 0) * l.qty; }
+    Object.entries(lineK(l)).forEach(([k,v]) => c[k] += v);
+    if(id === "mandi-chicken" || id === "bukhari-chicken"){ c.laban += (LABAN_CH[l.size] || 0) * l.qty; c.bread += (BREAD[l.size] || 0) * l.qty; }
+    if(id === "lamb-mandi"){ c.laban += (LABAN_LAMB[l.size] || 0) * l.qty; c.bread += (BREAD[l.size] || 0) * l.qty; }
     if(id === "laban") c.labanDrink += l.qty;
   }); });
   c.top = Object.entries(c.items).sort((a,b) => b[1].q - a[1].q);
@@ -1250,8 +1275,7 @@ function renderHome(){
 
   const C = counts(t), top = C.top.slice(0, 6), max = top[0]?.[1].q || 1;
   $("topList").innerHTML = (t.length ? `
-    <div class="kv"><span>الدجاج المُباع</span><b>${nf(C.chicken)} دجاجة</b></div>
-    ${C.lamb ? `<div class="kv"><span>اللحم المُباع</span><b>${ar(C.lamb)} قطعة</b></div>` : ""}
+    ${KITEMS.map(k => C[k.id] ? `<div class="kv"><span>${esc(k.n)} المُباع</span><b>${nf(C[k.id])} ${esc(k.p)}</b></div>` : "").join("")}
     <div class="kv"><span>كاسات اللبن مع الوجبات</span><b>${ar(C.laban)} كاسة</b></div>
     ${C.labanDrink ? `<div class="kv"><span>لبن مُباع كمشروب</span><b>${ar(C.labanDrink)} كاسة</b></div>` : ""}` : "")
     + (top.length ? top.map(([n,r], i) => `
@@ -1277,9 +1301,9 @@ function renderStockStrip(){
   const today = dk(new Date()), others = [];
   let meats = "";
   try{
-    meats = ["chicken","lamb"].map(m => {
-      const d = meatDay(today, m), has = d.c || d.d, left = Math.max(0, d.left), M = MEATS[m];
-      const cl = !has ? "none" : left <= 0 ? "out" : left <= (m === "chicken" ? 5 : 2) ? "low" : "";
+    meats = KITEMS.map(k => k.id).map(m => {
+      const d = meatDay(today, m), has = d.c || d.d, left = Math.max(0, d.left), M = MEATS[m], K = KITEMS.find(x => x.id === m);
+      const cl = !has ? "none" : left <= 0 ? "out" : left <= (K.low ?? 3) ? "low" : "";
       return `<div class="sk ${cl}">
         <div class="sk-top"><b>${M.n}</b><span class="sk-st">${!has ? "لم يُسجَّل التنزيل" : left <= 0 ? "خلص" : cl === "low" ? "قليل" : "متوفر"}</span></div>
         <div class="sk-big"><strong class="num">${has ? nf(left) : "—"}</strong><small>${M.p} باقي</small></div>
@@ -1298,7 +1322,7 @@ document.addEventListener("click", e => {
 /* نافذة وحدة للدجاج أو اللحم: التنزيل (إضافة أو تعديل)، الاستهلاك بدون بيع، وجرد آخر الليل */
 function meatPanel(m){
   const M = MEATS[m], today = dk(new Date()), r = meatDay(today, m), bs = soldBySize(today, m);
-  const qs = m === "chicken" ? [[0.25,"0.25"],[0.5,"0.5"],[1,"1"],[2,"2"],[3,"3"]] : [[1,"1"],[2,"2"],[3,"3"]];
+  const FR = !!KITEMS.find(x => x.id === m)?.frac, qs = FR ? [[0.25,"0.25"],[0.5,"0.5"],[1,"1"],[2,"2"],[3,"3"]] : [[1,"1"],[2,"2"],[3,"3"]];
   $("printBtn").style.display = "none";
   $("receipt").innerHTML = `<h3 style="margin:0 0 10px">${M.n} اليوم</h3>
     <div class="mp-flow"><div><small>من أمس</small><b>${nf(r.c)}</b></div><i>+</i><div><small>نزل</small><b>${nf(r.d)}</b></div><i>−</i><div><small>انباع</small><b>${nf(r.s)}</b></div><i>−</i><div><small>بدون بيع</small><b>${nf(r.u)}</b></div><i>=</i><div class="res"><small>الباقي</small><b>${nf(r.left)}</b></div></div>
@@ -1313,7 +1337,7 @@ function meatPanel(m){
       ${r.used.map((u,i) => `<div class="kv" style="font-size:13px"><span>${esc(u.w)} · ${timeOf(u.t)}</span><b>${nf(u.q)} <button class="x-del" data-mp="unuse" data-m="${m}" data-i="${i}">×</button></b></div>`).join("")}</div>
     <div class="mp-sec"><b>جرد آخر الليل</b><small>عدّ اللي باقي فعلاً${r.real != null ? ` · المسجّل ${nf(r.real)}` : ""}. الربع = 0.25 ، النص = 0.5 ، ثلاث أرباع = 0.75</small>
       <div class="mp-row"><input class="field mp-q" id="mpLeft" inputmode="decimal" placeholder="كم باقي فعلاً؟" value="${r.real ?? ""}"><button class="btn btn-red btn-sm" data-mp="count" data-m="${m}">حفظ الجرد</button></div>
-      ${m === "chicken" ? `<div class="chips-row mp-fr">${[["0","رقم صحيح"],["0.25","+ 0.25"],["0.5","+ 0.5"],["0.75","+ 0.75"]].map(([v,t]) => `<button class="chip" data-mpfr="${v}" data-for="mpLeft"><bdi dir="ltr">${t}</bdi></button>`).join("")}</div>` : ""}
+      ${FR ? `<div class="chips-row mp-fr">${[["0","رقم صحيح"],["0.25","+ 0.25"],["0.5","+ 0.5"],["0.75","+ 0.75"]].map(([v,t]) => `<button class="chip" data-mpfr="${v}" data-for="mpLeft"><bdi dir="ltr">${t}</bdi></button>`).join("")}</div>` : ""}
       <div class="mp-prev" id="mpLeftP"></div>
       <label class="mp-keep"><input type="checkbox" id="mpKeep" ${r.keep ? "checked" : ""}> الباقي ينحسب لباچر (إذا انرمى أو انطى للعمال شيل الصح)</label>
       ${r.real != null ? `<div class="mp-diff ${Math.abs(r.real - r.left) < 0.01 ? "ok" : r.real < r.left ? "bad" : "more"}">${Math.abs(r.real - r.left) < 0.01 ? "مطابق ✓" : r.real < r.left ? `ناقص ${nf(r.left - r.real)} ${M.p} عن الحساب` : `زايد ${nf(r.real - r.left)} ${M.p} عن الحساب`}</div>` : ""}</div>`;
@@ -1379,10 +1403,9 @@ const onAdd = e => {
   const [id, i] = b.dataset.add.split("|");
   const it = MENU.flatMap(c => c.items).find(x => x.id === id);
   if(!it) return; if(it.out) return toast(it.name + " نفد اليوم");
-  try{ const m = (id === "mandi-chicken" || id === "bukhari-chicken") ? "chicken" : id === "lamb-mandi" ? "lamb" : null;
-    if(m){ const d = meatDay(dk(new Date()), m), need = (m === "chicken" ? CHICKEN : LAMB)[it.sizes[+i].s] || 0,
-      inCart = CART.filter(l => (m === "chicken" ? /^(mandi|bukhari)-chicken\|/ : /^lamb-mandi\|/).test(l.key)).reduce((s,l) => s + ((m === "chicken" ? CHICKEN : LAMB)[l.size] || 0) * l.qty, 0);
-      if((d.c || d.d) && d.left - inCart - need < 0) toast(`تنبيه: ${MEATS[m].n} الباقي ${nf(Math.max(0, d.left - inCart))} ${MEATS[m].p} فقط`); } }catch(e){}
+  try{ const ln = { key: id + "|" + i, size: it.sizes[+i].s, qty: 1 };
+    Object.entries(lineK(ln)).forEach(([m, need]) => { const d = meatDay(dk(new Date()), m), inCart = CART.reduce((s,l) => s + (lineK(l)[m] || 0), 0);
+      if((d.c || d.d) && d.left - inCart - need < 0) toast(`تنبيه: ${MEATS[m].n} الباقي ${nf(Math.max(0, d.left - inCart))} ${MEATS[m].p} فقط`); }); }catch(e){}
   const z = it.sizes[+i];
   const key = id + "|" + i;
   const ex = CART.find(l => l.key === key);
@@ -1603,13 +1626,12 @@ function renderOrders(){
   const SECS = [["all","كل الطلبات", all], ["صالة","الصالة", all.filter(o => o.type === "صالة")], ["سفري","السفري", all.filter(o => o.type === "سفري")], ["توصيل","التوصيل", all.filter(o => o.type === "توصيل")]];
   const spentInc = spendRows(from, to).filter(r => r.s === "من الدخل").reduce((s,r) => s + r.a, 0);
   /* عدد الدجاج بكل قسم: كم ربع، كم نص، كم كاملة، والمجموع بالدجاجة */
-  const chick = x => { const g = { "ربع":0, "نص":0, "كاملة":0 }, lm = { "قطعة":0, "قطعتين":0 };
-    ok(x).forEach(o => o.lines.forEach(l => { const id = l.key.split("|")[0];
-      if((id === "mandi-chicken" || id === "bukhari-chicken") && l.size in g) g[l.size] += l.qty;
-      if(id === "lamb-mandi" && l.size in lm) lm[l.size] += l.qty; }));
-    const total = g["ربع"] * 0.25 + g["نص"] * 0.5 + g["كاملة"], lamb = lm["قطعة"] + lm["قطعتين"] * 2;
-    return `<div class="o-ch"><div><i>ربع</i><b>${g["ربع"]}</b></div><div><i>نص</i><b>${g["نص"]}</b></div><div><i>كاملة</i><b>${g["كاملة"]}</b></div><div class="t"><i>المجموع</i><b>${nf(total)}</b></div></div>`
-      + (lamb ? `<div class="o-lm">لحم: ${lm["قطعة"] ? `قطعة × ${lm["قطعة"]}` : ""}${lm["قطعة"] && lm["قطعتين"] ? " · " : ""}${lm["قطعتين"] ? `قطعتين × ${lm["قطعتين"]}` : ""} = ${lamb} قطعة</div>` : ""); };
+  /* لكل مادة تنزيل (دجاج، لحم، أي مادة جديدة): كم من كل حجم، والمجموع */
+  const chick = x => KITEMS.map(k => { const g = sizesOf(ok(x), k.id), tot = ok(x).reduce((s,o) => s + o.lines.reduce((t,l) => t + (lineK(l)[k.id] || 0), 0), 0);
+    const sizes = [...new Set(Object.keys(k.uses || {}).map(u => u.split("|")[1] || ""))].filter(Boolean);
+    const cols = sizes.length && sizes.length <= 4 ? sizes : Object.keys(g).slice(0, 3);
+    if(!tot && k.id !== KITEMS[0].id) return "";
+    return `<div class="o-ch" style="grid-template-columns:repeat(${cols.length + 1},1fr)">${cols.map(z => `<div><i>${esc(z)}</i><b>${g[z] || 0}</b></div>`).join("")}<div class="t"><i>${esc(k.n.replace(/^ال/, ""))}</i><b>${nf(tot)}</b></div></div>`; }).join("");
   $("oSecs").innerHTML = SECS.map(([k,t,x]) => `<button class="o-sec ${oSec === k ? "on" : ""}" data-osec="${k}"><small>${t}</small><b class="num">${money(tot(x))}</b><span>${ar(ok(x).length)} طلب</span>${chick(x)}</button>`).join("")
     + `<button class="o-sec sp ${oSec === "spend" ? "on" : ""}" data-osec="spend"><small>الصرفيات</small><b class="num">${money(spentInc)}</b><span>عرض فقط</span></button>`;
   if(oSec === "spend") return renderSpendView(from === "0000" ? "2000-01-01" : from, to, oneDay);
@@ -1720,7 +1742,7 @@ function renderReports(){
     <div class="kpis">
       <div class="card kpi red"><small>المبيعات</small><strong>${money(C.sales)}</strong></div>
       <div class="card kpi"><small>عدد الطلبات</small><strong>${ar(C.orders)}</strong></div>
-      <div class="card kpi"><small>الدجاج المُباع</small><strong>${nf(C.chicken)}</strong></div>
+      <div class="card kpi"><small>${esc(KITEMS[0]?.n || "الدجاج")} المُباع</small><strong>${nf(C[KITEMS[0]?.id] || 0)}</strong></div>
       <div class="card kpi"><small>كاسات اللبن مع الوجبات</small><strong>${ar(C.laban)}</strong></div>
     </div>
     <div class="two" style="margin-top:16px">
@@ -1734,7 +1756,7 @@ function renderReports(){
           ${["نقد","ماستر كارد"].map(p => { const x = list.filter(o => (o.pay || "نقد") === p); return `<div class="kv"><span>${p === "نقد" ? "" : ""} ${p} · ${ar(x.length)} طلب</span><b>${money(x.reduce((s,o) => s + o.total, 0))}</b></div>`; }).join("")}</div>
         <div class="card" style="margin-top:16px"><div class="card-title"><strong>معلومات</strong></div>
           <div class="kv"><span>متوسط الطلب</span><b>${money(C.orders ? C.sales / C.orders : 0)}</b></div>
-          ${C.lamb ? `<div class="kv"><span>اللحم المُباع</span><b>${ar(C.lamb)} قطعة</b></div>` : ""}
+          ${KITEMS.slice(1).map(k => C[k.id] ? `<div class="kv"><span>${esc(k.n)} المُباع</span><b>${nf(C[k.id])} ${esc(k.p)}</b></div>` : "").join("")}
           <div class="kv"><span>وقت الذروة</span><b>${busy ? hourName(+busy[0]) + " · " + ar(busy[1]) + " طلب" : "—"}</b></div>
           <div class="kv"><span>طلبات ملغية</span><b>${ar(cancelled.length)}</b></div></div>
       </div>
@@ -2546,7 +2568,20 @@ let COOK = store.get("cook", {});
 Object.values(COOK).forEach(v => { if("cooked" in v || "left" in v){ v.chicken = { down: v.cooked || 0, left: v.left }; delete v.cooked; delete v.left; } });
 if(INV["دجاج"]) INV["دجاج"].meat = "chicken";
 if(INV["لحم"] && !INV["لحم"].link) INV["لحم"] = { ...INV_DEF["لحم"], min: INV["لحم"].min };
-const MEATS = { chicken:{ n:"الدجاج", item:"دجاج", p:"دجاجة", chips:[10,20,30,40,50,60] }, lamb:{ n:"اللحم", item:"لحم", p:"قطعة", chips:[4,6,8,10,15,20] } };
+/* ===== مواد التنزيل (الدجاج، اللحم، وأي مادة جديدة تنطبخ وتنباع بالوجبات) =====
+   لكل مادة: الاسم، وحدتها، تقبل كسور لو لا، حد «قليل»، وكم تستهلك كل وجبة من المنيو */
+const KDEF = [
+  { id:"chicken", n:"الدجاج", p:"دجاجة", frac:true, low:5, chips:[10,20,30,40,50,60],
+    uses:{ "mandi-chicken|ربع":0.25, "mandi-chicken|نص":0.5, "mandi-chicken|كاملة":1, "bukhari-chicken|ربع":0.25, "bukhari-chicken|نص":0.5, "bukhari-chicken|كاملة":1 } },
+  { id:"lamb", n:"اللحم", p:"قطعة", frac:false, low:2, chips:[4,6,8,10,15,20], uses:{ "lamb-mandi|قطعة":1, "lamb-mandi|قطعتين":2 } } ];
+let KITEMS = store.get("cookItems", null) || structuredClone(KDEF);
+const MEATS = {};
+function rebuildMeats(){ Object.keys(MEATS).forEach(k => delete MEATS[k]); KITEMS.forEach(k => MEATS[k.id] = { n:k.n, item:k.n.replace(/^ال/, ""), p:k.p, chips:k.chips || [5,10,20,30,40,50] }); }
+rebuildMeats();
+const saveK = () => { store.set("cookItems", KITEMS); rebuildMeats(); };
+const kUse = (k, line) => +(k.uses?.[line.key.split("|")[0] + "|" + (line.size || "")] || 0);
+/* كم تستهلك سطر الطلب من كل مادة: { chicken:0.5, lamb:0 ... } */
+const lineK = line => { const r = {}; KITEMS.forEach(k => { const u = kUse(k, line); if(u) r[k.id] = u * line.qty; }); return r; };
 const saveInv = () => { store.set("invSet", INV); store.set("invMoves", IMOVES); store.set("cook", COOK); };
 let invTab = "stock", invForm = null;
 const invCfg = name => { const it = PITEMS.find(i => i.name === name) || {};
@@ -2593,9 +2628,11 @@ function carry(day, m = "chicken", depth = 0){
 function meatDay(day, m){ const v = COOK[day]?.[m] || {}, c = carry(day, m), d = v.down || 0, s = sold(day, m), u = usedOf(v), left = c + d - s - u;
   return { c, d, s, u, left, real: v.left, keep: v.keep !== false, used: v.used || [] }; }
 /* المبيوع حسب الحجم، حتى الكاشير يطابق بالعين */
-function soldBySize(day, m){
-  const ids = m === "chicken" ? ["mandi-chicken","bukhari-chicken"] : ["lamb-mandi"], g = {};
-  ordersOn(day).forEach(o => o.lines.forEach(l => { if(ids.includes(l.key.split("|")[0])) g[l.size] = (g[l.size] || 0) + l.qty; }));
+function soldBySize(day, m){ return sizesOf(ordersOn(day), m); }
+/* كم ربع، كم نص، كم كاملة... لأي مادة تنزيل، من قائمة طلبات */
+function sizesOf(list, m){
+  const k = KITEMS.find(x => x.id === m), g = {}; if(!k) return g;
+  list.forEach(o => o.lines.forEach(l => { if(kUse(k, l)) { const z = l.size || l.name; g[z] = (g[z] || 0) + l.qty; } }));
   return g;
 }
 const cookRec = (day, m) => { const v = ((COOK[day] ||= {})[m] ||= {}); v.at = Date.now(); return v; };
@@ -2613,7 +2650,7 @@ function renderInventory(){
     const low = rows.filter(r => r.has && r.s <= r.c.min);
     const unitTxt = r => { const u = (PITEMS.find(i => i.name === r.n) || {}).unit; if(!r.has || r.c.per <= 1 || !u || u === r.c.piece || r.s < r.c.per) return ""; const a = Math.floor(r.s / r.c.per), b = Math.round(r.s - a * r.c.per); return `<br>${ar(a)} ${esc(u)}${b ? " و" + ar(b) : ""}`; };
     const card = r => {
-      if(r.c.link === "cook"){ const m = r.c.meat || "chicken", d = meatDay(today, m), P = MEATS[m].p;
+      if(r.c.link === "cook" && MEATS[r.c.meat || "chicken"]){ const m = r.c.meat || "chicken", d = meatDay(today, m), P = MEATS[m].p;
         const tag = !d.d && !d.c ? ["لم يُسجَّل تنزيل اليوم","var(--muted)","var(--cream-2)"] : d.left <= 0 ? ["نفد المطبوخ","#b3261e","#f8e6e2"] : ["متوفر اليوم","#2e7d4f","#e7f2ea"];
         return `<div class="card inv-card">
           <div class="inv-head"><strong>${esc(r.n)}</strong><span class="tag" style="background:${tag[2]};color:${tag[1]}">${tag[0]}</span></div>
@@ -2679,11 +2716,12 @@ function renderInventory(){
         </div></div>`; };
     body = `<div class="card" style="padding:12px 16px;margin-bottom:14px;font-size:13px;line-height:1.9;color:var(--muted)">
         كل صباح سجّل <b style="color:var(--ink)">كمية التنزيل</b> من الدجاج واللحم (مثلاً 60 دجاجة). كل طلب في الكاشير ينقص من «المتبقي» تلقائياً: الربع ربع دجاجة، والنص نصف، والكاملة دجاجة. وما يتبقى آخر الليل يُرحَّل إلى الغد.</div>
-      <div class="two">${box("chicken")}${box("lamb")}</div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="btn btn-ghost btn-sm" data-kman="1">مواد التنزيل: إضافة أو تعديل</button></div>
+      <div class="two">${KITEMS.map(k => box(k.id)).join("")}</div>
       <div class="card" style="margin-top:14px"><div class="card-title"><strong>الأيام السابقة</strong></div>
-        <div class="table-wrap"><table class="table"><tr><th>اليوم</th><th>تنزيل الدجاج</th><th>المُباع</th><th>المتبقي</th><th>تنزيل اللحم</th><th>المُباع</th><th>المتبقي</th></tr>
-        ${days.map(d => { const c = meatDay(d, "chicken"), l = meatDay(d, "lamb");
-          return `<tr><td>${new Date(d + "T12:00").toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long"})}</td><td><b>${nf(c.d)}</b></td><td>${nf(c.s)}</td><td>${nf(c.real ?? Math.max(0,c.left))}</td><td><b>${nf(l.d)}</b></td><td>${nf(l.s)}</td><td>${nf(l.real ?? Math.max(0,l.left))}</td></tr>`; }).join("")}</table></div></div>
+        <div class="table-wrap"><table class="table"><tr><th>اليوم</th>${KITEMS.map(k => `<th>تنزيل ${esc(k.n.replace(/^ال/, ""))}</th><th>المُباع</th><th>المتبقي</th>`).join("")}</tr>
+        ${days.map(d => `<tr><td>${new Date(d + "T12:00").toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long"})}</td>${KITEMS.map(k => { const c = meatDay(d, k.id); return `<td><b>${nf(c.d)}</b></td><td>${nf(c.s)}</td><td>${nf(c.real ?? Math.max(0,c.left))}</td>`; }).join("")}</tr>`).join("")}
+        </table></div></div>
       <div class="card" style="margin-top:14px"><div class="card-title"><strong>المستهلك مع طلبات اليوم</strong></div>
         <div class="kv"><span>كاسات اللبن مع الوجبات</span><b>${ar(k.laban)}</b></div>
         <div class="kv"><span>لبن مُباع كمشروب</span><b>${ar(k.labanDrink)}</b></div>
@@ -2925,7 +2963,7 @@ function meatReport(A, B){
         ${noCount ? `<div><small>تنبيه</small><span style="color:#8a5a00">${noCount} يوم ما انجرد بيه الباقي آخر الليل</span></div>` : ""}
       </div></div>`;
   };
-  const html = block("chicken") + block("lamb");
+  const html = KITEMS.map(k => block(k.id)).join("");
   return html ? `<div class="sec-title"><h3>الدجاج واللحم</h3><span class="rule"></span></div><div class="mr-wrap">${html}</div>` : "";
 }
 function renderFinal(){
@@ -2945,7 +2983,7 @@ function renderFinal(){
   /* نفس حساب المطابقة بالضبط، حتى التقرير والمطابقة يطلعون نفس الرقم */
   const CC = cashCalc(A, B), outT = CC.out, drawer = openT + CC.cash + CC.inn - CC.out;
   const C = counts(ok);
-  let chDown = 0, lmDown = 0; Object.entries(COOK).forEach(([d,v]) => { if(inR(d)){ chDown += v.chicken?.down || 0; lmDown += v.lamb?.down || 0; } });
+  const kDown = {}; KITEMS.forEach(k => kDown[k.id] = 0); Object.entries(COOK).forEach(([d,v]) => { if(inR(d)) KITEMS.forEach(k => kDown[k.id] += v[k.id]?.down || 0); });
   const soda = sum(ok, o => o.lines.filter(l => l.key.split("|")[0] === "soda").reduce((s,l) => s + l.qty, 0));
   const group = (l, k, v) => { const g = {}; l.forEach(x => g[k(x)] = (g[k(x)] || 0) + v(x)); return Object.entries(g).sort((a,b) => b[1] - a[1]); };
   const kv = (t, v, st = "") => `<div class="kv"${st ? ` style="${st}"` : ""}><span>${t}</span><b>${v}</b></div>`;
@@ -3012,7 +3050,7 @@ function renderFinal(){
         ${["صالة","سفري","توصيل"].map(t => { const l = ok.filter(o => o.type === t); return kv(`${t} · ${ar(l.length)} طلب`, money(sum(l, o => o.total))); }).join("")}
         ${kv("نقد", money(cashSales))}${kv("ماستر كارد", money(card))}
         ${kv(`ملغية · ${ar(canc.length)} طلب`, money(sum(canc, o => o.total)), "color:var(--muted)")}
-        ${kv("الدجاج المُباع", nf(C.chicken) + " دجاجة")}${kv("اللحم المُباع", ar(C.lamb) + " قطعة")}
+        ${KITEMS.map(k => kv(k.n + " المُباع", nf(C[k.id]) + " " + k.p)).join("")}
         ${kv("كاسات اللبن مع الوجبات", ar(C.laban))}${kv("لبن مشروب", ar(C.labanDrink))}${kv("الخبز مع الوجبات", ar(C.bread))}${kv("ببسي", ar(soda))}
       </div>
     </div>
@@ -3027,8 +3065,7 @@ function renderFinal(){
         ${(() => { const g = {}; ok.filter(o => o.type === "توصيل").forEach(o => { const k = o.driver || "بدون اسم"; const r = g[k] ||= { n:0, s:0, cash:0 }; r.n++; r.s += o.total; if(o.pay !== "ماستر كارد") r.cash += o.total; });
           const e = Object.entries(g); return e.length ? e.sort((a,b) => b[1].n - a[1].n).map(([n,r]) => kv(`${esc(n)} · ${ar(r.n)} طلب`, money(r.s) + (r.cash !== r.s ? ` <small style="color:var(--muted);font-weight:400">(نقد ${money(r.cash)})</small>` : ""))).join("") : `<div style="padding:12px 18px;color:var(--muted);font-size:13px">لا يوجد توصيل في هذه الفترة</div>`; })()}
         <div class="card-title" style="border-top:1px solid var(--line)"><strong>الدجاج واللحم</strong></div>
-        ${kv("تنزيل الدجاج", nf(chDown))}${kv("الدجاج المُباع", nf(C.chicken))}
-        ${kv("تنزيل اللحم", nf(lmDown) + " قطعة")}${kv("اللحم المُباع", nf(C.lamb) + " قطعة")}
+        ${KITEMS.map(k => kv("تنزيل " + k.n.replace(/^ال/, ""), nf(kDown[k.id]) + " " + k.p) + kv(k.n + " المُباع", nf(C[k.id]) + " " + k.p)).join("")}
         ${C.top.length ? `<div class="card-title" style="border-top:1px solid var(--line)"><strong>الأكثر طلباً</strong></div>` + C.top.slice(0,5).map(([n,r],i) => kv(`<span class="rank">${ar(i+1)}</span> ${esc(n)}`, ar(r.q))).join("") : ""}
       </div>
     </div>
@@ -3070,11 +3107,156 @@ document.addEventListener("input", e => {
    النسخة الاحتياطية — البيانات محفوظة بالجهاز، فلازم نسخة بملف حتى ما تضيع
    ===================================================================== */
 const allData = () => { const o = {}; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k.startsWith("bawabat.") && k !== "bawabat.lastBackup") o[k] = localStorage.getItem(k); } return o; };
+/* ============ التقرير المقروء: صفحة وحدة بدون أي كود ============ */
+let rpP = "day", rpDay = "";
+function rpRange(p){
+  const t = new Date(), today = dk(t), back = n => { const d = new Date(); d.setDate(d.getDate() - n); return dk(d); };
+  const lbl = d => new Date(d + "T12:00").toLocaleDateString("ar-IQ-u-nu-latn", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+  return p === "yest" ? [back(1), back(1), lbl(back(1))] : p === "week" ? [back(6), today, `من ${lbl(back(6))} إلى ${lbl(today)}`]
+    : p === "month" ? [today.slice(0,7) + "-01", today, "شهر " + t.toLocaleDateString("ar-IQ-u-nu-latn", { month:"long", year:"numeric" })]
+    : p === "date" && rpDay ? [rpDay, rpDay, lbl(rpDay)] : [today, today, lbl(today)];
+}
+function readableReport(A, B, label){
+  const E = x => String(x ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
+  const M = n => `<bdi dir="ltr">${(n < 0 ? "−" : "") + Number(Math.abs(Math.round(n || 0))).toLocaleString("en-US")}</bdi>`, Q = n => `<bdi dir="ltr">${String(Math.round((n || 0) * 100) / 100)}</bdi>`;
+  const inR = d => d >= A && d <= B, one = A === B;
+  const orders = ORDERS.filter(o => inR(dk(new Date(o.time)))), ok = orders.filter(o => o.status !== "cancelled"), canc = orders.length - ok.length;
+  const sum = x => x.reduce((s,o) => s + o.total, 0), card = sum(ok.filter(o => o.pay === "ماستر كارد"));
+  /* لكل مادة تنزيل: كم من كل حجم بالطلبات، والمجموع بوحدتها */
+  const KS = KITEMS.map(k => ({ k, sizes:[...new Set(Object.keys(k.uses || {}).map(u => u.split("|")[1] || "").filter(Boolean))] }));
+  const ch = x => { const r = {}; KS.forEach(({k}) => r[k.id] = { g: sizesOf(x, k.id), t: x.reduce((s,o) => s + o.lines.reduce((t,l) => t + (lineK(l)[k.id] || 0), 0), 0) }); return r; };
+  const secs = [["الصالة","صالة"],["السفري","سفري"],["التوصيل","توصيل"]].map(([t,k]) => { const x = ok.filter(o => o.type === k); return { t, n:x.length, a:sum(x), c:ch(x) }; });
+  const all = { t:"المجموع", n:ok.length, a:sum(ok), c:ch(ok) };
+  /* الأصناف الأكثر */
+  const items = {}; ok.forEach(o => o.lines.forEach(l => { const k = l.name + (l.size ? " " + l.size : ""); items[k] = (items[k] || 0) + l.qty; }));
+  const top = Object.entries(items).sort((a,b) => b[1] - a[1]).slice(0, 8);
+  /* الدجاج واللحم */
+  const days = []; for(let d = A; d <= B && days.length < 62; ){ days.push(d); const x = new Date(d + "T12:00"); x.setDate(x.getDate() + 1); d = dk(x); }
+  const meat = m => { const r = days.map(d => meatDay(d, m)); const first = r[0] || {}, last = r[r.length - 1] || {};
+    const down = r.reduce((s,x) => s + x.d, 0), sold = r.reduce((s,x) => s + x.s, 0), used = r.reduce((s,x) => s + x.u, 0);
+    const counted = r.filter(x => x.real != null), diff = Math.round(counted.reduce((s,x) => s + (x.real - x.left), 0) * 100) / 100;
+    return { c:first.c || 0, down, sold, used, left: last.left || 0, real: last.real, diff, nCount: counted.length, nDays: r.length, any: !!(first.c || down || sold || used || counted.length) }; };
+  const diffKV = (x, u) => x.nCount ? kv("الفرق بالجرد", Math.abs(x.diff) < 0.01 ? "مطابق" : (x.diff < 0 ? "ناقص " : "زايد ") + Q(Math.abs(x.diff)) + " " + u, Math.abs(x.diff) < 0.01 ? "ok" : "bad") : "";
+  const KM = KITEMS.map(k => ({ k, x: meat(k.id) })).filter((r, i) => i === 0 || r.x.any);
+  const multi = days.length > 1;
+  const dayRows = days.map(d => { const o = ok.filter(x => dk(new Date(x.time)) === d), cc = cashCalc(d, d);
+    return { d, n:o.length, a:sum(o), card:sum(o.filter(x => x.pay === "ماستر كارد")), out:cc.out, exp: cc.cash + cc.inn - cc.out, rc: RECON[d], k: KITEMS.map(k => meatDay(d, k.id)) }; }).filter(r => r.n || r.out);
+  const canceled = orders.filter(o => o.status === "cancelled");
+  const wc = WCASH.filter(x => inR(x.day));
+  const allItems = {}; ok.forEach(o => o.lines.forEach(l => { const k = l.name + (l.size ? " " + l.size : ""); const r = allItems[k] ||= { q:0, a:0 }; r.q += l.qty; r.a += l.price * l.qty; }));
+  const fullItems = Object.entries(allItems).sort((a,b) => b[1].a - a[1].a);
+  const fd = t => { const x = new Date(t); return `<bdi dir="ltr">${x.getDate()}/${x.getMonth() + 1}</bdi>`; }, ft = t => `<bdi dir="ltr">${timeOf(t)}</bdi>`;
+  /* الصرفيات والدخل */
+  const C = cashCalc(A, B), rows = spendRows(A, B), byK = {}; rows.forEach(r => { if(r.s === "من الدخل") byK[r.k] = (byK[r.k] || 0) + r.a; });
+  const pocket = rows.filter(r => r.s === "من جيب المالك").reduce((s,r) => s + r.a, 0), debt = rows.filter(r => r.s === "دين").reduce((s,r) => s + r.a, 0);
+  const expected = C.cash + C.inn - C.out, rc = one ? RECON[A] : null;
+  /* العمال */
+  const emps = EMPS.map(e => { const L = LEDGER.filter(x => x.empId === e.id && inR(x.day)), k = kk => L.filter(x => x.kind === kk).reduce((s,x) => s + x.amount, 0);
+    const att = days.filter(d => (ATT[d] || {})[e.id]).length;
+    return { n:e.name, r:e.role, att, wage:k("wage") + k("bonus"), got:k("pay"), adv:k("advance"), ded:k("deduct"), back:k("back"), bal: balance(e.id) }; })
+    .filter(x => x.att || x.wage || x.got || x.adv || x.bal);
+  /* الدلفرية */
+  const drv = allDrivers().map(n => { const st = drvStats(n, A, B); let h = 0; Object.keys(DHAND).forEach(d => { if(inR(d)) h += DHAND[d][n]?.amount || 0; }); return { n, k:st.n, cash:st.cash, card:st.card, fee:st.fee, h }; }).filter(x => x.k);
+  const tr = (cells, cls) => `<tr${cls ? ` class="${cls}"` : ""}>${cells.map(c => `<td>${c}</td>`).join("")}</tr>`;
+  const kv = (k, v, cls) => `<div class="kv ${cls || ""}"><span>${k}</span><b>${v}</b></div>`;
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير مندي بوابة اليمن · ${E(label)}</title>
+<style>
+@page{size:A4;margin:9mm}
+*{box-sizing:border-box}body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;color:#2a1d16;margin:0;padding:14px;font-size:11.5px;line-height:1.5;background:#fff}
+.wrap{max-width:780px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #a0402a;padding-bottom:6px;margin-bottom:10px}
+header h1{margin:0;font-size:19px;color:#a0402a}header .p{font-size:12px;font-weight:700}header small{color:#7a6a60}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.kpi{border:1px solid #e6d7ca;border-radius:8px;padding:6px 8px;background:#fbf6f0}.kpi small{display:block;color:#7a6a60;font-size:10.5px}.kpi b{font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+section{border:1px solid #e6d7ca;border-radius:8px;padding:6px 9px;break-inside:avoid}
+h2{font-size:12.5px;margin:0 0 4px;color:#a0402a}
+table{width:100%;border-collapse:collapse;font-size:11px}td{padding:2px 4px;border-bottom:1px solid #f0e6dc;text-align:center}td:first-child{text-align:right}
+tr.h td{font-weight:700;color:#7a6a60;font-size:10.5px}tr.t td{font-weight:800;background:#fbf0e8}
+.kv{display:flex;justify-content:space-between;border-bottom:1px solid #f0e6dc;padding:2px 0}.kv.t{font-weight:800}.kv.bad b{color:#b3261e}.kv.ok b{color:#2e7d4f}
+.note{font-size:10px;color:#7a6a60;margin-top:3px}
+.full{grid-column:1/-1}
+.pg{margin-top:8px}.pg section{break-inside:auto}.pg tr{break-inside:avoid}.bad{color:#b3261e}
+.grid+.grid,.pg+.grid{margin-top:8px}
+.bar{display:flex;gap:6px;justify-content:center;margin:10px 0}.bar button{font:inherit;padding:8px 18px;border-radius:8px;border:0;background:#a0402a;color:#fff;cursor:pointer}
+@media print{.bar{display:none}body{padding:0}}
+@media(max-width:600px){.grid,.kpis{grid-template-columns:1fr 1fr}}
+</style></head><body><div class="wrap">
+<div class="bar"><button onclick="window.print()">طباعة / حفظ PDF</button></div>
+<header><div><h1>مندي بوابة اليمن</h1><div class="p">التقرير النهائي · ${E(label)}</div></div><small>طُبع ${new Date().toLocaleString("ar-IQ-u-nu-latn", { day:"numeric", month:"numeric", hour:"numeric", minute:"2-digit" })}</small></header>
+<div class="kpis">
+  <div class="kpi"><small>المبيعات</small><b>${M(all.a)}</b></div>
+  <div class="kpi"><small>عدد الطلبات</small><b>${all.n}</b>${canc ? `<small>ملغي ${canc}</small>` : ""}</div>
+  <div class="kpi"><small>نقد / ماستر</small><b>${M(all.a - card)}</b><small>ماستر ${M(card)}</small></div>
+  <div class="kpi"><small>المفروض بالدخل</small><b>${M(expected)}</b>${rc ? `<small>الموجود ${M(rc.total)}</small>` : ""}</div>
+</div>
+<div class="grid">
+<section class="full"><h2>المبيعات حسب القسم</h2><table>
+  ${tr(["القسم","الطلبات","المبلغ", ...KS.flatMap(({k, sizes}) => [...sizes.map(z => E(k.n.replace(/^ال/, "")) + " " + E(z)), "مجموع " + E(k.n.replace(/^ال/, ""))])], "h")}
+  ${[...secs, all].map((x, i, a) => tr([x.t, x.n, M(x.a), ...KS.flatMap(({k, sizes}) => [...sizes.map(z => x.c[k.id].g[z] || "—"), Q(x.c[k.id].t)])], i === a.length - 1 ? "t" : "")).join("")}</table></section>
+${KM.map(({k, x}) => `<section><h2>${E(k.n)} (بالـ${E(k.p)})</h2>
+  ${kv("من قبل", Q(x.c))}${kv("نزل", Q(x.down))}${kv("انباع", Q(x.sold))}${kv("بدون بيع (عمال، تالف، ضيافة)", Q(x.used))}
+  ${kv("الباقي حسب الحساب", Q(x.left), "t")}${x.real != null ? kv("الجرد آخر الليل", Q(x.real)) : ""}
+  ${x.nCount ? diffKV(x, E(k.p)) : `<div class="note">ما انسجل جرد آخر الليل</div>`}</section>`).join("")}
+<section><h2>حساب الدخل</h2>
+  ${kv("مبيعات نقد", M(C.cash))}${C.inn ? kv("فلوس رجعت للدخل", "+ " + M(C.inn)) : ""}${kv("طلع من الدخل", "− " + M(C.out))}
+  ${C.drvHeld ? kv("نقد عند الدلفرية ما انسلّم", M(C.drvHeld), "bad") : ""}
+  ${kv("المفروض بالدخل", M(expected), "t")}
+  ${rc ? kv("الموجود فعلاً", M(rc.total)) + kv("الفرق", Math.abs(rc.total - rc.expected) < 1 ? "مطابق" : (rc.total < rc.expected ? "ناقص " : "زايد ") + M(Math.abs(rc.total - rc.expected)), Math.abs(rc.total - rc.expected) < 1 ? "ok" : "bad") : ""}
+  ${kv("الماستر كارد", M(card))}</section>
+<section><h2>الصرفيات من الدخل حسب النوع</h2>
+  ${Object.entries(byK).sort((a,b) => b[1] - a[1]).map(([k,v]) => kv(E(k), M(v))).join("") || `<div class="note">ماكو صرفيات</div>`}
+  ${C.drvFee ? kv("أجرة الدلفري الخارجي", M(C.drvFee)) : ""}
+  ${kv("المجموع", M(Object.values(byK).reduce((s,v) => s + v, 0) + C.drvFee), "t")}
+  ${pocket ? `<div class="note">من جيب المالك: ${M(pocket)}</div>` : ""}${debt ? `<div class="note">بالدين: ${M(debt)}</div>` : ""}</section>
+</div>
+${multi && dayRows.length ? `<div class="pg"><section><h2>يوم بيوم</h2><table>
+  ${tr(["اليوم","طلبات","المبيعات","ماستر","طلع من الدخل","المفروض بالدخل","الموجود", ...KITEMS.flatMap(k => ["نزل " + E(k.n.replace(/^ال/, "")), "انباع", "الباقي"])], "h")}
+  ${dayRows.map(r => tr([new Date(r.d + "T12:00").toLocaleDateString("ar-IQ-u-nu-latn", { weekday:"short", day:"numeric", month:"numeric" }), r.n, M(r.a), M(r.card), M(r.out), M(r.exp), r.rc ? M(r.rc.total) + (Math.abs(r.rc.total - r.rc.expected) >= 1 ? ` <span class="bad">(${r.rc.total < r.rc.expected ? "−" : "+"}${M(Math.abs(r.rc.total - r.rc.expected))})</span>` : "") : "—",
+    ...r.k.flatMap(x => [Q(x.d), Q(x.s), Q(x.real ?? x.left)])])).join("")}
+  ${tr(["المجموع", dayRows.reduce((s,r) => s + r.n, 0), M(dayRows.reduce((s,r) => s + r.a, 0)), M(dayRows.reduce((s,r) => s + r.card, 0)), M(dayRows.reduce((s,r) => s + r.out, 0)), "", "", ...KITEMS.flatMap((k, i) => [Q(dayRows.reduce((s,r) => s + r.k[i].d, 0)), Q(dayRows.reduce((s,r) => s + r.k[i].s, 0)), ""])], "t")}</table></section></div>` : ""}
+<div class="pg"><section><h2>كل الصرفيات بالتفصيل (${rows.length})</h2>${rows.length ? `<table>
+  ${tr(["الوقت","النوع","التفاصيل","عن طريق","منين","المبلغ"], "h")}
+  ${rows.slice().reverse().map(r => tr([(multi ? fd(r.t) + " " : "") + ft(r.t), E(r.k), E(r.n), r.by ? E(empById(r.by)?.name || "") : "—", E(r.s), M(r.a)])).join("")}
+  ${tr(["","","","","المجموع", M(rows.reduce((s,r) => s + r.a, 0))], "t")}</table>` : `<div class="note">ماكو صرفيات</div>`}</section></div>
+<div class="grid">
+${emps.length ? `<section class="full"><h2>العمال</h2><table>
+  ${tr(["العامل","الوظيفة","أيام الحضور","المستحق","استلم","سلف","خصم","رجّع","حسابه الحالي"], "h")}
+  ${emps.map(x => tr([E(x.n), E(x.r), x.att, M(x.wage), M(x.got), x.adv ? M(x.adv) : "—", x.ded ? M(x.ded) : "—", x.back ? M(x.back) : "—", x.bal > 0 ? "إله " + M(x.bal) : x.bal < 0 ? "عليه " + M(-x.bal) : "صافي"])).join("")}</table></section>` : ""}
+${wc.length ? `<section class="full"><h2>فلوس السوگ للعمال</h2><table>
+  ${tr(["الوقت","العامل","أخذ","صرف","رجّع","الفرق","الحالة"], "h")}
+  ${wc.map(x => tr([(multi ? fd(x.time) + " " : "") + ft(x.time), E(empById(x.empId)?.name || "عامل") + (x.note ? " · " + E(x.note) : ""), M(x.amount), x.settled ? M(x.settled.spent) : "—", x.settled ? M(x.settled.change) : "—", x.settled && x.settled.diff ? `<span class="bad">${M(x.settled.diff)}</span>` : "—", x.settled ? "تحاسب" : `<span class="bad">ما تحاسب</span>`])).join("")}</table></section>` : ""}
+${drv.length ? `<section><h2>الدلفرية</h2><table>${tr(["الدلفري","طلبات","نقد","ماستر","أجرة","سلّم"], "h")}${drv.map(x => tr([E(x.n), x.k, M(x.cash), M(x.card), x.fee ? M(x.fee) : "—", M(x.h)])).join("")}</table></section>` : ""}
+${canceled.length ? `<section><h2>الطلبات الملغية (${canceled.length})</h2><table>${tr(["الوقت","رقم","النوع","المبلغ"], "h")}${canceled.map(o => tr([(multi ? fd(o.time) + " " : "") + ft(o.time), "#" + (o.no || ""), E(o.type || ""), M(o.total)])).join("")}</table></section>` : ""}
+${fullItems.length ? `<section class="full"><h2>كل الأصناف المُباعة</h2><table>${tr(["الصنف","الكمية","المبلغ","النسبة"], "h")}${fullItems.map(([k,r]) => tr([E(k), r.q, M(r.a), Q(all.a ? r.a / all.a * 100 : 0) + "%"])).join("")}${tr(["المجموع", fullItems.reduce((s,[,r]) => s + r.q, 0), M(fullItems.reduce((s,[,r]) => s + r.a, 0)), ""], "t")}</table></section>` : ""}
+</div></div></body></html>`;
+}
+function dlReport(A, B, label){
+  const blob = new Blob([readableReport(A, B, label)], { type:"text/html;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `تقرير-بوابة-اليمن-${A === B ? A : A + "-الى-" + B}.html`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-rp]"); if(c){ rpP = c.dataset.rp; rpDay = ""; return renderBackup(); }
+  const g = e.target.closest("[data-rpgo]"); if(!g) return;
+  const [A, B, L] = rpRange(rpP);
+  if(g.dataset.rpgo === "file") return dlReport(A, B, L);
+  const w = window.open("", "_blank"); if(!w){ toast("المتصفح منع النافذة، استعمل «تنزيل التقرير كملف»"); return; }
+  w.document.open(); w.document.write(readableReport(A, B, L)); w.document.close(); setTimeout(() => { try{ w.focus(); w.print(); }catch(x){} }, 500);
+});
+document.addEventListener("change", e => { if(e.target.id === "rpDate"){ rpDay = e.target.value; rpP = rpDay ? "date" : "day"; renderBackup(); } });
 function renderBackup(){
   const last = store.get("lastBackup", null), d = allData(), size = Object.values(d).reduce((s,v) => s + v.length, 0);
   const days = last ? Math.floor((Date.now() - new Date(last)) / 864e5) : null;
   const cnt = k => (store.get(k, []) || []).length;
   $("p-backup").innerHTML = `<div class="sec-title" style="margin-top:0"><h3>السحابة (Supabase)</h3><span class="rule"></span></div>${cloudHTML()}
+    <div class="sec-title"><h3>التقرير المقروء</h3><span class="rule"></span></div>
+    <div class="card" style="padding:16px 18px;margin-bottom:14px;display:grid;gap:12px">
+      <div style="font-size:13.5px;line-height:1.8">صفحة وحدة مرتبة بالعربي: المبيعات، والدجاج واللحم، والصرفيات، والدخل، والعمال، والدلفرية. تكدر تطبعها أو تحفظها PDF وتفتحها بأي جهاز.</div>
+      <div class="chips-row" id="rpP">${[["day","اليوم"],["yest","أمس"],["week","آخر 7 أيام"],["month","هذا الشهر"]].map(([k,t]) => `<button class="chip ${rpP === k ? "on" : ""}" data-rp="${k}">${t}</button>`).join("")}
+        <label class="o-date"><span>يوم محدد</span><input type="date" id="rpDate" class="field ${rpP === "date" ? "on" : ""}" value="${rpP === "date" ? rpDay : ""}" max="${dk(new Date())}"></label></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-red" data-rpgo="print">عرض وطباعة (PDF)</button><button class="btn btn-ghost" data-rpgo="file">تنزيل التقرير كملف</button></div>
+    </div>
     <div class="sec-title"><h3>النسخة الاحتياطية</h3><span class="rule"></span></div>
     <div class="card" style="padding:16px 18px;margin-bottom:14px;line-height:1.9;font-size:13.5px;background:${days == null || days >= 3 ? "#f8e6e2" : "#e7f2ea"}">
       ${last ? `آخر نسخة احتياطية: <b>${new Date(last).toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long"})}</b> (${days === 0 ? "اليوم" : "قبل " + ar(days) + " يوم"})` : `<b style="color:#b3261e">لم تحفظ أي نسخة احتياطية بعد.</b>`}<br>
@@ -3083,7 +3265,8 @@ function renderBackup(){
       <div class="card"><div class="card-title"><strong>تنزيل نسخة</strong></div>
         <div style="padding:14px 18px;display:grid;gap:12px">
           <div style="font-size:13px;color:var(--muted);line-height:1.8">ملف واحد فيه كل البيانات: ${ar(cnt("orders"))} طلب، ${ar(cnt("purchases"))} شراء، ${ar(cnt("expenses"))} مصروف، ${ar(cnt("employees"))} موظف. الحجم ${ar(Math.max(1, Math.round(size / 1024)))} كيلوبايت.</div>
-          <button class="btn btn-red" data-bk="save">تنزيل النسخة الاحتياطية</button></div></div>
+          <button class="btn btn-red" data-bk="save">تنزيل النسخة الاحتياطية</button>
+          <div style="font-size:12px;color:var(--muted)">ينزل ملفين: <b>التقرير المقروء</b> لهذا الشهر حتى تقراه، وملف <b>النسخة</b> اللي يحتاجه السيستم للاسترجاع (هذا ما ينقرا، لا تفتحه).</div></div></div>
       <div class="card"><div class="card-title"><strong>استرجاع نسخة</strong></div>
         <div style="padding:14px 18px;display:grid;gap:12px">
           <div style="font-size:13px;color:var(--muted);line-height:1.8">إذا تغيّر الجهاز أو مُسحت البيانات: اختر ملف النسخة لاسترجاع كل البيانات كما كانت. <b style="color:#b3261e">ستُستبدل البيانات الحالية بالنسخة.</b></div>
@@ -3120,7 +3303,8 @@ document.addEventListener("click", e => {
   const blob = new Blob([JSON.stringify({ app:"bawabat", v:1, at:new Date().toISOString(), data: allData() })], { type:"application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `bawabat-backup-${dk(new Date())}.json`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  store.set("lastBackup", new Date().toISOString()); toast("تم تنزيل النسخة الاحتياطية ✓"); renderBackup();
+  setTimeout(() => { const [A, B, L] = rpRange("month"); dlReport(A, B, L); }, 600);
+  store.set("lastBackup", new Date().toISOString()); toast("تم تنزيل النسخة والتقرير ✓"); renderBackup();
 });
 document.addEventListener("change", e => {
   if(e.target.id !== "bkFile" || !e.target.files[0]) return;
@@ -3143,7 +3327,8 @@ function homeAlerts(){
     const low = PITEMS.filter(i => { const c = invCfg(i.name); return c.track && invEvents(i.name).some(e => e.q > 0 || e.set) && invStock(i.name) <= c.min; }).map(i => i.name);
     if(low.length) al.push(["يجب شراء: " + low.join("، "), "inventory", null, "box", "المخزون وصل للحد الأدنى"]);
     WCASH.filter(x => !x.settled).forEach(x => al.push([`عند ${byName(x.empId)} فلوس سوگ ${money(x.amount)} د.ع ما تحاسب عليها`, "spend", () => { spendTab = "new"; spendKind = "wk"; }, "wallet", "حاسبه لما يرجع بالأغراض والباقي"]));
-    if(new Date().getHours() >= 11 && !COOK[today]?.chicken?.down) al.push(["لم يُسجَّل تنزيل الدجاج اليوم", "inventory", () => { invTab = "cook"; }, "kitchen", "سجّل عدد الدجاج المطبوخ"]);
+    const noDown = KITEMS.filter(k => !COOK[today]?.[k.id]?.down && !carry(today, k.id)).map(k => k.n.replace(/^ال/, ""));
+    if(new Date().getHours() >= 11 && noDown.length === KITEMS.length && KITEMS.length) al.push([`لم يُسجَّل تنزيل ${noDown.join(" و")} اليوم`, "inventory", () => { invTab = "cook"; }, "kitchen", "سجّل عدد الدجاج المطبوخ"]);
     if(ordersOn(y).length && !RECON[y]) al.push(["لم تتم مطابقة الدخل لليوم السابق", "final", () => { finMode = "recon"; finP = "day"; finOff = -1; }, "wallet", "طابق النقد مع مبيعات أمس"]);
     const lb = store.get("lastBackup", null);
     if(ORDERS.length && (!lb || Date.now() - new Date(lb) > 3 * 864e5)) al.push([lb ? "مرّت أكثر من 3 أيام دون نسخة احتياطية" : "لم تُحفظ نسخة احتياطية للبيانات", "backup", null, "shield", "نزّل نسخة من صفحة النسخ الاحتياطي"]);
@@ -3343,7 +3528,7 @@ document.addEventListener("change", e => { const t = e.target.closest("[data-shi
    المصروفات — صفحة واحدة لكل فلس يطلع: شراء مواد للمطبخ أو مصروف
    (تستخدم نفس بيانات المشتريات والمصاريف، بس بمكان واحد وواضح)
    ===================================================================== */
-let spendTab = "new", spendKind = "pur";
+let spendTab = "new", spendKind = "pur", spOpen = {};
 /* «العمال والدخل»: أي فلس ياخذه عامل من الدخل ينسجل عليه */
 let wkEmp = null, wkType = "buy", wkWhat = null;
 const WK_TYPES = [["buy","اشترى للمطعم","جاب زيت، مي، غاز... ودفع من الدخل"],["cust","أخذ فلوس يشتري بيها","فلوس سوگ: يتحاسب عليها لما يرجع بالأغراض والباقي"],["adv","سلفة إله","تنسجل عليه بحسابه"],["back","رجّع فلوس للدخل","سداد سلفة أو باقي فلوس"]];
@@ -3513,6 +3698,49 @@ document.addEventListener("click", e => {
   close(); toast("تم حفظ التعديل"); rerender();
 });
 /* تعديل أنواع المصاريف: تغيير الاسم، الحذف، الإضافة */
+/* ===== إدارة مواد التنزيل: إضافة مادة جديدة (مثلاً سمك، كبة) وتحديد كم تاخذ كل وجبة منها ===== */
+function manageCook(open){
+  $("printBtn").style.display = "none";
+  const meals = MENU.flatMap(c => c.items.map(it => ({ ...it, cat:c.name, meal:c.kind === "meal" })));
+  const row = (k, it, z) => { const key = it.id + "|" + (z || ""), v = k.uses?.[key] || "";
+    return `<div class="kc-row ${v ? "on" : ""}"><span>${esc(it.name)}${z ? ` <small>${esc(z)}</small>` : ""}</span><input class="field kc-in" inputmode="decimal" data-kk="${k.id}" data-key="${esc(key)}" value="${v}" placeholder="0"></div>`; };
+  $("receipt").innerHTML = `<h3 style="margin:0 0 4px">مواد التنزيل</h3>
+    <p class="small" style="color:var(--muted);margin:0 0 10px;line-height:1.8">كل مادة تنزّلها الصبح وتنباع بالوجبات. اكتب كم تاخذ كل وجبة منها، مثلاً ربع دجاج = 0.25 دجاجة. الوجبة اللي تتركها فارغة ما تنقص من المادة.</p>
+    <div class="mg-list">${KITEMS.map((k, i) => `<details class="mg-item kc" ${open === k.id ? "open" : ""}><summary class="mg-top"><b>${esc(k.n)}</b><small style="color:var(--muted)">بالـ${esc(k.p)} · ${Object.values(k.uses || {}).filter(Boolean).length} وجبة</small></summary>
+      <div class="kc-cfg">
+        <label>الاسم<input class="field" data-kf="n" data-kk="${k.id}" value="${esc(k.n)}"></label>
+        <label>الوحدة<input class="field" data-kf="p" data-kk="${k.id}" value="${esc(k.p)}"></label>
+        <label>تنبيه إذا الباقي أقل من<input class="field" inputmode="decimal" data-kf="low" data-kk="${k.id}" value="${k.low ?? 3}"></label>
+        <label class="kc-chk"><input type="checkbox" data-kf="frac" data-kk="${k.id}" ${k.frac ? "checked" : ""}> تنباع بالكسور (0.25، 0.5)</label>
+      </div>
+      <div class="kc-h">كم تاخذ كل وجبة من ${esc(k.n)}</div>
+      <div class="kc-grid">${meals.filter(it => it.meal || Object.keys(k.uses || {}).some(u => u.startsWith(it.id + "|"))).flatMap(it => (it.sizes?.length ? it.sizes : [{ s:"" }]).map(z => row(k, it, z.s))).join("")}</div>
+      <details class="kc-more"><summary>باقي أصناف المنيو</summary><div class="kc-grid">${meals.filter(it => !(it.meal || Object.keys(k.uses || {}).some(u => u.startsWith(it.id + "|")))).flatMap(it => (it.sizes?.length ? it.sizes : [{ s:"" }]).map(z => row(k, it, z.s))).join("")}</div></details>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-red btn-sm" data-kc="save" data-kk="${k.id}">حفظ</button>${KITEMS.length > 1 ? `<button class="btn btn-ghost btn-sm" data-kc="del" data-kk="${k.id}" style="color:#b3261e">حذف المادة</button>` : ""}</div>
+    </details>`).join("")}</div>
+    <button class="btn btn-ghost btn-sm" data-kc="add" style="margin-top:10px">+ مادة تنزيل جديدة</button>`;
+  $("receiptOverlay").classList.add("show");
+}
+document.addEventListener("click", e => {
+  if(e.target.closest("[data-kman]")) return manageCook();
+  const b = e.target.closest("[data-kc]"); if(!b) return;
+  const k = KITEMS.find(x => x.id === b.dataset.kk);
+  if(b.dataset.kc === "add") return askName("مادة تنزيل جديدة", "مثلاً: سمك، كبة، مشاوي", n => { n = n.trim(); if(!n) return manageCook();
+    if(KITEMS.some(x => x.n === n)) return toast("هذي المادة موجودة");
+    const id = "k" + Date.now().toString(36); KITEMS.push({ id, n, p:"قطعة", frac:false, low:3, chips:[5,10,15,20,30,40], uses:{} }); saveK(); rerender(); manageCook(id); });
+  if(!k) return;
+  if(b.dataset.kc === "del"){ if(!confirm(`حذف «${k.n}» من مواد التنزيل؟ الطلبات القديمة تبقى، بس ما يتحسب منها بعد.`)) return;
+    KITEMS.splice(KITEMS.indexOf(k), 1); saveK(); rerender(); return manageCook(); }
+  if(b.dataset.kc === "save"){
+    const box = b.closest("details"), f = x => box.querySelector(`[data-kf="${x}"]`);
+    const n = f("n").value.trim(), pp = f("p").value.trim();
+    if(!n || !pp) return toast("اكتب الاسم والوحدة");
+    if(KITEMS.some(x => x !== k && x.n === n)) return toast("هذا الاسم موجود");
+    k.n = n; k.p = pp; k.low = parseQty(f("low").value) || 0; k.frac = f("frac").checked;
+    const u = {}; box.querySelectorAll(".kc-in").forEach(i => { const v = parseQty(i.value); if(v > 0) u[i.dataset.key] = v; }); k.uses = u;
+    saveK(); rerender(); toast("انحفظت " + k.n); return manageCook(k.id);
+  }
+});
 function manageExpTypes(){
   $("printBtn").style.display = "none";
   $("receipt").innerHTML = `<h3 style="margin:0 0 4px">أنواع المصاريف</h3><p class="small" style="color:var(--muted);margin:0 0 10px">المصاريف القديمة تبقى بنوعها</p>
@@ -3544,7 +3772,14 @@ function renderSpend(){
     /* اليوم: كل اللي طلع من مواد ومصاريف بقائمة وحدة */
     const list = [...PURS.filter(x => x.day === today).map(x => ({ id:x.id, ek:"pur", t:x.time, k:"مادة", n:`${x.item}${x.qty ? ` · ${x.qty} ${x.unit || ""}` : ""}`, s:(x.pay === "دين" ? "دين" : x.pay === "جيبي" ? "من جيبي" : x.pay === "عهدة" ? "من فلوس السوگ" : "من الدخل") + (x.by ? " · عن طريق " + byName(x.by) : ""), a:x.total, del:`data-pu="del" data-id="${x.id}"` })),
                   ...EXPS.filter(x => x.day === today).map(x => ({ id:x.id, ek:"exp", t:x.time, k:"مصروف", n:x.cat + (x.note ? " · " + x.note : ""), s:(x.src === "جيبي" ? "من جيبي" : x.src === "عهدة" ? "من فلوس السوگ" : "من الدخل") + (x.by ? " · عن طريق " + byName(x.by) : ""), a:x.amount, del:`data-ex="del" data-id="${x.id}"` }))].sort((a,b) => a.t < b.t ? 1 : -1);
+    LEDGER.filter(x => x.day === today && (x.kind === "pay" || x.kind === "advance")).forEach(x => list.push({ t:x.time, k:x.kind === "pay" ? "يومية" : "سلفة", n:byName(x.empId) + (x.note ? " · " + x.note : ""), s:"من الدخل", a:x.amount, ro:true }));
+    WCASH.filter(x => x.day === today).forEach(x => list.push({ t:x.time, k:"فلوس سوگ", n:byName(x.empId) + (x.note ? " · " + x.note : "") + (x.settled ? ` · تحاسب، رجّع ${money(x.settled.change || 0)}` : " · ما تحاسب"), s:"من الدخل", a:x.amount, ro:true }));
+    DRAWS.filter(x => x.day === today).forEach(x => list.push({ t:x.time, k:"سحب", n:(x.who || "المالك") + (x.note ? " · " + x.note : ""), s:"من الدخل", a:x.amount, ro:true }));
+    SPAYS.filter(x => x.day === today).forEach(x => list.push({ t:x.time, k:"تسديد", n:x.supplier || "مورد", s:"من الدخل", a:x.amount, ro:true }));
+    list.sort((a,b) => a.t < b.t ? 1 : -1);
     const fromIncome = list.filter(x => x.s.startsWith("من الدخل")).reduce((s,x) => s + x.a, 0);
+    const srcSum = pre => list.filter(x => x.s.startsWith(pre)).reduce((s,x) => s + x.a, 0);
+    const kTag = k => k === "مادة" ? "tag-sage" : k === "مصروف" ? "tag-rose" : "tag-sand";
     body = `
       <div class="kind-pick">
         <button class="${spendKind === "pur" ? "on" : ""}" data-sk="pur"><b>شراء مواد</b><small>دجاج، لحم، تمن، خبز، لبن، ببسي...</small></button>
@@ -3553,15 +3788,37 @@ function renderSpend(){
       </div>
       <div class="two">${form}
         ${spendKind === "wk" ? wkPanel(today) : `<div class="card"><div class="card-title"><strong>ما صُرف اليوم</strong><b>${money(list.reduce((s,x) => s + x.a, 0))} د.ع</b></div>
-          ${list.length ? `<div class="kv" style="background:var(--cream-2)"><span>منها من الدخل</span><b>${money(fromIncome)}</b></div>` + list.map(x => `<div class="list-row">
-            <span class="tag ${x.k === "مادة" ? "tag-sage" : "tag-rose"}" style="flex:none">${x.k}</span>
-            <div class="grow"><strong>${esc(x.n)}</strong><small>${timeOf(x.t)} · ${x.s}</small></div>
-            <div class="amt">${money(x.a)}</div><button class="btn btn-ghost btn-sm" data-edit="${x.ek}" data-id="${x.id}">تعديل</button><button class="x-del" ${x.del}>×</button></div>`).join("") : emptyBox("لم يُصرف شيء اليوم", "")}</div>`}
+          ${list.length ? `<div class="sp-src">${[["من الدخل", fromIncome], ["من جيبي", srcSum("من جيبي")], ["دين", srcSum("دين")], ["من فلوس السوگ", srcSum("من فلوس السوگ")]].filter(([,v], i) => !i || v).map(([t,v], i) => `<div class="${i ? "" : "main"}"><small>${t}</small><b class="num">${money(v)}</b></div>`).join("")}</div>` + list.map(x => `<div class="list-row">
+            <span class="tag ${kTag(x.k)}" style="flex:none">${x.k}</span>
+            <div class="grow"><strong>${esc(x.n)}</strong><small>${timeOf(x.t)} · ${esc(x.s)}</small></div>
+            <div class="amt">${money(x.a)}</div>${x.ro ? `<span class="sp-ro">من صفحة العمال</span>` : `<button class="btn btn-ghost btn-sm" data-edit="${x.ek}" data-id="${x.id}">تعديل</button><button class="x-del" ${x.del}>×</button>`}</div>`).join("") : emptyBox("لم يُصرف شيء اليوم", "")}</div>`}
       </div>`;
   } else if(spendTab === "month"){
     purTab = "log"; expTab = "month";
-    body = `<div class="sec-title" style="margin-top:0"><h3>مشتريات المواد</h3><span class="rule"></span></div>${grab(_renderPur, "p-purchases")}
-      <div class="sec-title"><h3>المصاريف</h3><span class="rule"></span></div>${grab(_renderExp, "p-expenses")}`;
+    if(!pMonth) pMonth = today.slice(0,7); expMonth = pMonth;
+    const mon = pMonth, [yy, mm] = mon.split("-").map(Number), A = mon + "-01", B = mon + "-" + String(new Date(yy, mm, 0).getDate()).padStart(2, "0");
+    const rows = spendRows(A, B), S = f => rows.filter(f).reduce((s,r) => s + r.a, 0);
+    const months = [...new Set([today.slice(0,7), ...PURS.map(x => x.day.slice(0,7)), ...EXPS.map(x => x.day.slice(0,7)), ...LEDGER.map(x => x.day.slice(0,7))])].sort().reverse();
+    const grp = {}; rows.forEach(r => { const k = r.k === "شراء مواد" ? r.n.split(" · ")[0] : r.k === "مصروف" ? r.n.split(" · ")[0] : r.k; const g = grp[k] ||= { a:0, n:0, k:r.k }; g.a += r.a; g.n++; });
+    const top = Object.entries(grp).sort((a,b) => b[1].a - a[1].a), mx = top[0]?.[1].a || 1;
+    const byDay = {}; rows.forEach(r => { const d = dk(r.t), g = byDay[d] ||= { pur:0, exp:0, wk:0, oth:0, inc:0 }; const c = r.k === "شراء مواد" ? "pur" : r.k === "مصروف" ? "exp" : /عامل|سوگ/.test(r.k) ? "wk" : "oth"; g[c] += r.a; if(r.s === "من الدخل") g.inc += r.a; });
+    const sales = ORDERS.filter(o => o.status !== "cancelled" && dk(o.time) >= A && dk(o.time) <= B).reduce((s,o) => s + o.total, 0);
+    const tot = S(() => true);
+    const kpi = (t, v, cls, sub) => `<div class="card kpi ${cls || ""}"><small>${t}</small><strong class="num">${money(v)}</strong>${sub ? `<span class="kpi-sub">${sub}</span>` : ""}</div>`;
+    const purH = grab(_renderPur, "p-purchases"), expH = grab(_renderExp, "p-expenses");
+    body = `<div class="sp-mbar"><select class="field" id="spMonthSel" style="width:auto">${months.map(m => `<option value="${m}" ${m === mon ? "selected" : ""}>${new Date(m + "-15").toLocaleDateString("ar-IQ-u-nu-latn", { month:"long", year:"numeric" })}</option>`).join("")}</select>
+        <span class="sp-hint">كل اللي طلع بهذا الشهر: مواد، مصاريف، عمال، سحوبات</span></div>
+      <div class="kpis">${kpi("مجموع الصرفيات", tot, "red", sales ? `${Math.round(tot / sales * 100)}% من المبيعات` : "")}${kpi("من الدخل", S(r => r.s === "من الدخل"))}${kpi("من جيب المالك", S(r => r.s === "من جيب المالك"))}${kpi("بالدين", S(r => r.s === "دين"))}</div>
+      <div class="kpis" style="margin-top:10px">${kpi("شراء مواد", S(r => r.k === "شراء مواد"))}${kpi("مصاريف", S(r => r.k === "مصروف"))}${kpi("العمال وفلوس السوگ", S(r => /عامل|سوگ/.test(r.k)))}${kpi("سحوبات وتسديد موردين", S(r => r.k === "سحب" || r.k === "تسديد مورد"))}</div>
+      <div class="two" style="margin-top:16px">
+        <div class="card"><div class="card-title"><strong>وين راحت الفلوس</strong><small style="color:var(--muted)">من الأكثر للأقل</small></div>
+          ${top.length ? top.map(([k,g]) => `<div class="list-row"><div class="grow"><strong>${esc(k)} <small style="color:var(--muted);font-weight:400">· ${ar(g.n)} مرة${g.k !== k ? " · " + esc(g.k) : ""}</small></strong><div class="bar"><i style="width:${g.a / mx * 100}%"></i></div></div><div class="amt">${money(g.a)}<br><small style="color:var(--muted);font-weight:400">${Math.round(g.a / (tot || 1) * 100)}%</small></div></div>`).join("") : emptyBox("ماكو صرفيات بهذا الشهر", "")}</div>
+        <div class="card"><div class="card-title"><strong>يوم بيوم</strong></div>
+          ${Object.keys(byDay).length ? `<div class="table-wrap"><table class="table"><tr><th>اليوم</th><th>مواد</th><th>مصاريف</th><th>عمال</th><th>غيرها</th><th>من الدخل</th></tr>
+          ${Object.entries(byDay).sort((a,b) => a[0] < b[0] ? 1 : -1).map(([d,g]) => `<tr><td>${new Date(d + "T12:00").toLocaleDateString("ar-IQ-u-nu-latn", { weekday:"short", day:"numeric", month:"numeric" })}</td><td class="num">${g.pur ? money(g.pur) : "—"}</td><td class="num">${g.exp ? money(g.exp) : "—"}</td><td class="num">${g.wk ? money(g.wk) : "—"}</td><td class="num">${g.oth ? money(g.oth) : "—"}</td><td class="num"><b>${money(g.inc)}</b></td></tr>`).join("")}</table></div>` : emptyBox("ماكو", "")}</div>
+      </div>
+      <details class="sp-det" ${spOpen.pur ? "open" : ""} data-spdet="pur"><summary><b>تفاصيل شراء المواد</b><span class="num">${money(S(r => r.k === "شراء مواد"))} د.ع</span></summary>${purH}</details>
+      <details class="sp-det" ${spOpen.exp ? "open" : ""} data-spdet="exp"><summary><b>تفاصيل المصاريف</b><span class="num">${money(S(r => r.k === "مصروف"))} د.ع</span></summary>${expH}</details>`;
   } else if(spendTab === "fixed"){ expTab = "fixed"; body = grab(_renderExp, "p-expenses"); }
   else if(spendTab === "sup"){ purTab = "sup"; body = grab(_renderPur, "p-purchases"); }
   else { expTab = "draw"; body = grab(_renderExp, "p-expenses"); }
@@ -3569,7 +3826,11 @@ function renderSpend(){
   /* الكاشير ما يدفع من جيبه ولا بالدين: بس من الدخل */
   if(!isOwner) document.querySelectorAll('#p-spend [data-pu="pay"]:not([data-v="نقد"]), #p-spend [data-ex="src"]:not([data-v="قاصة"])').forEach(b => b.remove());
   if(spendTab === "new" && spendKind === "pur") updPuHint();
+  /* بالشهر: اختيار الشهر مرة وحدة فوق، فنشيل اختيار الشهر المكرر من التفاصيل */
+  if(spendTab === "month") document.querySelectorAll("#p-spend .sp-det #pMonthSel, #p-spend .sp-det #expMonthSel").forEach(x => x.remove());
 }
+document.addEventListener("change", e => { if(e.target.id === "spMonthSel"){ pMonth = expMonth = e.target.value; renderSpend(); } });
+document.addEventListener("toggle", e => { const d = e.target; if(d.dataset && d.dataset.spdet) spOpen[d.dataset.spdet] = d.open; }, true);
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-sptab]"); if(t){ spendTab = t.dataset.sptab; renderSpend(); return; }
   const k = e.target.closest("[data-sk]"); if(k){ spendKind = k.dataset.sk; renderSpend(); }
@@ -3818,6 +4079,7 @@ function reloadState(){
   DINFO = store.get("driverInfo", {}); DHAND = store.get("driverHand", {});
   const l = store.get("labanCfg", null); if(l){ Object.assign(LABAN_CH, l.ch || {}); Object.assign(LABAN_LAMB, l.lamb || {}); }
   Object.assign(BREAD, store.get("breadCfg", {}));
+  KITEMS = store.get("cookItems", null) || structuredClone(KDEF); rebuildMeats();
 }
 function afterRemote(){
   reloadState(); fixWages();
