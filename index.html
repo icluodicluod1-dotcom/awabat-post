@@ -2346,10 +2346,10 @@ function renderPurchases(){
       <div class="card"><div class="card-title"><strong>فاتورة شراء</strong></div>
         <div class="sform">
           <div><span class="fs">شنو اشتريت؟</span>
-            <div class="chips-row" style="margin-top:6px">${PITEMS.map(i => `<button class="chip ${i.name === pItem ? "on" : ""}" data-pu="item" data-v="${esc(i.name)}">${esc(i.name)}${tracked(i.name) ? ' <i class="trk">عدد</i>' : ""}</button>`).join("")}
+            <div class="chips-row" style="margin-top:6px">${PITEMS.map(i => `<button class="chip ${i.name === pItem ? "on" : ""}" data-pu="item" data-v="${esc(i.name)}">${esc(i.name)}${tracked(i.name) ? ` <i class="trk">${isWeight(invCfg(i.name).piece) ? "وزن" : "عدد"}</i>` : ""}</button>`).join("")}
               <button class="chip" data-pu="newItem">+ مادة</button><button class="chip chip-tool" data-pu="manage">تعديل المواد</button></div></div>
           ${TR ? `<div><span class="fs">كم ${esc(bu)}؟</span>
-            <div class="stepper"><button class="st-b" data-pu="qty" data-v="-1">−</button><input class="field" id="puQty" value="1" inputmode="numeric" style="font-size:18px;font-weight:700"><button class="st-b" data-pu="qty" data-v="1">+</button></div>
+            <div class="stepper"><button class="st-b" data-pu="qty" data-v="-1">−</button><input class="field" id="puQty" value="1" inputmode="decimal" style="font-size:18px;font-weight:700"><button class="st-b" data-pu="qty" data-v="1">+</button></div>
             <div class="pu-note" id="puPieces"></div></div>` : ""}
           <div><span class="fs">المبلغ الكلي</span>
             <input class="field" id="puTotal" inputmode="numeric" placeholder="كم دفعت؟" style="margin-top:4px;font-size:20px;font-weight:700;text-align:center">
@@ -2396,14 +2396,14 @@ function renderPurchases(){
   $("p-purchases").innerHTML = `<div class="seg" style="margin-bottom:16px">${tabs.map(([k,t]) => `<button data-putab="${k}" class="${purTab === k ? "active" : ""}">${t}</button>`).join("")}</div>${body}`;
   updPuHint();
 }
-const isWeight = u => ["كيلو","كغم","غرام","طن"].includes(u);
+const isWeight = u => ["كيلو","كغم","كيلوغرام","كيلو غرام","غرام","طن"].includes(String(u || "").trim());
 const qtyTxt = x => x.qty ? ` · ${ar(x.qty)}${x.unit ? " " + esc(x.unit) : ""}` : "";
 /* المجموع = الكمية × سعر الوحدة */
 function puRecalc(){ if(!$("puUnitPrice") || !$("puQty")) return; const q = numIn("puQty"), u = toNum($("puUnitPrice")?.value || "");
   if(!$("puTotal") || !$("puUnitPrice") || !$("puSum")) return; const t = q && u ? Math.round(q * u) : 0; $("puTotal").value = t || "";
   $("puSum").innerHTML = t ? `${money(t)} د.ع <small>(${q} × ${money(u)})</small>` : "—"; }
 function updPuHint(){
-  const pp = $("puPieces"); if(pp && pItem){ const c = invCfg(pItem), it = PITEMS.find(i => i.name === pItem) || {}, q = numIn("puQty") || 0;
+  const pp = $("puPieces"); if(pp && pItem){ const c = invCfg(pItem), it = PITEMS.find(i => i.name === pItem) || {}, q = parseQty($("puQty").value) || 0;
     pp.textContent = it.unit && it.unit !== c.piece && c.per > 1 && q ? `= ${ar(q * c.per)} ${c.piece} تنضاف للمخزون` : q ? `${ar(q)} ${c.piece} تنضاف للمخزون` : ""; }
   puRecalc();
   const h = $("puHint"); if(!h) return;
@@ -2429,9 +2429,9 @@ function manageItems(){
           <button class="btn btn-ghost btn-sm" data-mg="ren" data-k="${k}">الاسم</button>
           <button class="x-del" data-mg="del" data-k="${k}" title="حذف">×</button></div>
         ${c.track ? `<div class="mg-sub">
-          <label>أشتريه بالـ <select class="field" data-mgf="unit" data-k="${k}"><option value="">${esc(c.piece)} (بالحبة)</option>${PUR_UNITS.filter(u => u !== c.piece).map(u => `<option ${u === U ? "selected" : ""}>${esc(u)}</option>`).join("")}</select></label>
-          ${U ? `<label>الـ${esc(U)} بيه ${num(k, "per", c.per)} ${esc(c.piece)}</label>` : ""}
-          <label>اسم الحبة <input class="field mg-txt" data-mgf="piece" data-k="${k}" value="${esc(c.piece)}"></label>
+          <label>أشتريه بالـ <select class="field" data-mgf="unit" data-k="${k}"><option value="">${isWeight(c.piece) ? esc(c.piece) + " (بالوزن)" : esc(c.piece) + " (بالحبة)"}</option>${PUR_UNITS.filter(u => u !== c.piece).map(u => `<option ${u === U ? "selected" : ""}>${esc(u)}</option>`).join("")}</select></label>
+          ${U && !isWeight(c.piece) ? `<label>الـ${esc(U)} بيه ${num(k, "per", c.per)} ${esc(c.piece)}</label>` : ""}
+          ${isWeight(c.piece) ? `<small style="color:var(--muted)">تنحسب بالوزن، تكدر تكتب 2.5 كيلو</small>` : `<label>اسم الحبة <input class="field mg-txt" data-mgf="piece" data-k="${k}" value="${esc(c.piece)}"></label>`}
           <label>نبّهني إذا قلّ عن ${num(k, "min", c.min)} ${esc(c.piece)}</label></div>` : ""}
       </div>`; }).join("") || `<div style="color:var(--muted)">لا توجد مواد</div>`}</div>
     <button class="btn btn-ghost btn-sm" data-mg="addItem" style="margin-top:10px">+ مادة جديدة</button>
@@ -2445,7 +2445,11 @@ document.addEventListener("change", e => {
   const it = PITEMS[+f.dataset.k]; if(!it) return; const c = invCfg(it.name), v = f.value;
   switch(f.dataset.mgf){
     case "track": c.track = f.checked; break;
-    case "unit": it.unit = v; if(v && c.per <= 1) c.per = 24; break;
+    case "unit":
+      /* الكيلو والوزن: المادة تنحسب بالكيلو مباشرة، بدون «كم حبة» */
+      if(isWeight(v)){ it.unit = v; c.piece = v; c.per = 1; }
+      else { if(isWeight(c.piece) && v !== "") c.piece = "حبة"; it.unit = v; if(v && c.per <= 1) c.per = 24; }
+      break;
     case "per": c.per = Math.max(1, +v || 1); break;
     case "min": c.min = Math.max(0, +v || 0); break;
     case "piece": if(v.trim()) c.piece = v.trim(); break;
@@ -2494,7 +2498,7 @@ document.addEventListener("click", e => {
     case "newItem": askName("مادة جديدة", "مثلاً: طماطة معجون، مناديل", n => { if(empOfItem(n)) return toast(`«${n}» اسم عامل. فلوسه تنسجل من صفحة الموظفين`); if(!PITEMS.some(i => i.name === n)) PITEMS.push({ name:n, unit:"" }); pItem = n; pUnit = null; savePur(); renderPurchases(); }); break;
     case "newUnit": askName("وحدة الشراء", "مثلاً: طبگة، باكيت، جليك", n => { if(!PUR_UNITS.includes(n)){ PUR_UNITS.push(n); store.set("purUnits", PUR_UNITS); }
       pUnit = n; const it = PITEMS.find(i => i.name === pItem); if(it) it.unit = n; savePur(); renderPurchases(); }); break;
-    case "qty": { $("puQty").value = Math.max(1, (numIn("puQty") || 0) + +b.dataset.v); updPuHint(); break; }
+    case "qty": { const cur = parseQty($("puQty").value) || 0; $("puQty").value = Math.max(isWeight(invCfg(pItem).piece) ? 0.5 : 1, cur + +b.dataset.v); updPuHint(); break; }
     case "setq": { $("puQty").value = b.dataset.v; b.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); updPuHint(); break; }
     case "adj": { $("puUnitPrice").value = Math.max(0, toNum($("puUnitPrice").value) + +b.dataset.v); updPuHint(); break; }
     case "sup": pSup = b.dataset.v; b.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); break;
@@ -2507,7 +2511,7 @@ document.addEventListener("click", e => {
           addEntry(wEmp.id, "pay", amt, dk(new Date()), "دفعة"); saveStaff(); $("puTotal").value = ""; toast(`انسجلت دفعة ${money(amt)} لـ ${wEmp.name}`); renderPurchases(); }
         return; }
       const TR = tracked(pItem), it0 = PITEMS.find(i => i.name === pItem) || {}, c0 = invCfg(pItem);
-      const qty = TR ? (parseFloat(String($("puQty").value).replace(/[٠-٩]/g, d => AR.indexOf(d))) || 0) : 0, total = toNum($("puTotal").value);
+      const qty = TR ? (parseQty($("puQty").value) || 0) : 0, total = toNum($("puTotal").value);
       const unit = TR ? (it0.unit && it0.unit !== c0.piece ? it0.unit : c0.piece) : "";
       if(TR && !qty) return toast("اكتب العدد"); if(!total) return toast("اكتب المبلغ");
       if(pPay === "دين" && !pSup) return toast("اختر المورد ليُسجَّل الدين عليه");
