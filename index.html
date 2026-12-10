@@ -492,6 +492,25 @@ main{overflow-x:hidden}
 .sk-others{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px;align-items:stretch}
 .sk-others::-webkit-scrollbar{display:none}
 .sk-big strong,.sk-big small{white-space:nowrap}
+.mp-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--cream-2);border-radius:14px;padding:10px 12px}
+.mp-flow div{display:flex;flex-direction:column;align-items:center;min-width:44px}.mp-flow small{font-size:11px;color:var(--muted)}.mp-flow b{font-size:16px}
+.mp-flow i{font-style:normal;color:var(--muted)}.mp-flow .res b{color:var(--red);font-size:19px}
+.mp-note{font-size:12.5px;color:var(--muted);margin:8px 2px 4px}
+.mp-sec{border-top:1px dashed var(--line);padding:12px 0 4px;display:grid;gap:4px}
+.mp-sec > small{color:var(--muted);font-size:12px}
+.mp-row{display:flex;gap:6px;align-items:center;margin-top:4px}.mp-row .field{flex:1;min-width:0}
+.mp-keep{font-size:12.5px;display:flex;gap:6px;align-items:center;margin-top:6px}
+.mp-prev{font-size:12.5px;color:var(--muted);min-height:16px}
+.mp-fr{margin-top:6px}
+.mr-wrap{display:grid;gap:14px}
+.mr-card{padding-bottom:12px}
+.mr-card .mp-flow{justify-content:space-between}
+.mr-sub{display:flex;flex-wrap:wrap;gap:8px 20px;padding:12px 16px 0;font-size:13px}
+.mr-sub > div{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mr-sub small{color:var(--muted);font-size:12px}
+.mr-sub span{background:var(--cream-2);border-radius:8px;padding:2px 8px}
+.mp-diff{margin-top:6px;padding:7px 10px;border-radius:10px;font-size:13px;font-weight:700}
+.mp-diff.ok{background:#e7f2ea;color:#1f5a35}.mp-diff.bad{background:#f8e6e2;color:#b3261e}.mp-diff.more{background:#fbf0d9;color:#8a5a00}
 @media(max-width:600px){
   .sk{grid-template-columns:1fr;grid-template-areas:"top" "big" "det" "btn";padding:10px 12px}
   .sk-big strong{font-size:24px}
@@ -1179,10 +1198,22 @@ function counts(list){
   return c;
 }
 /* الأرقام: الكسور تنكتب بالكلام (دجاجة وربع، نص...) بدل 1٫25 */
-const nf = n => { n = Math.round((n || 0) * 100) / 100; const neg = n < 0; n = Math.abs(n);
-  const w = Math.floor(n), f = Math.round((n - w) * 100), FR = { 25:"ربع", 50:"نص", 75:"ثلاث أرباع" };
-  let t = FR[f] ? (w ? ar(w) + " و" + FR[f] : FR[f]) : ar(String(n).replace(".", "."));
-  return (neg ? "−" : "") + t; };
+/* أعداد الدجاج بالأرقام العادية: 24.25 ، 13.5 ، 0.75 — نفس الشكل اللي ينكتب بالحاسبة */
+const nf = n => { n = Math.round((n || 0) * 100) / 100;
+  return "\u2066" + (n < 0 ? "−" : "") + String(Math.abs(n)) + "\u2069"; };
+/* قراءة عدد الدجاج مهما انكتب: 13.5 ، 13٫5 ، ١٣٫٥ ، 13 ونص ، 13½ ، ثلاث ارباع ، ربع ... وإذا ما انفهم يرجع NaN */
+function parseQty(t){
+  let x = String(t || "").trim().replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/[٫,،]/g, ".").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه");
+  x = x.replace(/(دجاج\S*|قطع\S*|حبه|حبات)/g, " ").trim();
+  if(!x) return NaN;
+  let frac = 0;
+  const FW = [[/ثلاث\s*ا?رباع|¾/, 0.75], [/نص|نصف|½/, 0.5], [/ربع|¼/, 0.25]];
+  for(const [re, v] of FW){ if(re.test(x)){ frac = v; x = x.replace(re, " "); break; } }
+  x = x.replace(/\s*و\s*/g, " ").trim();
+  if(!x) return frac;
+  if(!/^\d+(\.\d+)?$/.test(x)) return NaN;
+  return +x + frac;
+}
 
 /* ---------- الرئيسية ---------- */
 function todayOrders(){ const n = new Date(); return ORDERS.filter(o => sameDay(new Date(o.time), n)); }
@@ -1245,8 +1276,8 @@ function renderStockStrip(){
       return `<div class="sk ${cl}">
         <div class="sk-top"><b>${M.n}</b><span class="sk-st">${!has ? "لم يُسجَّل التنزيل" : left <= 0 ? "خلص" : cl === "low" ? "قليل" : "متوفر"}</span></div>
         <div class="sk-big"><strong class="num">${has ? nf(left) : "—"}</strong><small>${M.p} باقي</small></div>
-        <div class="sk-det">من أمس ${nf(d.c)} · نزل اليوم ${nf(d.d)} · انباع ${nf(d.s)}</div>
-        <button class="btn btn-ghost btn-sm sk-btn" data-skdown="${m}">${d.d ? "+ تنزيل إضافي" : "سجّل التنزيل"}</button>
+        <div class="sk-det">من أمس ${nf(d.c)} · نزل ${nf(d.d)} · انباع ${nf(d.s)}${d.u ? ` · بدون بيع ${nf(d.u)}` : ""}${d.real != null ? ` · <b>الجرد ${nf(d.real)}</b>` : ""}</div>
+        <button class="btn btn-ghost btn-sm sk-btn" data-skdown="${m}">${d.d ? "التنزيل والجرد" : "سجّل التنزيل"}</button>
       </div>`; }).join("");
     PITEMS.forEach(i => { const c = invCfg(i.name); if(c.link === "cook" || !c.track) return; const ev = invEvents(i.name); if(!ev.some(e => e.q > 0 || e.set)) return;
       const v = invStock(i.name); others.push([i.name, Math.max(0, v), c.piece, v <= 0 ? "out" : v <= c.min ? "low" : ""]); });
@@ -1255,14 +1286,57 @@ function renderStockStrip(){
 }
 /* تسجيل التنزيل من الكاشير مباشرة: أول مرة يسجّل العدد، وبعدها يضيف عليه */
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-skdown]"); if(!b) return;
-  const m = b.dataset.skdown, M = MEATS[m], today = dk(new Date()), v = ((COOK[today] ||= {})[m] ||= {}), first = !v.down;
-  askName(first ? `كم ${M.p} نزلت اليوم؟` : `كم ${M.p} نزلت زيادة؟ (المسجّل ${nf(v.down)})`, "العدد", x => {
-    const n = parseFloat(String(x).replace(/[٠-٩]/g, d => AR.indexOf(d)));
-    if(isNaN(n) || n <= 0) return toast("اكتب رقماً صحيحاً");
-    v.down = (v.down || 0) + n; saveInv(); toast(`تم: نزل ${nf(v.down)} ${M.p} من ${M.n}`); renderStockStrip();
-  });
+  const b = e.target.closest("[data-skdown]"); if(!b) return; meatPanel(b.dataset.skdown);
 });
+/* نافذة وحدة للدجاج أو اللحم: التنزيل (إضافة أو تعديل)، الاستهلاك بدون بيع، وجرد آخر الليل */
+function meatPanel(m){
+  const M = MEATS[m], today = dk(new Date()), r = meatDay(today, m), bs = soldBySize(today, m);
+  const qs = m === "chicken" ? [[0.25,"0.25"],[0.5,"0.5"],[1,"1"],[2,"2"],[3,"3"]] : [[1,"1"],[2,"2"],[3,"3"]];
+  $("printBtn").style.display = "none";
+  $("receipt").innerHTML = `<h3 style="margin:0 0 10px">${M.n} اليوم</h3>
+    <div class="mp-flow"><div><small>من أمس</small><b>${nf(r.c)}</b></div><i>+</i><div><small>نزل</small><b>${nf(r.d)}</b></div><i>−</i><div><small>انباع</small><b>${nf(r.s)}</b></div><i>−</i><div><small>بدون بيع</small><b>${nf(r.u)}</b></div><i>=</i><div class="res"><small>الباقي</small><b>${nf(r.left)}</b></div></div>
+    <div class="mp-note">انباع اليوم: ${Object.entries(bs).map(([z,q]) => `${esc(z)} × ${ar(q)}`).join("، ") || "ولا شي"}</div>
+    <div class="mp-sec"><b>التنزيل</b><small>المسجّل ${nf(r.d)} ${M.p}</small>
+      <div class="mp-row"><input class="field mp-q" id="mpDown" inputmode="decimal" placeholder="العدد"><button class="btn btn-red btn-sm" data-mp="add" data-m="${m}">+ إضافة دفعة</button><button class="btn btn-ghost btn-sm" data-mp="set" data-m="${m}">تعديل المجموع</button></div>
+      <div class="mp-prev" id="mpDownP"></div></div>
+    <div class="mp-sec"><b>استهلاك بدون بيع</b><small>غداء العمال، تالف، ضيافة... حتى ما يطلع نقص</small>
+      <div class="chips-row" id="mpQ">${qs.map(([q,t],i) => `<button class="chip ${i === 1 ? "on" : ""}" data-mpq="${q}">${t}</button>`).join("")}</div>
+      <div class="chips-row" id="mpW" style="margin-top:6px">${["غداء العمال","تالف","ضيافة","أخرى"].map((w,i) => `<button class="chip ${i === 0 ? "on" : ""}" data-mpw="${w}">${w}</button>`).join("")}</div>
+      <button class="btn btn-ghost btn-sm" data-mp="use" data-m="${m}" style="margin-top:8px">تسجيل</button>
+      ${r.used.map((u,i) => `<div class="kv" style="font-size:13px"><span>${esc(u.w)} · ${timeOf(u.t)}</span><b>${nf(u.q)} <button class="x-del" data-mp="unuse" data-m="${m}" data-i="${i}">×</button></b></div>`).join("")}</div>
+    <div class="mp-sec"><b>جرد آخر الليل</b><small>عدّ اللي باقي فعلاً${r.real != null ? ` · المسجّل ${nf(r.real)}` : ""}. الربع = 0.25 ، النص = 0.5 ، ثلاث أرباع = 0.75</small>
+      <div class="mp-row"><input class="field mp-q" id="mpLeft" inputmode="decimal" placeholder="كم باقي فعلاً؟" value="${r.real ?? ""}"><button class="btn btn-red btn-sm" data-mp="count" data-m="${m}">حفظ الجرد</button></div>
+      ${m === "chicken" ? `<div class="chips-row mp-fr">${[["0","رقم صحيح"],["0.25","+ 0.25"],["0.5","+ 0.5"],["0.75","+ 0.75"]].map(([v,t]) => `<button class="chip" data-mpfr="${v}" data-for="mpLeft"><bdi dir="ltr">${t}</bdi></button>`).join("")}</div>` : ""}
+      <div class="mp-prev" id="mpLeftP"></div>
+      <label class="mp-keep"><input type="checkbox" id="mpKeep" ${r.keep ? "checked" : ""}> الباقي ينحسب لباچر (إذا انرمى أو انطى للعمال شيل الصح)</label>
+      ${r.real != null ? `<div class="mp-diff ${Math.abs(r.real - r.left) < 0.01 ? "ok" : r.real < r.left ? "bad" : "more"}">${Math.abs(r.real - r.left) < 0.01 ? "مطابق ✓" : r.real < r.left ? `ناقص ${nf(r.left - r.real)} ${M.p} عن الحساب` : `زايد ${nf(r.real - r.left)} ${M.p} عن الحساب`}</div>` : ""}</div>`;
+  $("receiptOverlay").classList.add("show");
+}
+document.addEventListener("click", e => {
+  const q = e.target.closest("[data-mpq],[data-mpw]"); if(q){ q.parentElement.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === q)); return; }
+  const b = e.target.closest("[data-mp]"); if(!b) return;
+  const m = b.dataset.m, M = MEATS[m], today = dk(new Date()), num = id => parseQty($(id).value);
+  const v = cookRec(today, m);
+  switch(b.dataset.mp){
+    case "add": { const n = num("mpDown"); if(!(n > 0)) return toast("اكتب العدد"); v.down = (v.down || 0) + n; toast(`صار التنزيل ${nf(v.down)} ${M.p}`); break; }
+    case "set": { const n = num("mpDown"); if(isNaN(n) || n < 0) return toast("اكتب العدد"); v.down = n; toast(`التنزيل صار ${nf(n)} ${M.p}`); break; }
+    case "use": { const qq = +document.querySelector("#mpQ .chip.on")?.dataset.mpq || 0, w = document.querySelector("#mpW .chip.on")?.dataset.mpw || "أخرى"; if(!qq) return;
+      (v.used ||= []).push({ q: qq, w, t: new Date().toISOString() }); toast(`انسجل ${nf(qq)} ${M.p} · ${w}`); break; }
+    case "unuse": (v.used ||= []).splice(+b.dataset.i, 1); break;
+    case "count": { const n = num("mpLeft"); if(isNaN(n) || n < 0) return toast("ما فهمت الرقم");
+      /* بعد نص الليل ولحد الساعة 5 الصبح، الجرد يروح لليوم اللي فات */
+      const cd = new Date().getHours() < 5 ? prevDay(today) : today, w = cd === today ? v : cookRec(cd, m);
+      w.left = n; w.keep = $("mpKeep").checked; toast(cd === today ? "انحفظ الجرد" : "انحفظ جرد ليلة أمس"); break; }
+  }
+  saveInv(); renderStockStrip(); if(location.hash.slice(1) === "inventory") renderInventory(); meatPanel(m);
+});
+/* معاينة الرقم وقت الكتابة: يكتبلك شنو فهم السيستم قبل الحفظ */
+document.addEventListener("input", e => { if(!e.target.classList?.contains("mp-q")) return; const p = $(e.target.id + "P"), v = parseQty(e.target.value);
+  if(p) p.innerHTML = !e.target.value.trim() ? "" : isNaN(v) ? `<span style="color:#b3261e">ما فهمت الرقم. اكتب مثلاً 13 أو 13.5 أو 13 ونص</span>` : `= <b>${nf(v)}</b>`; });
+document.addEventListener("click", e => { const b = e.target.closest("[data-mpfr]"); if(!b) return; const el = $(b.dataset.for); if(!el) return;
+  const cur = parseQty(el.value), whole = isNaN(cur) ? 0 : Math.floor(cur); el.value = String(whole + +b.dataset.mpfr); el.dispatchEvent(new Event("input", { bubbles:true })); });
+document.addEventListener("change", e => { if(e.target.id !== "mpKeep") return; const b = document.querySelector('[data-mp="count"]'); if(!b) return;
+  const v = cookRec(dk(new Date()), b.dataset.m); v.keep = e.target.checked; saveInv(); });
 
 /* الكاشير: كل المنيو بشاشة وحدة. كل حجم زر لحاله، بدون تنقّل بين الأقسام */
 function renderCashier(){
@@ -2486,14 +2560,26 @@ function invDailyUse(name){
 }
 /* التنزيل اليومي: دجاج ولحم */
 function sold(day, m = "chicken"){ return counts(ordersOn(day))[m]; }
+/* الدجاج واللحم:
+   الباقي = من أمس + التنزيل − المبيوع − المستهلك بدون بيع (غداء العمال، تالف، ضيافة)
+   «من أمس» = جرد آخر الليل إذا انسجل (وإذا انرمى الباقي = صفر)، وإلا يُحسب */
+const usedOf = v => (v?.used || []).reduce((s,u) => s + (+u.q || 0), 0);
 function carry(day, m = "chicken", depth = 0){
   const y = prevDay(day), v = COOK[y]?.[m];
+  if(v && v.keep === false) return 0;
   if(v && v.left != null) return v.left;
   if(depth > 6 || (!v && !ordersOn(y).length)) return 0;
-  return Math.max(0, carry(y, m, depth + 1) + (v?.down || 0) - sold(y, m));
+  return Math.max(0, carry(y, m, depth + 1) + (v?.down || 0) - sold(y, m) - usedOf(v));
 }
-function meatDay(day, m){ const v = COOK[day]?.[m] || {}, c = carry(day, m), d = v.down || 0, s = sold(day, m), left = c + d - s;
-  return { c, d, s, left, real: v.left }; }
+function meatDay(day, m){ const v = COOK[day]?.[m] || {}, c = carry(day, m), d = v.down || 0, s = sold(day, m), u = usedOf(v), left = c + d - s - u;
+  return { c, d, s, u, left, real: v.left, keep: v.keep !== false, used: v.used || [] }; }
+/* المبيوع حسب الحجم، حتى الكاشير يطابق بالعين */
+function soldBySize(day, m){
+  const ids = m === "chicken" ? ["mandi-chicken","bukhari-chicken"] : ["lamb-mandi"], g = {};
+  ordersOn(day).forEach(o => o.lines.forEach(l => { if(ids.includes(l.key.split("|")[0])) g[l.size] = (g[l.size] || 0) + l.qty; }));
+  return g;
+}
+const cookRec = (day, m) => { const v = ((COOK[day] ||= {})[m] ||= {}); v.at = Date.now(); return v; };
 
 function renderInventory(){
   const today = dk(new Date());
@@ -2560,7 +2646,8 @@ function renderInventory(){
         <div class="meat-flow">
           <div><small>المتبقي من أمس</small><b>${nf(r.c)}</b></div><i>+</i>
           <div class="hl"><small>تنزيل اليوم</small><b>${nf(r.d)}</b></div><i>−</i>
-          <div><small>المُباع</small><b>${nf(r.s)}</b></div><i>=</i>
+          <div><small>المُباع</small><b>${nf(r.s)}</b></div><i>−</i>
+          <div><small>بدون بيع</small><b>${nf(r.u)}</b></div><i>=</i>
           <div class="${r.left < 0 ? "bad" : "res"}"><small>الباقي</small><b>${nf(r.left)}</b></div>
         </div>
         ${r.left < 0 ? `<div class="meat-warn">المُباع أكثر من الكمية المنزّلة. زِد رقم التنزيل.</div>` : ""}
@@ -2568,7 +2655,7 @@ function renderInventory(){
           <small style="color:var(--muted)">كم تم تنزيل ${M.n} اليوم؟</small>
           <div class="chips-row" style="margin:6px 0 8px">${M.chips.map(n => `<button class="chip ${r.d === n ? "on" : ""}" data-iv="down" data-m="${m}" data-v="${n}">${ar(n)}</button>`).join("")}</div>
           <div class="stepper"><button class="st-b" data-iv="downStep" data-m="${m}" data-v="-1">−</button><input class="field" value="${ar(r.d)}" readonly style="text-align:center;font-weight:700"><button class="st-b" data-iv="downStep" data-m="${m}" data-v="1">+</button></div>
-          <button class="btn btn-ghost btn-sm" style="margin-top:10px" data-iv="realLeft" data-m="${m}">آخر الليل: جرد المتبقي يدوياً</button>
+          <button class="btn btn-ghost btn-sm" style="margin-top:10px" data-iv="realLeft" data-m="${m}">استهلاك بدون بيع · جرد آخر الليل</button>
           ${r.real != null ? `<div style="font-size:12.5px;margin-top:6px;color:${r.real < r.left - 0.01 ? "#b3261e" : "var(--muted)"}">الجرد ${nf(r.real)}${r.real < r.left - 0.01 ? ` · ناقص ${nf(r.left - r.real)} عن المتوقع` : ""} · وهذا ما يبقى للغد</div>` : ""}
         </div></div>`; };
     body = `<div class="card" style="padding:12px 16px;margin-bottom:14px;font-size:13px;line-height:1.9;color:var(--muted)">
@@ -2647,12 +2734,9 @@ document.addEventListener("click", e => {
       }
       saveInv(); $("receiptOverlay").classList.remove("show"); $("printBtn").style.display = "";
       toast(f.kind === "set" ? "تم الحفظ" : msg); renderInventory(); break; }
-    case "down": case "downStep": { const m = b.dataset.m, v = ((COOK[today] ||= {})[m] ||= {});
+    case "down": case "downStep": { const m = b.dataset.m, v = cookRec(today, m);
       v.down = b.dataset.iv === "down" ? +b.dataset.v : Math.max(0, (v.down || 0) + +b.dataset.v); saveInv(); renderInventory(); break; }
-    case "realLeft": { const m = b.dataset.m, r = meatDay(today, m);
-      const x = prompt(`كم ${MEATS[m].p} تبقّى فعلاً؟ (المتوقع ${Math.max(0, Math.round(r.left * 100) / 100)})`, r.real ?? Math.max(0, r.left)); if(x === null) return;
-      const n = parseFloat(String(x).replace(/[٠-٩]/g, d => AR.indexOf(d))); if(isNaN(n)) return;
-      ((COOK[today] ||= {})[m] ||= {}).left = n; saveInv(); renderInventory(); break; }
+    case "realLeft": meatPanel(b.dataset.m); break;
     case "del": if(!confirm("هل تريد حذف هذه الحركة؟")) return; IMOVES = IMOVES.filter(x => x.id !== b.dataset.id); saveInv(); renderInventory(); break;
   }
 });
@@ -2796,6 +2880,35 @@ function finRange(){
   else { a = new Date(now.getFullYear(), now.getMonth() + finOff, 1); b = new Date(a.getFullYear(), a.getMonth() + 1, 0); }
   return [dk(a), dk(b)];
 }
+/* تقرير الدجاج واللحم: لكل يوم من أمس + نزل − انباع − بدون بيع = الحساب، والجرد والفرق.
+   كلشي بالأرقام، والأحجام بالعدد (ربع × 6) حتى يطابق ويه المطبخ */
+function meatReport(A, B){
+  const days = []; for(let d = A; d <= B && days.length < 62; d = (() => { const x = new Date(d + "T12:00"); x.setDate(x.getDate() + 1); return dk(x); })()) days.push(d);
+  const today = dk(new Date()); const ds = days.filter(d => d <= today);
+  const block = m => {
+    const M = MEATS[m], rows = ds.map(day => ({ ...meatDay(day, m), day, bs: soldBySize(day, m) })).filter(r => r.c || r.d > 0 || r.s || r.u || r.real != null);
+    if(!rows.length) return "";
+    const T = k => rows.reduce((s,r) => s + (r[k] || 0), 0), diffOf = r => r.real == null ? null : Math.round((r.real - r.left) * 100) / 100;
+    const sz = {}; rows.forEach(r => Object.entries(r.bs).forEach(([z,q]) => sz[z] = (sz[z] || 0) + q));
+    const used = {}; rows.forEach(r => r.used.forEach(u => used[u.w] = (used[u.w] || 0) + (+u.q || 0)));
+    const short = rows.reduce((s,r) => { const x = diffOf(r); return s + (x != null && x < 0 ? -x : 0); }, 0), noCount = rows.filter(r => r.real == null && r.day !== today).length;
+    const one = rows.length === 1 ? rows[0] : null;
+    return `<div class="card mr-card"><div class="card-title"><strong>${M.n}</strong><small style="color:var(--muted)">بالـ${M.p}</small></div>
+      ${one ? `<div class="mp-flow" style="margin:0 16px"><div><small>من أمس</small><b>${nf(one.c)}</b></div><i>+</i><div><small>نزل</small><b>${nf(one.d)}</b></div><i>−</i><div><small>انباع</small><b>${nf(one.s)}</b></div><i>−</i><div><small>بدون بيع</small><b>${nf(one.u)}</b></div><i>=</i><div class="res"><small>الحساب</small><b>${nf(one.left)}</b></div><i>·</i><div><small>الجرد</small><b>${one.real != null ? nf(one.real) : "—"}</b></div></div>`
+      : `<div class="table-wrap"><table class="table"><tr><th>اليوم</th><th>من أمس</th><th>نزل</th><th>انباع</th><th>بدون بيع</th><th>الحساب</th><th>الجرد</th><th>الفرق</th></tr>
+        ${rows.map(r => { const x = diffOf(r); return `<tr><td>${new Date(r.day + "T12:00").toLocaleDateString("ar-IQ-u-nu-latn",{ weekday:"short", day:"numeric", month:"numeric" })}</td><td>${nf(r.c)}</td><td><b>${nf(r.d)}</b></td><td>${nf(r.s)}</td><td>${r.u ? nf(r.u) : "—"}</td><td>${nf(r.left)}</td><td>${r.real != null ? nf(r.real) : "—"}${r.real != null && !r.keep ? ` <small style="color:var(--muted)">(انرمى)</small>` : ""}</td>
+          <td style="color:${x == null ? "var(--muted)" : x < 0 ? "#b3261e" : x > 0 ? "#8a5a00" : "#2e7d4f"};font-weight:700">${x == null ? "ما انجرد" : x === 0 ? "مطابق" : (x < 0 ? "ناقص " : "زايد ") + nf(Math.abs(x))}</td></tr>`; }).join("")}
+        <tr style="font-weight:800;background:var(--cream-2)"><td>المجموع</td><td></td><td>${nf(T("d"))}</td><td>${nf(T("s"))}</td><td>${nf(T("u"))}</td><td></td><td></td><td style="color:${short ? "#b3261e" : "inherit"}">${short ? "ناقص " + nf(short) : ""}</td></tr></table></div>`}
+      <div class="mr-sub">
+        <div><small>المبيوع حسب الحجم</small>${Object.entries(sz).map(([z,q]) => `<span>${esc(z)} × ${q}</span>`).join("") || "<span>—</span>"}</div>
+        <div><small>بدون بيع</small>${Object.entries(used).map(([w,q]) => `<span>${esc(w)} ${nf(q)}</span>`).join("") || "<span>—</span>"}</div>
+        ${one && one.real != null ? `<div><small>الجرد</small><span class="mp-diff ${Math.abs(one.real - one.left) < 0.01 ? "ok" : one.real < one.left ? "bad" : "more"}" style="margin:0">${Math.abs(one.real - one.left) < 0.01 ? "مطابق ✓" : (one.real < one.left ? "ناقص " : "زايد ") + nf(Math.abs(one.real - one.left))}</span></div>` : ""}
+        ${noCount ? `<div><small>تنبيه</small><span style="color:#8a5a00">${noCount} يوم ما انجرد بيه الباقي آخر الليل</span></div>` : ""}
+      </div></div>`;
+  };
+  const html = block("chicken") + block("lamb");
+  return html ? `<div class="sec-title"><h3>الدجاج واللحم</h3><span class="rule"></span></div><div class="mr-wrap">${html}</div>` : "";
+}
 function renderFinal(){
   if(finMode === "recon") finP = "day";
   const [A, B] = finRange(), inR = d => d >= A && d <= B;
@@ -2895,11 +3008,12 @@ function renderFinal(){
         ${(() => { const g = {}; ok.filter(o => o.type === "توصيل").forEach(o => { const k = o.driver || "بدون اسم"; const r = g[k] ||= { n:0, s:0, cash:0 }; r.n++; r.s += o.total; if(o.pay !== "ماستر كارد") r.cash += o.total; });
           const e = Object.entries(g); return e.length ? e.sort((a,b) => b[1].n - a[1].n).map(([n,r]) => kv(`${esc(n)} · ${ar(r.n)} طلب`, money(r.s) + (r.cash !== r.s ? ` <small style="color:var(--muted);font-weight:400">(نقد ${money(r.cash)})</small>` : ""))).join("") : `<div style="padding:12px 18px;color:var(--muted);font-size:13px">لا يوجد توصيل في هذه الفترة</div>`; })()}
         <div class="card-title" style="border-top:1px solid var(--line)"><strong>الدجاج واللحم</strong></div>
-        ${kv("تنزيل الدجاج", ar(chDown))}${kv("الدجاج المُباع", nf(C.chicken))}
-        ${kv("تنزيل اللحم", ar(lmDown) + " قطعة")}${kv("اللحم المُباع", ar(C.lamb) + " قطعة")}
+        ${kv("تنزيل الدجاج", nf(chDown))}${kv("الدجاج المُباع", nf(C.chicken))}
+        ${kv("تنزيل اللحم", nf(lmDown) + " قطعة")}${kv("اللحم المُباع", nf(C.lamb) + " قطعة")}
         ${C.top.length ? `<div class="card-title" style="border-top:1px solid var(--line)"><strong>الأكثر طلباً</strong></div>` + C.top.slice(0,5).map(([n,r],i) => kv(`<span class="rank">${ar(i+1)}</span> ${esc(n)}`, ar(r.q))).join("") : ""}
       </div>
     </div>
+    ${meatReport(A, B)}
     <div class="sec-title"><h3>كل الحركات</h3><span class="rule"></span><small style="color:var(--muted)">${ar(shown.length)} حركة</small></div>
     <div class="chips-row no-print" style="margin-bottom:10px">${F.map(([k,t]) => `<button class="chip ${finF === k ? "on" : ""}" data-fin="f" data-v="${k}">${t}</button>`).join("")}</div>
     <div class="card">${shown.length ? shown.map(x => `<div class="list-row" style="${x.muted ? "opacity:.6" : ""}">
@@ -3573,6 +3687,13 @@ function mergeVal(k, a, b, preferB){
     if(r.length && r.every(x => x && typeof x === "object" && (x.time || x.day))) r.sort((x,y) => (x.time || x.day) < (y.time || y.day) ? -1 : 1);
     return r;
   }
+  if(k === "cook"){ const keep = (preferB ? b : a) || {}, other = (preferB ? a : b) || {}, out = {};
+    new Set([...Object.keys(other), ...Object.keys(keep)]).forEach(d => {
+      if(dead.has(d) && !(d in keep)) return;
+      const x = other[d] || {}, y = keep[d] || {}, r = {};
+      new Set([...Object.keys(x), ...Object.keys(y)]).forEach(mm => { const p = x[mm], q = y[mm]; r[mm] = !p ? q : !q ? p : ((p.at || 0) > (q.at || 0) ? p : q); });
+      out[d] = r; });
+    return out; }
   if(MAPKEYS.has(k)){ const keep = { ...((preferB ? b : a) || {}) }, other = { ...((preferB ? a : b) || {}) };
     dead.forEach(i => { if(!(i in keep)) delete other[i]; }); return { ...other, ...keep }; }
   return preferB ? (b === undefined ? a : b) : (a === undefined ? b : a);
