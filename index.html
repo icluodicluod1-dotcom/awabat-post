@@ -479,6 +479,43 @@ main{overflow-x:hidden}
 .del-fields{display:none;padding:10px 18px 0;grid-template-columns:1fr 1fr;gap:8px}
 .del-fields.show{display:grid}
 .del-fields .full{grid-column:1/-1}
+.page.pl-on > :not(.pl-box){display:none!important}
+.pl-box{max-width:360px;margin:40px auto;padding:28px 24px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.pl-box .logo{width:46px;height:46px;color:var(--red)}.pl-box h3{margin:4px 0 0}.pl-box p{margin:0;color:var(--muted);font-size:13.5px}
+.pl-box input{text-align:center;font-size:22px;letter-spacing:6px;width:100%}.pl-box .btn{width:100%}.pl-err{color:#b3261e!important;min-height:18px}
+.pl-card{margin-bottom:14px}
+.pl-gate{max-width:360px;margin:0 auto;padding:22px 18px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.pl-gate small{color:var(--muted);font-size:12.5px;line-height:1.8}.pl-gate input{text-align:center;font-size:20px;letter-spacing:5px}.pl-head{padding:14px 18px;font-size:13px;color:var(--muted);line-height:1.8;border-bottom:1px solid var(--line)}
+.pl-mode{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);font-size:13px}
+.pl-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px dashed var(--line)}.pl-row:last-child{border-bottom:0}
+.pl-row div:first-child{display:flex;flex-direction:column}.pl-row small{color:var(--muted);font-size:12px}.pl-acts{display:flex;gap:6px}
+.site-form{padding:6px 18px 18px;display:flex;flex-direction:column;gap:14px}
+.sf-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:12px}
+.sf-row div{display:flex;flex-direction:column;gap:3px}.sf-row small{color:var(--muted);font-size:12px;line-height:1.7}
+.sf-row.it{padding:10px 18px;margin:0}.sf-row.it.off b{color:var(--muted);text-decoration:line-through}
+.sf-row .sz-chips{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;margin-top:6px}
+.szc{border:1.5px dashed var(--line);background:none;color:var(--muted);border-radius:10px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer;text-decoration:line-through}
+.szc.on{border-style:solid;border-color:var(--red);background:var(--cream-2);color:var(--ink);text-decoration:none}
+.sf-cat{padding:12px 18px 4px;font-weight:700;color:var(--red);font-size:13px}
+.sf-chk{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px}.sf-chk label{display:flex;gap:6px;align-items:center}
+.sf-f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted)}
+#siteFab{position:fixed;left:18px;bottom:22px;z-index:60;border:0;border-radius:999px;padding:11px 18px;background:var(--card);color:var(--ink);box-shadow:0 6px 20px rgba(60,30,20,.18);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid var(--line)}
+#siteFab b{background:#fff;color:var(--red);border-radius:999px;padding:1px 8px;margin-inline-start:6px}
+#siteFab i{font-style:normal;background:var(--cream-2);border-radius:999px;padding:1px 8px;margin-inline-start:6px}
+#siteFab.hot{background:var(--red);color:var(--cream);border-color:var(--red);animation:sfPulse 1.4s infinite}
+@keyframes sfPulse{50%{box-shadow:0 0 0 8px rgba(160,64,42,.18)}}
+@media(max-width:860px){#siteFab{bottom:84px;left:12px}}
+.site-card{margin-bottom:14px}.site-body{padding:4px 18px 16px;display:flex;flex-direction:column;gap:10px}.site-body p{margin:0;font-size:13px;color:var(--muted);line-height:1.8}
+.site-acts{display:flex;gap:8px;flex-wrap:wrap}.site-msg{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.so-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.so-grp{font-weight:700;font-size:13px;margin:14px 0 6px;color:var(--red)}.so-grp small{color:var(--muted);font-weight:400}
+.so{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--card)}.so.new{border-color:var(--red);background:#fff8f3}
+.so.done,.so.rejected{opacity:.65}
+.so-top{display:flex;gap:8px;align-items:center}.so-top b{flex:1}.so-t{font-size:12px;color:var(--muted)}
+.so-meta{font-size:12.5px;color:var(--muted);margin:4px 0}.so-lines{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+.so-note{font-size:12px;background:var(--cream-2);border-radius:8px;padding:6px 8px;margin-top:6px}
+.so-bot{display:flex;gap:8px;align-items:center;margin-top:8px}.so-bot b{margin-inline-end:auto}
+
 .sp-src{display:flex;gap:8px;padding:10px 18px;background:var(--cream-2);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .sp-src div{flex:1;min-width:90px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px}.sp-src div.main{border-color:#a0402a}
 .sp-src small{display:block;font-size:11px;color:var(--muted)}.sp-src b{font-size:15px}
@@ -999,6 +1036,7 @@ main{overflow-x:hidden}
     <!-- ============ التقارير ============ -->
     <section class="page" id="p-reports"></section>
     <section class="page" id="p-final"></section>
+    <section class="page" id="p-site"></section>
     <section class="page" id="p-backup"></section>
     <section class="page" id="p-staff"></section>
     <section class="page" id="p-spend"></section>
@@ -1107,6 +1145,7 @@ const PAGES = [
   { key:"staff",     title:"الموظفون",         eyebrow:"الحضور واليوميات",  icon:"users" },
   { key:"reports",   title:"التقارير",         eyebrow:"الأكثر طلباً",     icon:"chart" },
   { key:"final",     title:"التقرير النهائي",  eyebrow:"كل الحركات",        icon:"doc" },
+  { key:"site",      title:"موقع الطلبات",     eyebrow:"تشغيل وإيقاف الطلب أونلاين والإعدادات", icon:"cart" },
   { key:"backup",    title:"النسخة والأمان",  eyebrow:"النسخة الاحتياطية · الرقم السري · التصفير",    icon:"shield" }
 ];
 
@@ -1176,7 +1215,8 @@ function go(key){
       `<div class="card f"><b>${ar(i+1)}</b><div><strong>${f[0]}</strong><small>${f[1]}</small></div></div>`).join("");
   }
   closeSheets(); $("receiptOverlay").classList.remove("show"); $("printBtn").style.display = "";
-  render(key);
+  plLeave(key);
+  if(plLocked(key)) showPageLock(key); else { const sec = $("p-" + key); if(sec){ sec.classList.remove("pl-on"); sec.querySelector(":scope > .pl-box")?.remove(); } render(key); }
   window.scrollTo({top:0});
 }
 
@@ -1205,6 +1245,7 @@ function render(key){
   if(key === "inventory") renderInventory();
   if(key === "final") renderFinal();
   if(key === "backup") renderBackup();
+  if(key === "site") renderSitePage();
 }
 
 /* ---------- عدّ اللي انباع (بدون حسابات ربح) ---------- */
@@ -1439,7 +1480,7 @@ $("lines").addEventListener("click", e => {
 
 const toNum = v => +String(v).replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/[^\d]/g, "") || 0;
 /* فارزة الآلاف بخانات المبالغ أثناء الكتابة: 25000 تصير 25,000 (الحساب يقرأ الرقم بدون الفارزة) */
-const MONEY_IN = 'input[inputmode="numeric"]:not([type="number"]):not(#opPin):not(#askIn):not(#puQty):not(#ivMin):not(#ivPer):not([data-pu="qty"])';
+const MONEY_IN = 'input[inputmode="numeric"]:not([type="number"]):not(#opPin):not(#askIn):not(#plIn):not([type="password"]):not(#puQty):not(#ivMin):not(#ivPer):not([data-pu="qty"])';
 function fmtMoneyInput(el, keepCaret){
   const raw = String(el.value), digits = raw.replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/[^\d]/g, "");
   const out = digits ? Number(digits).toLocaleString("en-US") : "";
@@ -1493,7 +1534,7 @@ $("dDriver").addEventListener("change", e => {
   fillDrivers("");
   askName("دلفري جديد", "اسم الدلفري", n => { const ds = store.get("drivers", []); if(!ds.includes(n)){ ds.push(n); store.set("drivers", ds); } fillDrivers(n); });
 });
-function resetCart(){ CART = []; ["cDisc","cRef","cNote","dPhone","dArea"].forEach(id => $(id) && ($(id).value = "")); fillAreas(); if($("dPhoneHint")) $("dPhoneHint").textContent = ""; setPay("نقد"); renderCart(); }
+function resetCart(){ SITE_FROM = null; CART = []; ["cDisc","cRef","cNote","dPhone","dArea"].forEach(id => $(id) && ($(id).value = "")); fillAreas(); if($("dPhoneHint")) $("dPhoneHint").textContent = ""; setPay("نقد"); renderCart(); }
 $("clearCart").onclick = () => { resetCart(); closeSheets(); };
 $("cartBar").onclick = () => { $("cart").classList.add("open"); $("sheetDim").classList.add("show"); };
 
@@ -1520,6 +1561,7 @@ $("submitOrder").onclick = () => {
     subtotal: t.sub, discount: t.disc, total: t.total,
     status: "done"
   };
+  if(SITE_FROM){ const so = SORD.find(x => x.id === SITE_FROM); if(so && order.customer) order.customer.name = so.name; order.site = SITE_FROM; siteSet(SITE_FROM, { status:"out", pos_id: order.id }); SITE_FROM = null; }
   ORDERS.push(order); saveOrders(); renderStockStrip();
   resetCart(); closeSheets();
   showReceipt(order);
@@ -2323,7 +2365,7 @@ let askCb = null;
 function askName(title, ph, cb, pin){
   askCb = cb; $("printBtn").style.display = "none";
   $("receipt").innerHTML = `<h3 style="margin:0 0 12px">${esc(title)}</h3>
-    <input class="field" id="askIn" placeholder="${esc(ph)}" autocomplete="off"${pin ? ` type="password" inputmode="numeric" maxlength="4" style="text-align:center;font-size:22px;letter-spacing:6px"` : ""}>
+    <input class="field" id="askIn" placeholder="${esc(ph)}" autocomplete="off"${pin ? ` type="password" inputmode="numeric" maxlength="8" style="text-align:center;font-size:22px;letter-spacing:6px"` : ""}>
     <button class="btn btn-red" style="width:100%;margin-top:12px" id="askOk">إضافة</button>`;
   $("receiptOverlay").classList.add("show"); setTimeout(() => $("askIn").focus(), 50);
 }
@@ -3257,6 +3299,7 @@ function renderBackup(){
         <label class="o-date"><span>يوم محدد</span><input type="date" id="rpDate" class="field ${rpP === "date" ? "on" : ""}" value="${rpP === "date" ? rpDay : ""}" max="${dk(new Date())}"></label></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-red" data-rpgo="print">عرض وطباعة (PDF)</button><button class="btn btn-ghost" data-rpgo="file">تنزيل التقرير كملف</button></div>
     </div>
+    <div class="sec-title"><h3>قفل الصفحات</h3><span class="rule"></span></div>${pageLocksHTML()}
     <div class="sec-title"><h3>النسخة الاحتياطية</h3><span class="rule"></span></div>
     <div class="card" style="padding:16px 18px;margin-bottom:14px;line-height:1.9;font-size:13.5px;background:${days == null || days >= 3 ? "#f8e6e2" : "#e7f2ea"}">
       ${last ? `آخر نسخة احتياطية: <b>${new Date(last).toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long"})}</b> (${days === 0 ? "اليوم" : "قبل " + ar(days) + " يوم"})` : `<b style="color:#b3261e">لم تحفظ أي نسخة احتياطية بعد.</b>`}<br>
@@ -3417,7 +3460,7 @@ function unlock(role){
   const k = location.hash.slice(1) || (role === "cashier" ? "cashier" : "home"); go(allowed(k) ? k : "cashier");
   if(role === "cashier") setTimeout(() => pickWho());
 }
-function lockNow(){ ROLE = null; WHO = ""; sessionStorage.removeItem("bawabat.role"); sessionStorage.removeItem("bawabat.who"); showLock("enter"); }
+function lockNow(){ PL_OPEN.clear(); plSave(); PL_SEC = false; ROLE = null; WHO = ""; sessionStorage.removeItem("bawabat.role"); sessionStorage.removeItem("bawabat.who"); showLock("enter"); }
 document.addEventListener("click", e => {
   if(e.target.closest("[data-lock]")) return lockNow();
   const k = e.target.closest("[data-pk]"); if(!k) return;
@@ -3436,6 +3479,86 @@ document.addEventListener("keydown", e => {
 
 /* تأكيد برقم المالك قبل الشغلات الخطرة */
 let askPinCb = null;
+
+/* =====================================================================
+   قفل الصفحات: أي صفحة تكدر تحطلها رمز خاص بيها.
+   رقم المالك يفتح أي صفحة مقفولة. وتنقفل مرة ثانية حسب الاختيار:
+   من تطلع منها، أو بس من تضغط زر «قفل».
+   ===================================================================== */
+var PL_OPEN = new Set(JSON.parse(sessionStorage.getItem("bawabat.plOpen") || "[]")), PL_LAST = null;
+function plSave(){ sessionStorage.setItem("bawabat.plOpen", JSON.stringify([...PL_OPEN])); }
+const plLocks = () => store.get("pageLocks", {}) || {};
+const plMode = () => store.get("pageLockMode", "leave");
+const plLocked = key => !!plLocks()[key] && !PL_OPEN.has(key);
+var PL_SEC = false;
+function plLeave(key){ if(key !== "backup") PL_SEC = false; if(PL_LAST && PL_LAST !== key && plMode() === "leave" && plLocks()[PL_LAST]){ PL_OPEN.delete(PL_LAST); plSave(); } PL_LAST = key; }
+function showPageLock(key){
+  const p = byKey[key], sec = $("p-" + key);
+  sec.querySelector(":scope > .pl-box")?.remove(); sec.classList.add("pl-on");
+  sec.insertAdjacentHTML("afterbegin", `<div class="pl-box card"><span class="logo crest"></span>
+    <h3>${esc(p.title)} مقفولة</h3><p>اكتب رمز هاي الصفحة، أو رقم المالك.</p>
+    <input class="field" id="plIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+    <p class="pl-err" id="plErr"></p>
+    <button class="btn btn-red" data-plgo="${key}">فتح</button></div>`);
+  setTimeout(() => $("plIn")?.focus(), 60);
+}
+async function plTry(key){
+  const v = String($("plIn")?.value || "").replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/\D/g, ""); if(!v) return;
+  const h = await hashPin(v);
+  if(h === plLocks()[key] || h === store.get("pinOwner", null)){ PL_OPEN.add(key); plSave(); const sec = $("p-" + key); sec.classList.remove("pl-on"); sec.querySelector(":scope > .pl-box")?.remove(); render(key); return; }
+  $("plErr").textContent = "الرمز غلط"; $("plIn").value = ""; $("plIn").focus();
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-plgo]"); if(b) plTry(b.dataset.plgo); });
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "plIn") plTry(location.hash.slice(1) || "home"); });
+function pageLocksHTML(){
+  const L = plLocks(), m = plMode(), sp = store.get("lockSecPin", null);
+  if(!sp) return `<div class="card pl-card"><div class="pl-gate"><b>هذا القسم يحتاج رمز خاص بيه</b><small>حط رمز من 4 لـ 8 أرقام، وبعدها محد يكدر يفتح قسم قفل الصفحات إلا بيه.</small>
+    <input class="field" id="lsIn1" type="password" inputmode="numeric" maxlength="8" placeholder="الرمز الخاص" autocomplete="off">
+    <input class="field" id="lsIn2" type="password" inputmode="numeric" maxlength="8" placeholder="اكتبه مرة ثانية" autocomplete="off">
+    <p class="pl-err" id="lsErr"></p><button class="btn btn-red" data-ls="setup">حفظ الرمز الخاص</button></div></div>`;
+  if(!PL_SEC) return `<div class="card pl-card"><div class="pl-gate"><b>قسم قفل الصفحات مقفول</b><small>اكتب الرمز الخاص بهذا القسم.</small>
+    <input class="field" id="lsIn1" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+    <p class="pl-err" id="lsErr"></p><button class="btn btn-red" data-ls="open">فتح</button>
+    <button class="btn btn-ghost btn-sm" data-ls="forgot">نسيت الرمز الخاص</button></div></div>`;
+  return `<div class="card pl-card">
+    <div class="pl-mode" style="justify-content:space-between"><span><b>القسم مفتوح</b></span><span style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" data-ls="change">تغيير الرمز الخاص</button><button class="btn btn-red btn-sm" data-ls="close">قفل القسم</button></span></div>
+    <div class="pl-head">اختار أي صفحة وحطلها رمز. الصفحة المقفولة تطلب رمزها قبل لا تنفتح، ورقم المالك يفتحها هم.</div>
+    <div class="pl-mode"><span>الصفحة ترجع تنقفل:</span>
+      <button class="chip ${m === "leave" ? "on" : ""}" data-plmode="leave">من تطلع منها</button>
+      <button class="chip ${m === "lock" ? "on" : ""}" data-plmode="lock">بس من تضغط «قفل»</button></div>
+    ${PAGES.filter(p => !p.soon).map(p => `<div class="pl-row"><div><b>${esc(p.title)}</b><small>${L[p.key] ? "مقفولة برمز" : "مفتوحة"}</small></div>
+      <div class="pl-acts">${L[p.key] ? `<button class="btn btn-ghost btn-sm" data-pl="set" data-k="${p.key}">تغيير الرمز</button><button class="btn btn-ghost btn-sm" data-pl="del" data-k="${p.key}">شيل القفل</button>`
+        : `<button class="btn btn-red btn-sm" data-pl="set" data-k="${p.key}">قفل برمز</button>`}</div></div>`).join("")}
+  </div>`;
+}
+document.addEventListener("click", e => {
+  const m = e.target.closest("[data-plmode]"); if(m){ store.set("pageLockMode", m.dataset.plmode); renderBackup(); return; }
+  const b = e.target.closest("[data-pl]"); if(!b) return;
+  const k = b.dataset.k, title = byKey[k]?.title || k;
+  if(!PL_SEC) return renderBackup();
+  if(b.dataset.pl === "del"){ const L = plLocks(); delete L[k]; store.set("pageLocks", L); toast("انشال القفل"); return renderBackup(); }
+  askName(`رمز جديد لـ «${title}»`, "من 4 إلى 8 أرقام", async v => {
+    v = String(v).replace(/[٠-٩]/g, d => AR.indexOf(d));
+    if(!/^\d{4,8}$/.test(v)) return toast("الرمز لازم يكون أرقام، من 4 إلى 8");
+    const L = plLocks(); L[k] = await hashPin(v); store.set("pageLocks", L); PL_OPEN.delete(k); plSave();
+    toast(`انقفلت «${title}»`); renderBackup(); }, true);
+});
+const pinDigits = v => String(v || "").replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/\D/g, "");
+async function lsAct(a){
+  const err = t => { const e = $("lsErr"); if(e) e.textContent = t; };
+  if(a === "setup"){ const v1 = pinDigits($("lsIn1").value), v2 = pinDigits($("lsIn2").value);
+    if(!/^\d{4,8}$/.test(v1)) return err("الرمز لازم يكون أرقام، من 4 إلى 8"); if(v1 !== v2) return err("الرمزين مو نفس الشي");
+    store.set("lockSecPin", await hashPin("sec|" + v1)); PL_SEC = true; toast("انحفظ الرمز الخاص"); return renderBackup(); }
+  if(a === "open"){ const v = pinDigits($("lsIn1").value); if(!v) return;
+    if(await hashPin("sec|" + v) !== store.get("lockSecPin", null)){ $("lsIn1").value = ""; return err("الرمز غلط"); }
+    PL_SEC = true; return renderBackup(); }
+  if(a === "close"){ PL_SEC = false; return renderBackup(); }
+  if(a === "forgot") return askOwnerPin("نسيت الرمز الخاص؟ برقم المالك تمسحه وتحط واحد جديد", () => { localStorage.removeItem("bawabat.lockSecPin"); store.set("lockSecPin", null); PL_SEC = false; toast("انمسح الرمز الخاص، حط واحد جديد"); renderBackup(); });
+  if(a === "change"){ store.set("lockSecPin", null); return renderBackup(); }
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-ls]"); if(b) lsAct(b.dataset.ls); });
+document.addEventListener("keydown", e => { if(e.key !== "Enter") return; if(e.target.id === "lsIn1" && !$("lsIn2")) lsAct("open"); if(e.target.id === "lsIn2") lsAct("setup"); });
+
 function askOwnerPin(title, cb){
   askPinCb = cb; $("printBtn").style.display = "none";
   $("receipt").innerHTML = `<h3 style="margin:0 0 6px">${esc(title)}</h3><div style="color:var(--muted);font-size:13px;margin-bottom:12px">اكتب الرقم السري للمالك للمتابعة</div>
@@ -3444,7 +3567,7 @@ function askOwnerPin(title, cb){
     <button class="btn btn-red" style="width:100%;margin-top:12px" id="opOk">تأكيد</button>`;
   $("receiptOverlay").classList.add("show"); setTimeout(() => $("opPin").focus(), 50);
 }
-async function opCheck(){ const v = toNum($("opPin").value) ? String($("opPin").value).replace(/[٠-٩]/g, d => AR.indexOf(d)) : "";
+async function opCheck(){ const v = String($("opPin").value || "").trim().replace(/[٠-٩]/g, d => AR.indexOf(d));
   if(await hashPin(v) !== store.get("pinOwner", null)){ $("opErr").textContent = "الرقم السري غير صحيح"; $("opPin").value = ""; $("opPin").focus(); return; }
   $("receiptOverlay").classList.remove("show"); $("printBtn").style.display = ""; const cb = askPinCb; askPinCb = null; cb && cb(); }
 document.addEventListener("click", e => { if(e.target.id === "opOk") opCheck(); });
@@ -3453,7 +3576,7 @@ document.addEventListener("keydown", e => { if(e.target.id === "opPin" && e.key 
 /* تصفير النظام بالكامل: لازم نسخة احتياطية أولاً، وبعدها الرقم السري */
 let resetBackupOk = false;
 /* التصفير الكامل: كلشي يرجع جديد (الطلبات، الدجاج واللحم والمخزون، الحسابات...) ويبقى بس الموظفين والدلفرية والرقم السري */
-const KEEP_ON_RESET = ["pinOwner","pinCashier","pin4","employees","drivers","driverInfo"];
+const KEEP_ON_RESET = ["pinOwner","pinCashier","pin4","employees","drivers","driverInfo","pageLocks","pageLockMode","lockSecPin"];
 function wipeLocalForReset(){
   Object.keys(allData()).forEach(k => { if(!KEEP_ON_RESET.includes(k.slice(8))) localStorage.removeItem(k); });
   localStorage.removeItem("bawabat.lastBackup");
@@ -3938,6 +4061,180 @@ document.addEventListener("input", e => { const t = e.target; if(t.id === "opPin
    - تشتغل بدون إنترنت، ومن يرجع الإنترنت ترفع وحدها
    - كل جهاز يسجّل دخول بنفس حساب المطعم فيشوف نفس البيانات
    ===================================================================== */
+
+/* =====================================================================
+   موقع الزبائن — منفصل عن النظام. النظام بس:
+   ١) ينشر نسخة من المنيو والعروض للموقع (جدول site_menu)
+   ٢) يقرا صندوق طلبات الموقع (جدول site_orders) والكاشير يقبل أو يرفض
+   الطلب ما يدخل للحسابات إلا لما الكاشير يسجّله بنفسه
+   ===================================================================== */
+var SITE = Object.assign({ open:false, msg:"", url:"", phone:"0781 031 1010", kinds:["توصيل","سفري"], min:0, delNote:"أجرة التوصيل تنحسب حسب المنطقة ويبلغك بيها المطعم.", hide:[], hideSz:[] }, store.get("siteCfg", null) || {});
+var SORD = [], SITE_FROM = null, siteChan = null, sitePubT = null, siteLoaded = false, siteErr = "";
+const SST = { new:"جديد", accepted:"مقبول، ينتظر التسجيل", out:"انسجّل وطلع", done:"وصل", rejected:"مرفوض" };
+const saveSite = () => { store.set("siteCfg", SITE); queuePublish(); };
+function siteMenuData(){
+  const hide = new Set(SITE.hide || []), hz = new Set(SITE.hideSz || []);
+  return { open: !!SITE.open, msg: SITE.msg || "", phone: SITE.phone || "0781 031 1010", kinds: SITE.kinds?.length ? SITE.kinds : ["توصيل","سفري"], min: +SITE.min || 0, delNote: SITE.delNote || "", at: new Date().toISOString(),
+    cats: MENU.map(c => ({ ...c, items: c.items.filter(it => !hide.has(it.id)) })).filter(c => c.items.length).map(c => ({ id:c.id, name:c.name, kind:c.kind || "",
+      items: c.items.map(it => ({ id:it.id, name:it.name, desc:it.desc || "", tag:it.tag || "", out: !!it.out, sizes: it.sizes.map((z, i) => ({ i, s: z.s || "", p: +z.p || 0 })).filter(z => !hz.has(it.id + "|" + z.i)) })).filter(it => it.sizes.length) })).filter(c => c.items.length) };
+}
+async function publishSite(manual){
+  if(!sb || !sbUser){ if(manual) toast("لازم تربط المزامنة أول، من النسخة والأمان"); return false; }
+  const { error } = await sb.from("site_menu").upsert({ id:1, data: siteMenuData(), updated_at: new Date().toISOString() });
+  if(error){ siteErr = error.message; if(manual) toast("ما انتشر: " + error.message); return false; }
+  siteErr = ""; meta.set("sitePubAt", new Date().toISOString()); if(manual) toast("انتشر المنيو بالموقع");
+  if(location.hash.slice(1) === "site") renderSitePage();
+  return true;
+}
+function queuePublish(){ clearTimeout(sitePubT); sitePubT = setTimeout(() => publishSite(false), 2500); }
+let siteTab = "orders";
+function renderSitePage(){
+  const at = meta.get("sitePubAt", null), nw = SORD.filter(o => o.status === "new").length;
+  const today = dk(new Date()), tod = SORD.filter(o => dk(new Date(o.created_at)) === today);
+  const sumOk = tod.filter(o => o.status === "out" || o.status === "done");
+  const tabs = [["orders", `الطلبات${nw ? ` (${nw})` : ""}`], ["set", "الإعدادات"], ["items", "الأصناف بالموقع"]];
+  let body = "";
+  if(siteTab === "orders"){
+    body = `<div class="kpis">
+        <div class="card kpi ${SITE.open ? "" : "red"}"><small>حالة الطلب</small><strong style="font-size:20px">${SITE.open ? "يستقبل" : "متوقف"}</strong></div>
+        <div class="card kpi"><small>طلبات اليوم</small><strong class="num">${tod.length}</strong></div>
+        <div class="card kpi"><small>انسجّلت</small><strong class="num">${sumOk.length}</strong></div>
+        <div class="card kpi"><small>مبلغها</small><strong class="num">${money(sumOk.reduce((s,o) => s + o.total, 0))}</strong></div></div>
+      <div class="site-acts" style="margin:14px 0"><button class="btn ${SITE.open ? "btn-ghost" : "btn-red"}" data-site="toggle">${SITE.open ? "إيقاف الطلب من الموقع" : "تشغيل الطلب من الموقع"}</button><button class="btn btn-ghost" data-site="reload">تحديث</button></div>
+      <div class="card"><div class="card-title"><strong>طلبات آخر يوم ونص</strong></div><div style="padding:10px 14px">${siteList() || `<p style="color:var(--muted);margin:6px 0">ماكو طلبات.</p>`}</div></div>`;
+  } else if(siteTab === "set"){
+    const ck = k => (SITE.kinds || []).includes(k) ? "checked" : "";
+    body = `<div class="card"><div class="card-title"><strong>إعدادات موقع الطلبات</strong></div>
+      <div class="site-form">
+        <div class="sf-row"><div><b>استقبال الطلبات</b><small>إذا توقفه، الموقع يعرض المنيو بس ويكتب «الطلب متوقف».</small></div><button class="btn ${SITE.open ? "btn-ghost" : "btn-red"} btn-sm" data-site="toggle">${SITE.open ? "إيقاف" : "تشغيل"}</button></div>
+        <div class="sf-row"><div><b>نوع الطلب المسموح</b><small>تكدر تخلي توصيل بس أو استلام بس.</small></div>
+          <div class="sf-chk"><label><input type="checkbox" data-sf="kind" value="توصيل" ${ck("توصيل")}> توصيل</label><label><input type="checkbox" data-sf="kind" value="سفري" ${ck("سفري")}> استلام من المطعم</label></div></div>
+        <label class="sf-f">أقل مبلغ للطلب (0 يعني بدون حد)<input class="field" data-sf="min" inputmode="numeric" value="${+SITE.min || 0}"></label>
+        <label class="sf-f">رسالة تطلع للزبائن فوق الموقع<input class="field" data-sf="msg" value="${esc(SITE.msg || "")}" placeholder="مثلاً: التوصيل خلال 45 دقيقة"></label>
+        <label class="sf-f">ملاحظة التوصيل بصفحة الطلب<input class="field" data-sf="delNote" value="${esc(SITE.delNote || "")}"></label>
+        <label class="sf-f">رقم المطعم بالموقع<input class="field" data-sf="phone" value="${esc(SITE.phone || "")}" dir="ltr" style="text-align:right"></label>
+        <label class="sf-f">رابط الموقع (بعد ما ينرفع على Vercel)<input class="field" data-sf="url" value="${esc(SITE.url || "")}" dir="ltr" style="text-align:right" placeholder="https://bawabat-site.vercel.app"></label>
+        ${SITE.url ? `<a class="btn btn-ghost btn-sm" href="${esc(SITE.url)}" target="_blank" rel="noopener" style="align-self:flex-start">فتح الموقع</a>` : ""}
+        <div class="sf-row"><div><b>نشر المنيو للموقع</b><small>${at ? "آخر نشر: " + dateOf(at) + " " + timeOf(at) : "ما انتشر بعد"}. الأسعار تنتشر وحدها بعد كل تعديل.${siteErr ? ` <span style="color:#b3261e">${esc(siteErr)}</span>` : ""}</small></div><button class="btn btn-ghost btn-sm" data-site="pub">نشر هسه</button></div>
+      </div></div>`;
+  } else {
+    const hide = new Set(SITE.hide || []), hz = new Set(SITE.hideSz || []);
+    body = `<div class="card"><div class="card-title"><strong>شنو يطلع بالموقع</strong><small style="color:var(--muted)">اضغط على أي حجم حتى تخفيه أو تظهره. الأسعار تتعدل من صفحة المنيو</small></div>
+      ${MENU.filter(c => c.items.length).map(c => `<div class="sf-cat">${esc(c.name)}</div>${c.items.map(it => { const off = hide.has(it.id);
+        return `<div class="sf-row it ${off ? "off" : ""}"><div><b>${esc(it.name)}</b>${it.out ? `<small>نفد اليوم</small>` : ""}
+          ${!off && (it.sizes.length > 1 || it.sizes[0]?.s) ? `<div class="sz-chips">${it.sizes.map((z, i) => { const k = it.id + "|" + i, h = hz.has(k); return `<button class="szc ${h ? "" : "on"}" data-shz="${esc(k)}">${esc(z.s || "السعر")} <span class="num">${money(z.p)}</span></button>`; }).join("")}</div>` : `<small>${it.sizes.map(z => money(z.p)).join(" · ")}</small>`}</div>
+        <button class="btn btn-sm ${off ? "btn-ghost" : "btn-red"}" data-sh="${esc(it.id)}">${off ? "الصنف مخفي" : "الصنف ظاهر"}</button></div>`; }).join("")}`).join("")}</div>`;
+  }
+  $("p-site").innerHTML = `<div class="seg" style="margin-bottom:16px">${tabs.map(([k,t]) => `<button data-stab="${k}" class="${siteTab === k ? "active" : ""}">${t}</button>`).join("")}</div>` + body;
+}
+async function loadSiteOrders(){
+  if(!sb || !sbUser) return;
+  const since = new Date(Date.now() - 36 * 3600e3).toISOString();
+  const { data, error } = await sb.from("site_orders").select("*").gte("created_at", since).order("created_at", { ascending:false }).limit(150);
+  if(error) return;
+  const had = new Set(SORD.map(o => o.id)), fresh = data.filter(o => o.status === "new" && !had.has(o.id));
+  SORD = data;
+  if(siteLoaded && fresh.length){ siteDing(); toast(`طلب جديد من الموقع: ${fresh[0].name}`); }
+  siteLoaded = true; siteFab();
+  if($("receiptOverlay").classList.contains("show") && $("receipt").querySelector(".site-inbox")) openSiteInbox();
+  if(location.hash === "#site" && siteTab === "orders") renderSitePage();
+}
+function startSite(){
+  if(!sb || !sbUser || siteChan) return;
+  siteChan = sb.channel("site-orders").on("postgres_changes", { event:"*", schema:"public", table:"site_orders" }, () => loadSiteOrders()).subscribe();
+  loadSiteOrders();
+}
+setInterval(() => { if(sb && sbUser){ if(!siteChan) startSite(); else loadSiteOrders(); } }, 45000);
+setTimeout(() => { if(sb && sbUser) startSite(); }, 1500);
+function siteDing(){ try{ const a = new (window.AudioContext || window.webkitAudioContext)(); [0, 0.25, 0.5].forEach((t, i) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = i === 2 ? 1175 : 880; g.gain.setValueAtTime(0.25, a.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + t + 0.22); o.connect(g).connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + 0.24); }); }catch(e){} }
+function siteFab(){
+  let f = $("siteFab"); if(!f){ f = document.createElement("button"); f.id = "siteFab"; f.dataset.site = "inbox"; document.body.appendChild(f); }
+  const nw = SORD.filter(o => o.status === "new").length, acc = SORD.filter(o => o.status === "accepted").length;
+  f.hidden = !ROLE || (!SITE.open && !nw && !acc);
+  f.className = nw ? "hot" : "";
+  f.innerHTML = `طلبات الموقع${nw ? ` <b>${nw}</b>` : acc ? ` <i>${acc}</i>` : ""}`;
+}
+async function siteSet(id, patch){
+  const o = SORD.find(x => x.id === id); if(o) Object.assign(o, patch); siteFab();
+  if(!sb || !sbUser) return toast("ما مربوط بالإنترنت");
+  const { error } = await sb.from("site_orders").update(patch).eq("id", id);
+  if(error) toast("ما انحفظ بالموقع: " + error.message);
+}
+function siteToCart(o){
+  closeSheets(); $("receiptOverlay").classList.remove("show");
+  if(location.hash !== "#cashier") location.hash = "#cashier";
+  setTimeout(() => {
+    resetCart();
+    CART = o.lines.map(l => ({ key:l.key, name:l.name, size:l.size, price:l.price, qty:l.qty }));
+    $("otype").querySelector(`[data-t="${o.kind}"]`)?.click();
+    if(o.kind === "توصيل"){ $("dPhone").value = o.phone; $("dArea").value = o.area || ""; }
+    else $("cRef").value = o.name;
+    $("cNote").value = ["طلب موقع #" + o.no, o.kind === "توصيل" ? o.name : "", o.address, o.note].filter(Boolean).join(" · ");
+    SITE_FROM = o.id; renderCart();
+    $("cart").classList.add("open"); $("sheetDim").classList.add("show");
+    toast(o.kind === "توصيل" ? "اختار الدلفري وسجّل الطلب" : "سجّل الطلب");
+  }, 120);
+}
+function siteList(){
+  const grp = [["new","طلبات جديدة"],["accepted","مقبولة، سجّلها بالكاشير"],["out","انسجّلت"],["done","وصلت"],["rejected","مرفوضة"]];
+  const card = o => `<div class="so ${o.status}">
+    <div class="so-top"><b>#${o.no} · ${esc(o.name)}</b><span class="tag ${o.kind === "توصيل" ? "tag-rose" : "tag-sage"}">${o.kind}</span><span class="so-t">${timeOf(o.created_at)}</span></div>
+    <div class="so-meta"><bdi dir="ltr">${esc(o.phone)}</bdi>${o.area ? " · " + esc(o.area) : ""}${o.address ? " · " + esc(o.address) : ""}</div>
+    <div class="so-lines">${o.lines.map(l => `<span>${l.qty} × ${esc(l.name)}${l.size ? " " + esc(l.size) : ""}</span>`).join("")}</div>
+    ${o.note ? `<div class="so-note">${esc(o.note)}</div>` : ""}${o.reason ? `<div class="so-note">سبب الرفض: ${esc(o.reason)}</div>` : ""}
+    <div class="so-bot"><b class="num">${money(o.total)} د.ع</b>
+      ${o.status === "new" ? `<button class="btn btn-red btn-sm" data-so="ok" data-id="${o.id}">قبول وتسجيل</button><button class="btn btn-ghost btn-sm" data-so="no" data-id="${o.id}">رفض</button>` : ""}
+      ${o.status === "accepted" ? `<button class="btn btn-red btn-sm" data-so="cart" data-id="${o.id}">سجّله بالكاشير</button>` : ""}
+      ${o.status === "out" ? `<button class="btn btn-ghost btn-sm" data-so="done" data-id="${o.id}">وصل للزبون</button>` : ""}
+    </div></div>`;
+  return (!sbUser ? `<div class="so-note">الجهاز مو مربوط بالمزامنة، فما توصل طلبات الموقع.</div>` : "") +
+    grp.map(([k,t]) => { const l = SORD.filter(o => o.status === k);
+      return l.length ? `<div class="so-grp">${t} <small>(${l.length})</small></div>${(k === "done" || k === "rejected" ? l.slice(0, 10) : l).map(card).join("")}` : ""; }).join("");
+}
+function openSiteInbox(){
+  if(location.hash === "#site" || (ROLE === "owner" && false)){ siteTab = "orders"; return renderSitePage(); }
+  $("printBtn").style.display = "none";
+  $("receipt").innerHTML = `<div class="site-inbox"><h3 style="margin:0 0 6px">طلبات الموقع</h3>
+    <div class="so-head"><span class="tag ${SITE.open ? "tag-sage" : "tag-rose"}">${SITE.open ? "الموقع يستقبل طلبات" : "الطلب من الموقع متوقف"}</span>
+      <button class="btn btn-ghost btn-sm" data-site="toggle">${SITE.open ? "إيقاف" : "تشغيل"}</button></div>
+    ${siteList() || `<p style="color:var(--muted)">ماكو طلبات من الموقع آخر يوم ونص.</p>`}</div>`;
+  $("receiptOverlay").classList.add("show");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-site]");
+  if(b){
+    if(b.dataset.site === "toggle"){ SITE.open = !SITE.open; saveSite(); publishSite(true); siteFab(); toast(SITE.open ? "الموقع صار يستقبل طلبات" : "انوقف الطلب من الموقع"); if(location.hash === "#site") renderSitePage(); if($("receiptOverlay").classList.contains("show") && $("receipt").querySelector(".site-inbox")) openSiteInbox(); }
+    if(b.dataset.site === "reload") loadSiteOrders().then(() => toast("تحدّثت"));
+    if(b.dataset.site === "pub") publishSite(true);
+    if(b.dataset.site === "inbox"){ loadSiteOrders(); openSiteInbox(); }
+    return;
+  }
+  const s = e.target.closest("[data-so]"); if(!s) return;
+  const o = SORD.find(x => x.id === s.dataset.id); if(!o) return;
+  if(s.dataset.so === "ok"){ siteSet(o.id, { status:"accepted" }); siteToCart(o); }
+  if(s.dataset.so === "cart") siteToCart(o);
+  const back = () => location.hash === "#site" ? renderSitePage() : openSiteInbox();
+  if(s.dataset.so === "done"){ siteSet(o.id, { status:"done" }); back(); }
+  if(s.dataset.so === "no") askName("رفض الطلب", "السبب يوصل للزبون، مثلاً: خلص الدجاج", r => { siteSet(o.id, { status:"rejected", reason: (r || "").trim() || "ما نكدر نوصل الطلب هسه" }); back(); });
+});
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-stab]"); if(t){ siteTab = t.dataset.stab; return renderSitePage(); }
+  const z = e.target.closest("[data-shz]"); if(z){ const k = z.dataset.shz, set = new Set(SITE.hideSz || []); set.has(k) ? set.delete(k) : set.add(k);
+    const id = k.split("|")[0], it = MENU.flatMap(c => c.items).find(x => x.id === id);
+    if(it && it.sizes.every((_, i) => set.has(id + "|" + i))){ set.delete(k); return toast("خلي حجم واحد على الأقل، أو اخفي الصنف كله"); }
+    SITE.hideSz = [...set]; saveSite(); return renderSitePage(); }
+  const h = e.target.closest("[data-sh]"); if(h){ const id = h.dataset.sh, set = new Set(SITE.hide || []); set.has(id) ? set.delete(id) : set.add(id); SITE.hide = [...set]; saveSite(); renderSitePage(); }
+});
+document.addEventListener("change", e => {
+  const f = e.target.dataset?.sf; if(!f) return;
+  if(f === "kind"){ const ks = [...document.querySelectorAll('[data-sf="kind"]:checked')].map(x => x.value); if(!ks.length){ e.target.checked = true; return toast("لازم نوع واحد على الأقل"); } SITE.kinds = ks; }
+  else if(f === "min") SITE.min = Math.max(0, toNum(e.target.value) || 0);
+  else if(f === "url"){ let u = e.target.value.trim(); if(u && !/^https?:\/\//.test(u)) u = "https://" + u; SITE.url = u; }
+  else SITE[f] = e.target.value.trim();
+  saveSite(); toast("انحفظ"); if(f === "url") renderSitePage();
+});
+(() => { const ss = store.set; store.set = function(k, v){ ss.call(store, k, v); if(k === "menu") queuePublish(); }; })();
+
 const SB = { url:"https://tliowfwwsfzzomzwnonu.supabase.co", key:"sb_publishable_ResU8COp4WbffQXXM668pQ_pi3y7XJy", table:"bawabat_restaurant_state" };
 const SYNC_SKIP = new Set(["lastBackup","resetStamp"]);
 const SHARD = { orders:o => o.time ? dk(o.time) : "", ledger:x => x.day, purchases:x => x.day, expenses:x => x.day, withdrawals:x => x.day, ownerIn:x => x.day, invMoves:x => x.day, supPays2:x => x.day, staffCash:x => x.day };
@@ -4080,6 +4377,7 @@ function reloadState(){
   const l = store.get("labanCfg", null); if(l){ Object.assign(LABAN_CH, l.ch || {}); Object.assign(LABAN_LAMB, l.lamb || {}); }
   Object.assign(BREAD, store.get("breadCfg", {}));
   KITEMS = store.get("cookItems", null) || structuredClone(KDEF); rebuildMeats();
+  SITE = store.get("siteCfg", null) || SITE; siteFab();
 }
 function afterRemote(){
   reloadState(); fixWages();
