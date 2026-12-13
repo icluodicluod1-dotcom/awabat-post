@@ -154,10 +154,16 @@ bdi{unicode-bidi:isolate}
 .price small{font-size:11.5px;opacity:.85}.price b{font-size:27px;line-height:1.15;direction:ltr}.price span{font-size:11px;opacity:.8}
 .price.pop{animation:pop .42s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{35%{transform:scale(1.1)}}
 .sh-desc{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
-.sz{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);border:1.5px solid #dcb6a8;border-radius:999px;padding:4px;background:var(--card)}
-.sz-ind{position:absolute;top:4px;bottom:4px;right:4px;width:calc((100% - 8px)/var(--n));border-radius:999px;background:var(--red);transform:translateX(calc(var(--k) * -100%));transition:transform .42s cubic-bezier(.3,1.35,.5,1);box-shadow:0 4px 12px rgba(163,67,43,.35)}
-.sz button{position:relative;z-index:1;border:0;background:none;border-radius:999px;padding:8px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;color:var(--muted);transition:color .3s}
-.sz button b{font-size:14.5px;color:inherit}.sz button small{font-size:11px}.sz button.on{color:#fff}
+.sz{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px}
+.sz-ind{display:none}
+.sz button{border:1.5px solid #dcb6a8;background:var(--card);border-radius:14px;padding:10px 2px 9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font-family:inherit;transition:border-color .25s,background .25s,transform .15s}
+.sz button:active{transform:scale(.95)}
+.sz .dots{display:flex;gap:3px;justify-content:center;min-height:9px}
+.sz .dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--red);box-sizing:border-box;transition:background .25s}
+.sz button b{font-size:15px;color:var(--ink);font-weight:600}
+.sz button small{font-size:13px;font-weight:700;color:var(--red)}
+.sz button.on{border-color:var(--red);background:#fbeee8;box-shadow:0 0 0 1px var(--red) inset}
+.sz button.on .dots i{background:var(--red)}
 .with{margin:0;text-align:center;color:var(--muted);font-size:12.5px}
 .qty{display:flex;align-items:center;gap:12px}
 .step{display:flex;align-items:center;background:var(--cream-2);border-radius:16px;padding:4px}
@@ -400,7 +406,7 @@ const MANDI_IMG = "mandi.jpg";
         <div class="sh-t"><div><small>${esc(it.cat.name)}</small><h3>${esc(it.name)}</h3></div>
           <div class="price" id="shPrice"><small id="shSize">${esc(it.sizes[k].s || "السعر")}</small><b id="shNum" data-val="${it.sizes[k].p}">${fmt(it.sizes[k].p)}</b><span>د.ع</span></div></div>
         <p class="sh-desc" id="shDesc" ${descOf(it, it.sizes[k]) ? "" : "hidden"}>${esc(descOf(it, it.sizes[k]))}</p>
-        ${n > 1 ? `<div class="sz" id="shSz" style="--n:${n};--k:${k}"><i class="sz-ind"></i>${it.sizes.map((z, i) => `<button class="${i === k ? "on" : ""}" data-sz="${i}"><b>${esc(z.s)}</b><small>${fmt(z.p)}</small></button>`).join("")}</div>` : ""}
+        ${n > 1 ? `<div class="sz" id="shSz" style="--n:${n};--k:${k}"><i class="sz-ind"></i>${it.sizes.map((z, i) => `<button class="${i === k ? "on" : ""}" data-sz="${i}"><span class="dots">${"<i></i>".repeat(Math.min(i + 1, 5))}</span><b>${esc(z.s)}</b><small>${fmt(z.p)}</small></button>`).join("")}</div>` : ""}
         ${it.cat.kind === "meal" ? `<p class="with">${WITH}</p>` : ""}
         ${it.out ? `<p class="err">هذا الصنف نفد اليوم</p>` : !open() ? `<p class="err">الطلب متوقف حالياً</p>` : `<div class="qty"><div class="step"><button data-q="-1">−</button><span id="shQ">1</span><button data-q="1">+</button></div>
           <button class="addbtn" data-add><span>أضف للسلة</span><span id="shTot">${money(it.sizes[k].p)}</span></button></div>`}
