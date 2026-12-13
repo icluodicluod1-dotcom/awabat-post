@@ -485,6 +485,8 @@ main{overflow-x:hidden}
 .ac.on{background:var(--red);border-color:var(--red);color:var(--cream);font-weight:600}
 .ac.add{border-style:dashed;color:var(--red)}
 .ac.all{background:var(--cream-2);border-color:var(--cream-2);font-weight:600}
+.ap-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ac-x{font-style:normal;margin-inline-start:6px;color:#b3261e;font-weight:700;padding:0 2px}
 .ap{max-height:58vh;overflow:auto;margin-top:10px;padding-inline-end:2px}
 .ap-g{font-size:12px;font-weight:700;color:var(--red);margin:12px 0 6px}.ap-g:first-child{margin-top:0}
 .ap-l{display:flex;flex-wrap:wrap;gap:6px}
@@ -3251,18 +3253,20 @@ function fillAreas(){
   const top = Object.entries(use).sort((a,b) => b[1] - a[1]).map(([a]) => a).filter(a => a !== cur).slice(0, cur ? 5 : 6);
   box.innerHTML = (cur ? `<button type="button" class="ac on" data-area="${esc(cur)}">${esc(cur)}</button>` : "")
     + top.map(a => `<button type="button" class="ac" data-area="${esc(a)}">${esc(a)}</button>`).join("")
-    + `<button type="button" class="ac all" data-area-all="1">كل المناطق</button>`;
+    + `<button type="button" class="ac all" data-area-all="1">كل المناطق</button>`
+    + `<button type="button" class="ac add" data-area-add="1">+ منطقة</button>`;
 }
 function openAreas(q){
   $("printBtn").style.display = "none";
   const cur = $("dArea").value, k = areaKey(q || "");
   const groups = areaGroups().map(([g, l]) => [g, l.filter(a => !k || areaKey(a).includes(k))]).filter(([, l]) => l.length);
   const exact = k && groups.some(([, l]) => l.some(a => areaKey(a) === k));
-  const body = groups.map(([g, l]) => `<div class="ap-g">${esc(g)}</div><div class="ap-l">${l.map(a => `<button type="button" class="ac ${a === cur ? "on" : ""}" data-area-pick="${esc(a)}">${esc(a)}</button>`).join("")}</div>`).join("")
+  const custom = new Set(store.get("areas", []) || []);
+  const body = groups.map(([g, l]) => `<div class="ap-g">${esc(g)}</div><div class="ap-l">${l.map(a => `<button type="button" class="ac ${a === cur ? "on" : ""}" data-area-pick="${esc(a)}">${esc(a)}${custom.has(a) ? `<i class="ac-x" data-area-del="${esc(a)}" title="حذف">×</i>` : ""}</button>`).join("")}</div>`).join("")
     + (k && !exact ? `<button type="button" class="ac add" data-area-new="${esc(q.trim())}">+ إضافة «${esc(q.trim())}» كمنطقة جديدة</button>` : "")
     + (!groups.length && !k ? `<p style="color:var(--muted)">ماكو</p>` : "");
   if(!$("apList")){
-    $("receipt").innerHTML = `<h3 style="margin:0 0 8px">اختار المنطقة</h3>
+    $("receipt").innerHTML = `<div class="ap-h"><h3 style="margin:0">اختار المنطقة</h3><button type="button" class="btn btn-red btn-sm" data-area-add="1">+ إضافة منطقة</button></div>
       <input class="field" id="apQ" placeholder="ابحث عن منطقة..." autocomplete="off" style="width:100%">
       <div class="ap" id="apList"></div>`;
     $("receiptOverlay").classList.add("show");
@@ -3272,6 +3276,12 @@ function openAreas(q){
 }
 document.addEventListener("input", e => { if(e.target.id === "apQ") openAreas(e.target.value); });
 document.addEventListener("click", e => {
+  const dl = e.target.closest("[data-area-del]"); if(dl){ e.stopPropagation(); const n = dl.dataset.areaDel; if(!confirm(`حذف «${n}» من المناطق المضافة؟`)) return;
+    store.set("areas", (store.get("areas", []) || []).filter(x => x !== n)); if($("dArea").value === n) $("dArea").value = ""; openAreas($("apQ")?.value || ""); fillAreas(); return; }
+  if(e.target.closest("[data-area-add]")) return askName("منطقة جديدة", "مثلاً: المناذرة", n => { n = String(n).trim(); if(!n) return;
+    const known = areaGroups().flatMap(([, l]) => l).find(x => areaKey(x) === areaKey(n));
+    if(known){ $("dArea").value = known; fillAreas(); return toast(`«${known}» موجودة، اخترتها`); }
+    const L = store.get("areas", []) || []; L.push(n); store.set("areas", L); $("dArea").value = n; fillAreas(); toast("انضافت " + n); });
   const a = e.target.closest("[data-area]"); if(a){ $("dArea").value = $("dArea").value === a.dataset.area ? "" : a.dataset.area; fillAreas(); return; }
   if(e.target.closest("[data-area-all]")) return openAreas("");
   const pk = e.target.closest("[data-area-pick]"); if(pk){ $("dArea").value = pk.dataset.areaPick; $("receiptOverlay").classList.remove("show"); fillAreas(); return; }
