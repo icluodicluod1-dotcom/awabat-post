@@ -61,6 +61,7 @@ bdi{unicode-bidi:isolate}
 .cat{flex:none;display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;cursor:pointer;scroll-snap-align:start;width:auto;min-width:56px;padding:0}
 .cat i{width:50px;height:50px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);display:grid;place-items:center;color:var(--ink);transition:all .25s;box-shadow:0 4px 12px rgba(111,42,25,.06)}
 .cat i .ic{width:24px;height:24px;stroke-width:1.9}
+.cat i .logo{width:30px;height:30px;color:var(--red)}
 .cat span{font-size:13px;font-weight:700;color:#5d4f47;text-align:center;line-height:1.25;white-space:nowrap}
 .cat.on i{border-color:var(--red);border-width:2px;color:var(--red);background:#fff4ee;box-shadow:0 6px 16px rgba(163,67,43,.18)}
 .cat.on span{color:var(--red)}
@@ -264,7 +265,7 @@ const MANDI_IMG = "mandi.jpg";
     truck:'<svg class="ic" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>',
     store:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 10l1-6h14l1 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>'
   };
-  const catIcon = c => c.kind === "offers" ? I.offers : c.kind === "drinks" ? I.drinks : c.kind === "sides" ? I.sides : /لحم/.test(c.name) ? I.lamb : /بخاري/.test(c.name) ? I.rice : I.chicken;
+  const catIcon = () => `<span class="logo"></span>`;
   const PHOTOS = { "mandi-chicken": MANDI_IMG, "bukhari-chicken": MANDI_IMG };
   const WITH = "ويه كل وجبة: دقوس · خبز · روبة · بصل · ليمون";
 
