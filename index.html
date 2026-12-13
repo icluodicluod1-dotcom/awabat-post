@@ -2842,7 +2842,7 @@ function renderInventory(){
           <div class="${r.left < 0 ? "bad" : "res"}"><small>المفروض باقي</small><b>${nf(r.left)}</b></div>
         </div>
         ${r.real != null ? `<div class="ck-c ${Math.abs(diff) < 0.01 ? "ok" : diff < 0 ? "bad" : "more"}">جرد آخر الليل: <b>${nf(r.real)}</b> · ${Math.abs(diff) < 0.01 ? "مطابق" : diff < 0 ? "ناقص " + nf(-diff) : "زايد " + nf(diff)}</div>` : ""}
-        <div class="ck-a"><button class="btn btn-red btn-sm" data-iv="realLeft" data-m="${m}">التنزيل والجرد</button><button class="btn btn-ghost btn-sm" data-zeropanel="${m}">تصفير</button>
+        <div class="ck-a"><button class="btn btn-red btn-sm" data-iv="realLeft" data-m="${m}">التنزيل والجرد</button>
           ${r.real != null && Math.abs(diff) >= 0.01 ? `<button class="btn btn-ghost btn-sm" data-why="${m}" data-d="${today}">ليش الفرق؟</button>` : ""}</div>
       </div>`; };
     body = `<div class="ck-top"><button class="btn btn-ghost btn-sm" data-sod="1">بداية اليوم</button><button class="btn btn-ghost btn-sm" data-kman="1">مواد التنزيل</button></div>
@@ -3412,6 +3412,7 @@ function renderBackup(){
     </div>
     <div class="sec-title"><h3>سجل الأمان</h3><span class="rule"></span></div>${secLogHTML()}
     <div class="sec-title"><h3>حسابات خاصة للشفت</h3><span class="rule"></span></div>${shiftUsersHTML()}
+    <div class="sec-title"><h3>تصفير المواد</h3><span class="rule"></span></div>${zeroItemsHTML()}
     <div class="sec-title"><h3>التصفير</h3><span class="rule"></span></div>
     <div class="card" style="padding:14px 18px">
       <div style="font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:12px">يحذف الطلبات والمشتريات والمصاريف وحسابات العمال والمخزون والمطابقة للفترة التي تختارها. يتطلب <b style="color:var(--ink)">رقم المالك</b>، وقبل الحذف تُنزَّل نسخة احتياطية تلقائياً لتتمكن من استرجاعها. المنيو والموظفون والموردون لا يُحذفون.</div>
@@ -4709,7 +4710,14 @@ document.addEventListener("click", e => {
   if(dir > 0 && SODS.i === SODS.items.length - 1) return sodFinish();
   SODS.i = Math.max(0, SODS.i + dir); drawSOD(dir);
 });
-/* تصفير عدد مادة معيّنة من صفحة التنزيل */
+/* تصفير المواد: بس بصفحة النسخة والأمان (للمالك) */
+function zeroItemsHTML(){
+  const d = dk(new Date());
+  return `<div class="card pl-card"><div class="pl-head">تصفّر رقم معيّن لمادة وحدة، مثلاً الباقي من البارحة إذا انرمى، أو تنزيل اليوم إذا انكتب غلط. كل تصفير ينسجل بسجل الأمان.</div>
+    ${KITEMS.map(k => { const r = meatDay(d, k.id); return `<div class="pl-row"><div><b>${esc(k.n)}</b><small>من البارحة ${nf(r.c)} · نزل ${nf(r.d)} · بدون بيع ${nf(r.u)} · الجرد ${r.real != null ? nf(r.real) : "—"}</small></div>
+      <div class="pl-acts"><button class="btn btn-red btn-sm" data-zeropanel="${k.id}">تصفير</button></div></div>`; }).join("")}</div>`;
+}
+/* تصفير عدد مادة معيّنة */
 function zeroPanel(m){
   const M = MEATS[m], d = dk(new Date()), y = prevDay(d), r = meatDay(d, m);
   $("printBtn").style.display = "none";
@@ -4727,15 +4735,17 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-zero]"); if(!b) return;
   const m = b.dataset.m, M = MEATS[m], d = dk(new Date()), y = prevDay(d), what = b.dataset.zero;
   const label = { carry:"الباقي من البارحة", down:"تنزيل اليوم", used:"«بدون بيع» اليوم", count:"جرد الليل" }[what];
-  askOwnerPin(`تصفير ${label} لـ${M.n}`, () => {
+  if(ROLE !== "owner") return toast("التصفير للمالك بس");
+  if(!confirm(`تصفير ${label} لـ${M.n}؟`)) return;
+  (() => {
     const rb = meatDay(d, m); secLog("تصفير " + label, `${M.n}: ${what === "carry" ? nf(rb.c) : what === "down" ? nf(rb.d) : what === "used" ? nf(rb.u) : rb.real != null ? nf(rb.real) : "—"} ← 0`);
     if(what === "carry") cookRec(y, m).keep = false;
     if(what === "down"){ const v = cookRec(d, m); delete v.down; }
     if(what === "used") cookRec(d, m).used = [];
     if(what === "count"){ const v = cookRec(d, m); delete v.left; v.keep = true; }
-    saveInv(); renderStockStrip(); $("receiptOverlay").classList.remove("show"); renderInventory(); toast(`انصفّر ${label}`);
-    if(what === "down"){ sessionStorage.removeItem("bawabat.sodLater"); setTimeout(maybeSOD, 400); }
-  });
+    saveInv(); renderStockStrip(); $("receiptOverlay").classList.remove("show"); if(location.hash.slice(1) === "backup") renderBackup(); toast(`انصفّر ${label}`);
+    if(what === "down") sessionStorage.removeItem("bawabat.sodLater");
+  })();
 });
 
 /* ===== سجل الأمان: كل تصفير وحذف وتغيير حساس ينسجل باسم منو سواه ووقته ===== */
