@@ -202,6 +202,7 @@ bdi{unicode-bidi:isolate}
 .up-img{position:relative;flex:none;width:54px;height:54px;border-radius:13px;overflow:hidden;background:var(--red) var(--pattern)}
 .up-img img{width:100%;height:100%;object-fit:cover;display:block}
 .up-img .logo{position:absolute;inset:0;margin:auto;width:26px;height:26px;color:var(--cream)}
+.up-hot{position:absolute;bottom:0;left:0;right:0;font-style:normal;font-size:8.5px;font-weight:700;text-align:center;color:#3b2a08;background:var(--gold);padding:1px 0}
 .up-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .up-t b{font-size:12.5px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .up-t small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -537,18 +538,21 @@ const MANDI_IMG = "mandi.jpg";
   }
   function suggest(it){
     const isMeal = x => x.cat.kind === "meal" || x.cat.kind === "offers";
-    const all = allItems().filter(x => x.id !== it.id && !x.out && x.sizes.length);
-    const extras = all.filter(x => !isMeal(x)).map(x => ({ it:x, i:0 }));
-    const meals = all.filter(isMeal).map(x => ({ it:x, i:0 }));
+    const P = MENU.pop || {}, popOf = x => x.sizes.reduce((t, z, i) => t + (+P[x.id + "|" + zi(z, i)] || 0), 0);
+    const best = x => x.sizes.reduce((b, z, i) => (+P[x.id + "|" + zi(z, i)] || 0) > (+P[x.id + "|" + zi(x.sizes[b], b)] || 0) ? i : b, 0);
+    const all = allItems().filter(x => x.id !== it.id && !x.out && x.sizes.length)
+      .map((x, n) => ({ it:x, i: popOf(x) ? best(x) : 0, n: popOf(x), o: n }));
+    const rank = (a, b) => b.n - a.n || a.o - b.o;
+    const extras = all.filter(x => !isMeal(x.it)).sort(rank), meals = all.filter(x => isMeal(x.it)).sort(rank);
     const a = isMeal(it) ? extras : meals, b = isMeal(it) ? meals : extras, out = [];
     for(let n = 0; n < Math.max(a.length, b.length); n++){ if(a[n]) out.push(a[n]); if(b[n]) out.push(b[n]); }
     return out.slice(0, 10);
   }
   function upsell(it){
-    const list = suggest(it); if(!list.length) return "";
+    const list = suggest(it); if(!list.length) return ""; const topN = Math.max(0, ...list.map(x => x.n));
     return `<div class="ups"><div class="ups-h"><span><b>يحلى وياها</b><small>ضيفها ويا طلبك بضغطة</small></span></div>
-      <div class="ups-row">${list.map(({ it:x, i }) => { const z = x.sizes[i], ph = photoOf(x, z), key = x.id + "|" + i;
-        return `<button type="button" class="up" data-up="${esc(key)}"><span class="up-img">${ph ? `<img src="${ph}" alt="" loading="lazy">` : `<span class="logo"></span>`}</span>
+      <div class="ups-row">${list.map(({ it:x, i, n }) => { const z = x.sizes[i], ph = photoOf(x, z), key = x.id + "|" + i;
+        return `<button type="button" class="up" data-up="${esc(key)}"><span class="up-img">${ph ? `<img src="${ph}" alt="" loading="lazy">` : `<span class="logo"></span>`}${topN && n === topN ? `<em class="up-hot">الأكثر طلب</em>` : ""}</span>
           <span class="up-t"><b>${esc(fullName(x, z))}</b><small>${/مندي|بخاري/.test(fullName(x, z)) || !(x.cat.kind === "meal" || x.cat.kind === "offers") ? fmt(z.p) + " د.ع" : esc(x.cat.name) + " · " + fmt(z.p)}</small></span><i class="up-tg"></i></button>`; }).join("")}</div></div>`;
   }
   function closeSheet(){ $("sheet").classList.remove("on"); $("dim").classList.remove("on"); SHEET = null; }

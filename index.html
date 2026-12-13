@@ -4192,9 +4192,16 @@ var SITE = Object.assign({ open:false, msg:"", url:"", phone:"0781 031 1010", ki
 var SORD = [], SITE_FROM = null, siteChan = null, sitePubT = null, siteLoaded = false, siteErr = "";
 const SST = { new:"جديد", accepted:"مقبول، ينتظر التسجيل", out:"انسجّل وطلع", done:"وصل", rejected:"مرفوض" };
 const saveSite = () => { store.set("siteCfg", SITE); queuePublish(); };
+/* شكد انطلب كل صنف بآخر 30 يوم، حتى الموقع يرتب الاقتراحات: الأكثر طلب أول */
+function sitePop(){
+  const since = Date.now() - 30 * 864e5, pop = {};
+  ORDERS.forEach(o => { if(o.status === "cancelled" || new Date(o.time) < since) return; (o.lines || []).forEach(l => { if(l.key) pop[l.key] = (pop[l.key] || 0) + (+l.qty || 0); }); });
+  Object.keys(pop).forEach(k => pop[k] = Math.round(pop[k] * 100) / 100);
+  return pop;
+}
 function siteMenuData(){
   const hide = new Set(SITE.hide || []), hz = new Set(SITE.hideSz || []);
-  return { open: !!SITE.open, msg: SITE.msg || "", phone: SITE.phone || "0781 031 1010", kinds: SITE.kinds?.length ? SITE.kinds : ["توصيل","سفري"], min: +SITE.min || 0, delNote: SITE.delNote || "", at: new Date().toISOString(),
+  return { open: !!SITE.open, msg: SITE.msg || "", phone: SITE.phone || "0781 031 1010", kinds: SITE.kinds?.length ? SITE.kinds : ["توصيل","سفري"], min: +SITE.min || 0, delNote: SITE.delNote || "", at: new Date().toISOString(), pop: sitePop(),
     cats: MENU.map(c => ({ ...c, items: c.items.filter(it => !hide.has(it.id)) })).filter(c => c.items.length).map(c => ({ id:c.id, name:c.name, kind:c.kind || "",
       items: c.items.map(it => ({ id:it.id, name:it.name, desc:it.desc || "", tag:it.tag || "", out: !!it.out, sizes: it.sizes.map((z, i) => ({ i, s: z.s || "", p: +z.p || 0 })).filter(z => !hz.has(it.id + "|" + z.i)) })).filter(it => it.sizes.length) })).filter(c => c.items.length) };
 }
@@ -4383,7 +4390,7 @@ document.addEventListener("change", e => {
   else SITE[f] = e.target.value.trim();
   saveSite(); toast("انحفظ"); if(f === "url") renderSitePage();
 });
-(() => { const ss = store.set; store.set = function(k, v){ ss.call(store, k, v); if(k === "menu") queuePublish(); }; })();
+(() => { const ss = store.set; store.set = function(k, v){ ss.call(store, k, v); if(k === "menu") queuePublish(); if(k === "orders" && Date.now() - (+meta.get("sitePopAt", 0) || 0) > 36e5){ meta.set("sitePopAt", Date.now()); queuePublish(); } }; })();
 
 const SB = { url:"https://tliowfwwsfzzomzwnonu.supabase.co", key:"sb_publishable_ResU8COp4WbffQXXM668pQ_pi3y7XJy", table:"bawabat_restaurant_state" };
 const SYNC_SKIP = new Set(["lastBackup","resetStamp"]);
