@@ -479,6 +479,11 @@ main{overflow-x:hidden}
 .del-fields{display:none;padding:10px 18px 0;grid-template-columns:1fr 1fr;gap:8px}
 .del-fields.show{display:grid}
 .del-fields .full{grid-column:1/-1}
+.area-lbl{font-size:12px;color:var(--muted);margin-bottom:-2px}
+.area-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:132px;overflow:auto}
+.ac{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer}
+.ac.on{background:var(--red);border-color:var(--red);color:var(--cream);font-weight:600}
+.ac.add{border-style:dashed;color:var(--red)}
 /* بداية اليوم */
 .sod-ov{position:fixed;inset:0;z-index:95;background:rgba(35,27,24,.55);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 14px}
 .sod-ov.show{display:flex}
@@ -1062,11 +1067,12 @@ body[data-urole="shift"] .stock-strip{pointer-events:none}
             <input class="field" id="cNote" placeholder="ملاحظة للمطبخ" autocomplete="off">
           </div>
           <div class="del-fields" id="delFields">
-            <input class="field" id="dPhone" placeholder="رقم هاتف الزبون" inputmode="tel" autocomplete="off">
-            <select class="field" id="dDriver"></select>
-            <input class="field full" id="dArea" placeholder="اسم الحي (مثلاً: حي الأمير)" list="dAreaList" autocomplete="off">
-            <datalist id="dAreaList"></datalist>
-            <div id="dPhoneHint" class="full" style="font-size:12px;color:var(--muted)"></div>
+            <input type="hidden" id="dPhone">
+            <select class="field full" id="dDriver"></select>
+            <input type="hidden" id="dArea">
+            <div class="full area-lbl">المنطقة</div>
+            <div class="full area-chips" id="dAreaChips"></div>
+            <div id="dPhoneHint" class="full" hidden></div>
           </div>
           <div class="lines" id="lines"></div>
           <div class="cart-foot">
@@ -1632,7 +1638,8 @@ $("submitOrder").onclick = () => {
   if(orderType === "توصيل"){
     customer = { phone: $("dPhone").value.trim() }; const area = $("dArea").value.trim(); if(area) customer.area = area;
     driver = $("dDriver").value === "__new" ? "" : $("dDriver").value;
-    if(!customer.phone) return toast("اكتب رقم هاتف الزبون");
+    if(!customer.area) return toast("اختار المنطقة");
+    if(!customer.phone) delete customer.phone;
     if(!driver) return toast("اختر الدلفري");
   }
   const t = cartTotals();
@@ -3218,8 +3225,24 @@ document.addEventListener("click", e => {
 });
 
 /* أسماء الأحياء اللي انكتبت قبل تطلع كاقتراحات، الأكثر استعمالاً أول */
-function fillAreas(){ const g = {}; ORDERS.forEach(o => { const a = o.customer?.area; if(a) g[a] = (g[a] || 0) + 1; });
-  const dl = $("dAreaList"); if(dl) dl.innerHTML = Object.entries(g).sort((a,b) => b[1] - a[1]).slice(0, 60).map(([a]) => `<option value="${esc(a)}">`).join(""); }
+/* المناطق: خيارات تنضغط. القائمة من المناطق المحفوظة + اللي انطلبت قبل، الأكثر طلب أول */
+function areaList(){
+  const g = {}; (store.get("areas", []) || []).forEach(a => g[a] = g[a] || 0);
+  ORDERS.forEach(o => { const a = o.customer?.area; if(a) g[a] = (g[a] || 0) + 1; });
+  (store.get("areasHidden", []) || []).forEach(a => delete g[a]);
+  return Object.entries(g).sort((a,b) => b[1] - a[1]).map(([a]) => a);
+}
+function fillAreas(){
+  const box = $("dAreaChips"); if(!box) return; const cur = $("dArea").value;
+  box.innerHTML = areaList().map(a => `<button type="button" class="ac ${a === cur ? "on" : ""}" data-area="${esc(a)}">${esc(a)}</button>`).join("")
+    + `<button type="button" class="ac add" data-area-add="1">+ منطقة</button>`;
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-area]"); if(a){ $("dArea").value = $("dArea").value === a.dataset.area ? "" : a.dataset.area; fillAreas(); return; }
+  if(e.target.closest("[data-area-add]")) askName("منطقة جديدة", "مثلاً: حي الأمير", n => { n = String(n).trim(); if(!n) return;
+    const L = store.get("areas", []) || []; if(!L.includes(n)) { L.push(n); store.set("areas", L); }
+    store.set("areasHidden", (store.get("areasHidden", []) || []).filter(x => x !== n)); $("dArea").value = n; fillAreas(); });
+});
 setTimeout(fillAreas, 500);
 /* الزبون القديم: من تكتب رقمه يطلعلك شگد طلب قبل وآخر طلب */
 document.addEventListener("input", e => {
@@ -4318,7 +4341,7 @@ function siteToCart(o){
     resetCart();
     CART = o.lines.map(l => ({ key:l.key, name:l.name, size:l.size, price:l.price, qty:l.qty }));
     $("otype").querySelector(`[data-t="${o.kind}"]`)?.click();
-    if(o.kind === "توصيل"){ $("dPhone").value = o.phone; $("dArea").value = o.area || ""; }
+    if(o.kind === "توصيل"){ $("dPhone").value = o.phone; $("dArea").value = o.area || ""; fillAreas(); }
     else $("cRef").value = o.name;
     $("cNote").value = ["طلب موقع #" + o.no, o.kind === "توصيل" ? o.name : "", o.address, o.note].filter(Boolean).join(" · ");
     SITE_FROM = o.id; renderCart();
