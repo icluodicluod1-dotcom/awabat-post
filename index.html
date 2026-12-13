@@ -3498,7 +3498,7 @@ function showPageLock(key){
   const p = byKey[key], sec = $("p-" + key);
   sec.querySelector(":scope > .pl-box")?.remove(); sec.classList.add("pl-on");
   sec.insertAdjacentHTML("afterbegin", `<div class="pl-box card"><span class="logo crest"></span>
-    <h3>${esc(p.title)} مقفولة</h3><p>اكتب رمز هاي الصفحة، أو رقم المالك.</p>
+    <h3>${esc(p.title)} مقفولة</h3><p>اكتب رمز هاي الصفحة.</p>
     <input class="field" id="plIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
     <p class="pl-err" id="plErr"></p>
     <button class="btn btn-red" data-plgo="${key}">فتح</button></div>`);
@@ -3507,14 +3507,15 @@ function showPageLock(key){
 async function plTry(key){
   const v = String($("plIn")?.value || "").replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/\D/g, ""); if(!v) return;
   const h = await hashPin(v);
-  if(h === plLocks()[key] || h === store.get("pinOwner", null)){ PL_OPEN.add(key); plSave(); const sec = $("p-" + key); sec.classList.remove("pl-on"); sec.querySelector(":scope > .pl-box")?.remove(); render(key); return; }
+  /* رقم المالك ما يفتح الصفحات المقفولة. بس رمز الصفحة، أو الرمز الخاص بقسم قفل الصفحات */
+  if(h === plLocks()[key] || (store.get("lockSecPin", null) && await hashPin("sec|" + v) === store.get("lockSecPin", null))){ PL_OPEN.add(key); plSave(); const sec = $("p-" + key); sec.classList.remove("pl-on"); sec.querySelector(":scope > .pl-box")?.remove(); render(key); return; }
   $("plErr").textContent = "الرمز غلط"; $("plIn").value = ""; $("plIn").focus();
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-plgo]"); if(b) plTry(b.dataset.plgo); });
 document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "plIn") plTry(location.hash.slice(1) || "home"); });
 function pageLocksHTML(){
   const L = plLocks(), m = plMode(), sp = store.get("lockSecPin", null);
-  if(!sp) return `<div class="card pl-card"><div class="pl-gate"><b>هذا القسم يحتاج رمز خاص بيه</b><small>حط رمز من 4 لـ 8 أرقام، وبعدها محد يكدر يفتح قسم قفل الصفحات إلا بيه.</small>
+  if(!sp) return `<div class="card pl-card"><div class="pl-gate"><b>هذا القسم يحتاج رمز خاص بيه</b><small>حط رمز من 4 لـ 8 أرقام، غير رقم المالك. محد يكدر يفتح هذا القسم إلا بيه، وهو يفتح أي صفحة مقفولة.</small>
     <input class="field" id="lsIn1" type="password" inputmode="numeric" maxlength="8" placeholder="الرمز الخاص" autocomplete="off">
     <input class="field" id="lsIn2" type="password" inputmode="numeric" maxlength="8" placeholder="اكتبه مرة ثانية" autocomplete="off">
     <p class="pl-err" id="lsErr"></p><button class="btn btn-red" data-ls="setup">حفظ الرمز الخاص</button></div></div>`;
@@ -3524,7 +3525,7 @@ function pageLocksHTML(){
     <button class="btn btn-ghost btn-sm" data-ls="forgot">نسيت الرمز الخاص</button></div></div>`;
   return `<div class="card pl-card">
     <div class="pl-mode" style="justify-content:space-between"><span><b>القسم مفتوح</b></span><span style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" data-ls="change">تغيير الرمز الخاص</button><button class="btn btn-red btn-sm" data-ls="close">قفل القسم</button></span></div>
-    <div class="pl-head">اختار أي صفحة وحطلها رمز. الصفحة المقفولة تطلب رمزها قبل لا تنفتح، ورقم المالك يفتحها هم.</div>
+    <div class="pl-head">اختار أي صفحة وحطلها رمز. الصفحة المقفولة تطلب رمزها قبل لا تنفتح. رقم المالك ما يفتحها، بس رمزها أو الرمز الخاص بهذا القسم.</div>
     <div class="pl-mode"><span>الصفحة ترجع تنقفل:</span>
       <button class="chip ${m === "leave" ? "on" : ""}" data-plmode="leave">من تطلع منها</button>
       <button class="chip ${m === "lock" ? "on" : ""}" data-plmode="lock">بس من تضغط «قفل»</button></div>
@@ -3542,20 +3543,42 @@ document.addEventListener("click", e => {
   askName(`رمز جديد لـ «${title}»`, "من 4 إلى 8 أرقام", async v => {
     v = String(v).replace(/[٠-٩]/g, d => AR.indexOf(d));
     if(!/^\d{4,8}$/.test(v)) return toast("الرمز لازم يكون أرقام، من 4 إلى 8");
+    if(await hashPin(v) === store.get("pinOwner", null)) return toast("لا تخلي رمز الصفحة نفس رقم المالك");
     const L = plLocks(); L[k] = await hashPin(v); store.set("pageLocks", L); PL_OPEN.delete(k); plSave();
     toast(`انقفلت «${title}»`); renderBackup(); }, true);
 });
 const pinDigits = v => String(v || "").replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/\D/g, "");
+/* نسيت الرمز الخاص: نتأكد بكلمة سر حساب المزامنة (الإيميل)، مو برقم المالك */
+function forgotSec(){
+  if(!sb || !sbUser?.email) return toast("لازم الجهاز يكون مربوط بحساب المزامنة");
+  $("printBtn").style.display = "none";
+  $("receipt").innerHTML = `<h3 style="margin:0 0 6px">نسيت الرمز الخاص</h3>
+    <p class="small" style="color:var(--muted);line-height:1.8;margin:0 0 10px">اكتب كلمة سر حساب المزامنة (${esc(sbUser.email)}). رقم المالك ما يمسح هذا الرمز.</p>
+    <input class="field" id="fsPass" type="password" autocomplete="current-password" style="width:100%">
+    <p class="pl-err" id="fsErr" style="margin:6px 0"></p>
+    <button class="btn btn-red" id="fsGo" style="width:100%">مسح الرمز الخاص</button>`;
+  $("receiptOverlay").classList.add("show");
+  $("fsGo").onclick = async () => {
+    const pass = $("fsPass").value; if(!pass) return;
+    $("fsGo").disabled = true;
+    const { error } = await sb.auth.signInWithPassword({ email: sbUser.email, password: pass });
+    $("fsGo").disabled = false;
+    if(error){ $("fsErr").textContent = "كلمة السر غلط"; return; }
+    store.set("lockSecPin", null); PL_SEC = false; $("receiptOverlay").classList.remove("show");
+    toast("انمسح الرمز الخاص، حط واحد جديد"); renderBackup();
+  };
+}
 async function lsAct(a){
   const err = t => { const e = $("lsErr"); if(e) e.textContent = t; };
   if(a === "setup"){ const v1 = pinDigits($("lsIn1").value), v2 = pinDigits($("lsIn2").value);
     if(!/^\d{4,8}$/.test(v1)) return err("الرمز لازم يكون أرقام، من 4 إلى 8"); if(v1 !== v2) return err("الرمزين مو نفس الشي");
+    if(await hashPin(v1) === store.get("pinOwner", null)) return err("لا تخليه نفس رقم المالك، اختار رمز غيره");
     store.set("lockSecPin", await hashPin("sec|" + v1)); PL_SEC = true; toast("انحفظ الرمز الخاص"); return renderBackup(); }
   if(a === "open"){ const v = pinDigits($("lsIn1").value); if(!v) return;
     if(await hashPin("sec|" + v) !== store.get("lockSecPin", null)){ $("lsIn1").value = ""; return err("الرمز غلط"); }
     PL_SEC = true; return renderBackup(); }
   if(a === "close"){ PL_SEC = false; return renderBackup(); }
-  if(a === "forgot") return askOwnerPin("نسيت الرمز الخاص؟ برقم المالك تمسحه وتحط واحد جديد", () => { localStorage.removeItem("bawabat.lockSecPin"); store.set("lockSecPin", null); PL_SEC = false; toast("انمسح الرمز الخاص، حط واحد جديد"); renderBackup(); });
+  if(a === "forgot") return forgotSec();
   if(a === "change"){ store.set("lockSecPin", null); return renderBackup(); }
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-ls]"); if(b) lsAct(b.dataset.ls); });
