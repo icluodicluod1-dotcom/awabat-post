@@ -156,16 +156,22 @@ bdi{unicode-bidi:isolate}
 .price small{font-size:11.5px;opacity:.85}.price b{font-size:27px;line-height:1.15;direction:ltr}.price span{font-size:11px;opacity:.8}
 .price.pop{animation:pop .42s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{35%{transform:scale(1.1)}}
 .sh-desc{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
-.sz{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px}
-.sz-ind{display:none}
-.sz button{border:1.5px solid #dcb6a8;background:var(--card);border-radius:14px;padding:10px 2px 9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font-family:inherit;transition:border-color .25s,background .25s,transform .15s}
-.sz button:active{transform:scale(.95)}
-.sz .dots{display:flex;gap:3px;justify-content:center;min-height:9px}
-.sz .dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--red);box-sizing:border-box;transition:background .25s}
-.sz button b{font-size:15px;color:var(--ink);font-weight:600}
-.sz button small{font-size:13px;font-weight:700;color:var(--red)}
-.sz button.on{border-color:var(--red);background:#fbeee8;box-shadow:0 0 0 1px var(--red) inset}
-.sz button.on .dots i{background:var(--red)}
+.sz{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);border:1.5px solid #dcb6a8;border-radius:999px;padding:4px;background:var(--card)}
+.sz-ind{position:absolute;top:4px;bottom:4px;right:4px;width:calc((100% - 8px)/var(--n));border-radius:999px;background:var(--red);transform:translateX(calc(var(--k) * -100%));transition:transform .42s cubic-bezier(.3,1.35,.5,1);box-shadow:0 4px 12px rgba(163,67,43,.35)}
+.sz button{position:relative;z-index:1;border:0;background:none;border-radius:999px;padding:8px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;color:var(--muted);transition:color .3s}
+.sz button b{font-size:14.5px;color:inherit}.sz button small{font-size:11px}.sz button.on{color:#fff}
+/* المقبلات: مربعات بدوائر */
+.sz.sbox{border:0;padding:0;background:none;gap:8px}
+.sz.sbox .sz-ind{display:none}
+.sz.sbox button{border:1.5px solid #dcb6a8;background:var(--card);border-radius:14px;padding:10px 2px 9px;gap:5px;font-family:inherit;transition:border-color .25s,background .25s,transform .15s}
+.sz.sbox button:active{transform:scale(.95)}
+.sz.sbox .dots{display:flex;gap:3px;justify-content:center;min-height:9px}
+.sz.sbox .dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--red);box-sizing:border-box;transition:background .25s}
+.sz.sbox button b{font-size:15px;color:var(--ink);font-weight:600}
+.sz.sbox button small{font-size:13px;font-weight:700;color:var(--red)}
+.sz.sbox button.on{color:inherit;border-color:var(--red);background:#fbeee8;box-shadow:0 0 0 1px var(--red) inset}
+.sz.sbox .dots i{background:transparent}
+.sz.sbox button.on .dots i{background:var(--red)}
 .with{margin:0;text-align:center;color:var(--muted);font-size:12.5px}
 .qty{display:flex;align-items:center;gap:12px}
 .step{display:flex;align-items:center;background:var(--cream-2);border-radius:16px;padding:4px}
@@ -298,8 +304,9 @@ const MANDI_IMG = "mandi.jpg";
   ];
   const infoOf = (it, z) => { const t = (it.cat?.name || "") + " " + it.name, sz = z?.s || ""; return SIZE_INFO.find(x => x.c.test(t) && x.m.test(t) && (!x.z || x.z.test(sz))); };
   const photoOf = (it, z) => { const s = z?.s || ""; return z?.img || SIZE_PHOTOS[it.name + "|" + s] || SIZE_PHOTOS[it.id + "|" + s] || infoOf(it, z)?.img || it.img || PHOTOS[it.id]; };
-  const fullName = (it, z) => { const n = it.name, sz = (z?.s || "").trim(); if(!sz || n.includes(sz)) return n; if(/^قطع/.test(sz) && /^قطعة\s/.test(n)) return n.replace(/^قطعة/, sz); return /كامل/.test(sz) ? n + " " + sz : sz + " " + n; };
+  const fullName = (it, z) => { const n = it.name, sz = (z?.s || "").trim(); if(!sz || n.includes(sz)) return n; if(isSides(it)) return n + " · " + sz; if(/^قطع/.test(sz) && /^قطعة\s/.test(n)) return n.replace(/^قطعة/, sz); return /كامل/.test(sz) ? n + " " + sz : sz + " " + n; };
   const imgTag = (src, extra = "") => `<img ${extra} class="${/\.webp$/.test(src) ? "plate" : ""}" src="${src}" alt="">`;
+  const isSides = it => it.cat?.kind === "sides" || /مقبل/.test(it.cat?.name || "");
   const descOf = (it, z) => z?.d || infoOf(it, z)?.d || it.desc || "";
   const WITH = "ويه كل وجبة: دقوس · خبز · روبة · بصل · ليمون";
 
@@ -336,13 +343,14 @@ const MANDI_IMG = "mandi.jpg";
   /* ---------- الصفحات ---------- */
   const cats = () => (MENU?.cats || []).filter(c => c.items.length);
   const ordered = () => [...cats().filter(c => c.kind === "offers"), ...cats().filter(c => c.kind !== "offers")];
-  function card(it){ return it.sizes.map((z, i) => sizeCard(it, z, i)).join(""); }
+  function card(it){ return isSides(it) ? sizeCard(it, null, 0) : it.sizes.map((z, i) => sizeCard(it, z, i)).join(""); }
   function sizeCard(it, z, i){
-    const photo = photoOf(it, z), key = it.id + "|" + zi(z, i), k = CART.filter(l => l.key === key).reduce((s, l) => s + l.qty, 0), ref = esc(it.id) + "|" + i;
+    const one = !z; if(one) z = it.sizes[0];
+    const photo = photoOf(it, z), key = it.id + "|" + zi(z, i), k = CART.filter(l => one ? l.key.startsWith(it.id + "|") : l.key === key).reduce((s, l) => s + l.qty, 0), ref = one ? esc(it.id) : esc(it.id) + "|" + i, from = Math.min(...it.sizes.map(x => x.p));
     return `<article class="pd ${it.out ? "out" : ""}" data-open="${ref}">
       <div class="pd-img">${photo ? imgTag(photo, 'loading="lazy"') : `<span class="logo"></span>`}${it.out ? `<span class="pd-tag" style="background:#ddd">نفد</span>` : it.tag && i === 0 ? `<span class="pd-tag">${esc(it.tag)}</span>` : ""}</div>
-      <div class="pd-b"><b>${esc(fullName(it, z))}</b><small>${esc(it.cat.name)}</small>
-        <div class="pd-f"><span>${money(z.p)}</span>${it.out || !open() ? "" : `<button class="plus ${k ? "has" : ""}" data-open="${ref}" aria-label="أضف">${k || "+"}</button>`}</div></div>
+      <div class="pd-b"><b>${esc(one ? it.name : fullName(it, z))}</b><small>${esc(it.cat.name)}</small>
+        <div class="pd-f"><span>${one && it.sizes.length > 1 ? "<em>من </em>" + money(from) : money(z.p)}</span>${it.out || !open() ? "" : `<button class="plus ${k ? "has" : ""}" data-open="${ref}" aria-label="أضف">${k || "+"}</button>`}</div></div>
     </article>`;
   }
   function moveInd(){ const t = document.querySelector(".tab.on"), ind = $("tabInd"); if(!t || !ind) return; const first = !ind.classList.contains("ready"); if(first) ind.style.transition = "none"; ind.style.setProperty("--x", (t.offsetLeft + t.offsetWidth / 2 - ind.offsetWidth / 2) + "px"); if(first){ void ind.offsetWidth; ind.style.transition = ""; ind.classList.add("ready"); } }
@@ -410,7 +418,7 @@ const MANDI_IMG = "mandi.jpg";
         <div class="sh-t"><div><small>${esc(it.cat.name)}</small><h3 id="shName">${esc(fullName(it, it.sizes[k]))}</h3></div>
           <div class="price" id="shPrice"><small id="shSize">${esc(it.sizes[k].s || "السعر")}</small><b id="shNum" data-val="${it.sizes[k].p}">${fmt(it.sizes[k].p)}</b><span>د.ع</span></div></div>
         <p class="sh-desc" id="shDesc" ${descOf(it, it.sizes[k]) ? "" : "hidden"}>${esc(descOf(it, it.sizes[k]))}</p>
-        ${n > 1 ? `<div class="sz" id="shSz" style="--n:${n};--k:${k}"><i class="sz-ind"></i>${it.sizes.map((z, i) => `<button class="${i === k ? "on" : ""}" data-sz="${i}"><span class="dots">${"<i></i>".repeat(Math.min(i + 1, 5))}</span><b>${esc(z.s)}</b><small>${fmt(z.p)}</small></button>`).join("")}</div>` : ""}
+        ${n > 1 ? `<div class="sz ${isSides(it) ? "sbox" : ""}" id="shSz" style="--n:${n};--k:${k}"><i class="sz-ind"></i>${it.sizes.map((z, i) => `<button class="${i === k ? "on" : ""}" data-sz="${i}">${isSides(it) ? `<span class="dots">${"<i></i>".repeat(Math.min(i + 1, 5))}</span>` : ""}<b>${esc(z.s)}</b><small>${fmt(z.p)}</small></button>`).join("")}</div>` : ""}
         ${it.cat.kind === "meal" ? `<p class="with">${WITH}</p>` : ""}
         ${it.out ? `<p class="err">هذا الصنف نفد اليوم</p>` : !open() ? `<p class="err">الطلب متوقف حالياً</p>` : `<div class="qty"><div class="step"><button data-q="-1">−</button><span id="shQ">1</span><button data-q="1">+</button></div>
           <button class="addbtn" data-add><span>أضف للسلة</span><span id="shTot">${money(it.sizes[k].p)}</span></button></div>`}
