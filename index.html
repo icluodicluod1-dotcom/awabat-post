@@ -557,8 +557,8 @@ main{overflow-x:hidden}
 .why-r{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px}.why-r b{font-size:13.5px}.why-r p{margin:3px 0 0;font-size:12.5px;color:var(--muted);line-height:1.8}
 .why-r.bad{border-color:#e0a294;background:#fdf1ee}
 /* الشفت */
-body[data-role="shift"] .att-box, body[data-role="shift"] .who-chip{display:none!important}
-body[data-role="shift"] .stock-strip{pointer-events:none}
+body[data-urole="shift"] .att-box, body[data-urole="shift"] .who-chip{display:none!important}
+body[data-urole="shift"] .stock-strip{pointer-events:none}
 .list-row.dim{opacity:.5}
 @media(max-width:560px){.ck-n{grid-template-columns:repeat(3,1fr)}.sod-y{grid-template-columns:repeat(2,1fr)}}
 
@@ -3512,7 +3512,7 @@ function buildNav(){ setTimeout(() => typeof sodBar === "function" && sodBar(), 
   const vis = PAGES.filter(p => allowed(p.key));
   $("sideNav").innerHTML = vis.map(navBtn).join("");
   $("moreNav").innerHTML = vis.filter(p => !p.tab).map(navBtn).join("");
-  document.body.dataset.role = ROLE || "";
+  document.body.dataset.urole = ROLE || "";
   const tabs = ROLE === "cashier" || ROLE === "shift" ? vis : vis.filter(p => p.tab);
   $("tabbar").innerHTML = tabs.map(p => `<button data-go="${p.key}">${icon(p.icon)}<span>${p.title}</span></button>`).join("")
     + (ROLE === "owner" ? `<button id="moreBtn">${icon("dots")}<span>المزيد</span></button>` : "")
