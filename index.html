@@ -4159,7 +4159,7 @@ async function loadSiteOrders(){
   if(error) return;
   const had = new Set(SORD.map(o => o.id)), fresh = data.filter(o => o.status === "new" && !had.has(o.id));
   SORD = data;
-  if(siteLoaded && fresh.length){ siteDing(); toast(`طلب جديد من الموقع: ${fresh[0].name}`); }
+  if(siteLoaded && fresh.length) toast(`طلب جديد من الموقع: ${fresh[0].name}`);
   siteLoaded = true; siteFab();
   if($("receiptOverlay").classList.contains("show") && $("receipt").querySelector(".site-inbox")) openSiteInbox();
   if(location.hash === "#site" && siteTab === "orders") renderSitePage();
@@ -4171,12 +4171,21 @@ function startSite(){
 }
 setInterval(() => { if(sb && sbUser){ if(!siteChan) startSite(); else loadSiteOrders(); } }, 45000);
 setTimeout(() => { if(sb && sbUser) startSite(); }, 1500);
-function siteDing(){ try{ const a = new (window.AudioContext || window.webkitAudioContext)(); [0, 0.25, 0.5].forEach((t, i) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = i === 2 ? 1175 : 880; g.gain.setValueAtTime(0.25, a.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + t + 0.22); o.connect(g).connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + 0.24); }); }catch(e){} }
+/* صوت الطلب: يرن كل كم ثانية لحد ما ينقبل أو ينرفض كل طلب جديد */
+var SITE_AC = null, SITE_RING = null;
+function siteAudio(){ try{ SITE_AC = SITE_AC || new (window.AudioContext || window.webkitAudioContext)(); if(SITE_AC.state === "suspended") SITE_AC.resume(); }catch(e){} return SITE_AC; }
+document.addEventListener("pointerdown", () => { if(!SITE_AC) siteAudio(); else if(SITE_AC.state === "suspended") SITE_AC.resume(); }, { passive:true });
+function siteDing(){ const a = siteAudio(); if(!a) return; try{ [0, 0.22, 0.44, 0.9, 1.12, 1.34].forEach((t, i) => { const o = a.createOscillator(), g = a.createGain(); o.type = "triangle"; o.frequency.value = i % 3 === 2 ? 1320 : 990; g.gain.setValueAtTime(0.0001, a.currentTime + t); g.gain.exponentialRampToValueAtTime(0.35, a.currentTime + t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + t + 0.2); o.connect(g).connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + 0.22); }); }catch(e){} }
+function siteRing(on){
+  if(on && !SITE_RING){ siteDing(); SITE_RING = setInterval(siteDing, 4000); }
+  if(!on && SITE_RING){ clearInterval(SITE_RING); SITE_RING = null; }
+}
 function siteFab(){
   let f = $("siteFab"); if(!f){ f = document.createElement("button"); f.id = "siteFab"; f.dataset.site = "inbox"; document.body.appendChild(f); }
   const nw = SORD.filter(o => o.status === "new").length, acc = SORD.filter(o => o.status === "accepted").length;
   /* الزر يطلع بس لما اكو طلب جديد، أو طلب مقبول بعده ما تسجّل */
   f.hidden = !ROLE || (!nw && !acc);
+  siteRing(!!ROLE && nw > 0);
   f.className = nw ? "hot" : "";
   f.innerHTML = `طلبات الموقع${nw ? ` <b>${nw}</b>` : acc ? ` <i>${acc}</i>` : ""}`;
 }
