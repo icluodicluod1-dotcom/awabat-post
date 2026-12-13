@@ -102,6 +102,8 @@ bdi{unicode-bidi:isolate}
 .pd-tag{position:absolute;top:8px;right:8px;background:var(--gold);color:#3b2a08;font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 8px}
 .pd-b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px;flex:1}
 .pd-b b{font-size:17.5px;line-height:1.35}
+.pd-sz{display:inline-block;vertical-align:2px;background:#fbeee8;color:var(--red);font-size:12.5px;font-weight:700;border-radius:8px;padding:1px 8px;margin-inline-start:2px}
+#shImg{transition:opacity .15s}
 .pd-b small{color:var(--muted);font-size:13px}
 .pd-f{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px}
 .pd-f span{font-weight:700;font-size:16.5px;color:var(--red-d)}.pd-f span em{font-style:normal;color:var(--muted);font-weight:400;font-size:11px}
@@ -273,6 +275,9 @@ const MANDI_IMG = "mandi.jpg";
   };
   const catIcon = () => `<span class="logo"></span>`;
   const PHOTOS = { "mandi-chicken": MANDI_IMG, "bukhari-chicken": MANDI_IMG };
+  /* صورة لكل حجم: "اسم الوجبة|الحجم": "الصورة.jpg" مثل "مندي دجاج|نص": "mandi-half.jpg" — وإذا ماكو تنعرض صورة الوجبة */
+  const SIZE_PHOTOS = {};
+  const photoOf = (it, z) => { const s = z?.s || ""; return z?.img || SIZE_PHOTOS[it.name + "|" + s] || SIZE_PHOTOS[it.id + "|" + s] || it.img || PHOTOS[it.id]; };
   const WITH = "ويه كل وجبة: دقوس · خبز · روبة · بصل · ليمون";
 
   let DRAFT = {}; let MENU = LS.get("menu", null), CART = LS.get("cart", []), KIND = "توصيل", TAB = "home", CAT = "all", Q = "", sending = false, SHEET = null;
@@ -308,12 +313,13 @@ const MANDI_IMG = "mandi.jpg";
   /* ---------- الصفحات ---------- */
   const cats = () => (MENU?.cats || []).filter(c => c.items.length);
   const ordered = () => [...cats().filter(c => c.kind === "offers"), ...cats().filter(c => c.kind !== "offers")];
-  function card(it){
-    const photo = PHOTOS[it.id], from = Math.min(...it.sizes.map(z => z.p)), k = CART.filter(l => l.key.startsWith(it.id + "|")).reduce((s, l) => s + l.qty, 0);
-    return `<article class="pd ${it.out ? "out" : ""}" data-open="${esc(it.id)}">
-      <div class="pd-img">${photo ? `<img src="${photo}" alt="" loading="lazy">` : `<span class="logo"></span>`}${it.tag ? `<span class="pd-tag">${esc(it.tag)}</span>` : it.out ? `<span class="pd-tag" style="background:#ddd">نفد</span>` : ""}</div>
-      <div class="pd-b"><b>${esc(it.name)}</b><small>${esc(it.cat.name)}${it.sizes.length > 1 ? " · " + it.sizes.length + " أحجام" : ""}</small>
-        <div class="pd-f"><span>${it.sizes.length > 1 ? "<em>من </em>" : ""}${money(from)}</span>${it.out || !open() ? "" : `<button class="plus ${k ? "has" : ""}" data-open="${esc(it.id)}" aria-label="أضف">${k || "+"}</button>`}</div></div>
+  function card(it){ return it.sizes.map((z, i) => sizeCard(it, z, i)).join(""); }
+  function sizeCard(it, z, i){
+    const photo = photoOf(it, z), key = it.id + "|" + zi(z, i), k = CART.filter(l => l.key === key).reduce((s, l) => s + l.qty, 0), ref = esc(it.id) + "|" + i;
+    return `<article class="pd ${it.out ? "out" : ""}" data-open="${ref}">
+      <div class="pd-img">${photo ? `<img src="${photo}" alt="" loading="lazy">` : `<span class="logo"></span>`}${it.out ? `<span class="pd-tag" style="background:#ddd">نفد</span>` : it.tag && i === 0 ? `<span class="pd-tag">${esc(it.tag)}</span>` : ""}</div>
+      <div class="pd-b"><b>${esc(it.name)}${z.s ? ` <span class="pd-sz">${esc(z.s)}</span>` : ""}</b><small>${esc(it.cat.name)}</small>
+        <div class="pd-f"><span>${money(z.p)}</span>${it.out || !open() ? "" : `<button class="plus ${k ? "has" : ""}" data-open="${ref}" aria-label="أضف">${k || "+"}</button>`}</div></div>
     </article>`;
   }
   function moveInd(){ const t = document.querySelector(".tab.on"), ind = $("tabInd"); if(!t || !ind) return; const first = !ind.classList.contains("ready"); if(first) ind.style.transition = "none"; ind.style.setProperty("--x", (t.offsetLeft + t.offsetWidth / 2 - ind.offsetWidth / 2) + "px"); if(first){ void ind.offsetWidth; ind.style.transition = ""; ind.classList.add("ready"); } }
@@ -371,12 +377,12 @@ const MANDI_IMG = "mandi.jpg";
   }
 
   /* ---------- نافذة الصنف ---------- */
-  function openItem(id){
-    const it = findItem(id); if(!it) return;
-    const sel = LS.get("sel", {}); let k = it.sizes.findIndex((z, i) => zi(z, i) === sel[id]); if(k < 0) k = 0;
+  function openItem(ref){
+    const [id, pick] = String(ref).split("|"); const it = findItem(id); if(!it) return;
+    const sel = LS.get("sel", {}); let k = pick != null && it.sizes[+pick] ? +pick : it.sizes.findIndex((z, i) => zi(z, i) === sel[id]); if(k < 0) k = 0;
     SHEET = { id, k, q: 1 };
-    const photo = PHOTOS[id], n = it.sizes.length;
-    $("sheet").innerHTML = `<div class="sh-img">${photo ? `<img src="${photo}" alt="">` : `<span class="logo"></span>`}<button class="sh-x" data-close>✕</button></div>
+    const photo = photoOf(it, it.sizes[k]), n = it.sizes.length;
+    $("sheet").innerHTML = `<div class="sh-img">${photo ? `<img id="shImg" src="${photo}" alt="">` : `<span class="logo"></span>`}<button class="sh-x" data-close>✕</button></div>
       <div class="sh-b">
         <div class="sh-t"><div><small>${esc(it.cat.name)}</small><h3>${esc(it.name)}</h3></div>
           <div class="price" id="shPrice"><small id="shSize">${esc(it.sizes[k].s || "السعر")}</small><b id="shNum" data-val="${it.sizes[k].p}">${fmt(it.sizes[k].p)}</b><span>د.ع</span></div></div>
@@ -506,6 +512,7 @@ const MANDI_IMG = "mandi.jpg";
     const sz = t.closest("[data-sz]"); if(sz && SHEET){ const it = findItem(SHEET.id), k = +sz.dataset.sz; if(k === SHEET.k) return; SHEET.k = k;
       const s = LS.get("sel", {}); s[SHEET.id] = zi(it.sizes[k], k); LS.set("sel", s);
       const box = $("shSz"); box.style.setProperty("--k", k); box.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === k));
+      const ph = photoOf(it, it.sizes[k]); if($("shImg") && ph && $("shImg").getAttribute("src") !== ph){ $("shImg").style.opacity = 0; setTimeout(() => { $("shImg").src = ph; $("shImg").style.opacity = 1; }, 150); }
       $("shSize").textContent = it.sizes[k].s; countTo($("shNum"), it.sizes[k].p); sheetTotal(); return; }
     const q = t.closest("[data-q]"); if(q && SHEET){ SHEET.q = Math.max(1, Math.min(20, SHEET.q + +q.dataset.q)); sheetTotal(); return; }
     const ad = t.closest("[data-add]"); if(ad && SHEET){ const it = findItem(SHEET.id), key = it.id + "|" + zi(it.sizes[SHEET.k], SHEET.k);
