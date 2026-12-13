@@ -191,6 +191,26 @@ bdi{unicode-bidi:isolate}
 .sz.sbox button.on{color:inherit;border-color:var(--red);background:#fbeee8;box-shadow:0 0 0 1px var(--red) inset}
 .sz.sbox .dots i{background:transparent}
 .sz.sbox button.on .dots i{background:var(--red)}
+.ups{margin:0 -20px;padding:4px 0 0}
+.ups-h{display:flex;align-items:baseline;justify-content:space-between;padding:0 20px;margin-bottom:10px}
+.ups-h b{font-size:15px;font-weight:600}.ups-h small{font-size:11.5px;color:var(--muted)}
+.ups-row{display:flex;gap:10px;overflow-x:auto;padding:4px 20px 10px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 20px}
+.ups-row::-webkit-scrollbar{display:none}
+.up{flex:none;width:112px;scroll-snap-align:start;border:0;background:#fff;border-radius:18px;padding:6px 6px 10px;font:inherit;color:inherit;text-align:right;cursor:pointer;display:flex;flex-direction:column;gap:3px;box-shadow:0 0 0 1px #F1E6DB,0 4px 12px rgba(111,42,25,.05);transition:box-shadow .25s,transform .15s}
+.up:active{transform:scale(.96)}
+.up-img{position:relative;display:block;height:80px;border-radius:13px;overflow:hidden;background:var(--red) var(--pattern);margin-bottom:5px}
+.up-img img{width:100%;height:100%;object-fit:cover;display:block}
+.up-img .logo{position:absolute;inset:0;margin:auto;width:34px;height:34px;color:var(--cream)}
+.up-tg{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 2px 6px rgba(0,0,0,.15);transition:background .2s,transform .25s}
+.up-tg::before,.up-tg::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:1.8px;background:var(--red);border-radius:2px;transform:translate(-50%,-50%);transition:all .25s}
+.up-tg::after{transform:translate(-50%,-50%) rotate(90deg)}
+.up b{font-size:12px;font-weight:600;line-height:1.35;padding:0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:32px}
+.up small{font-size:11.5px;color:var(--red);font-weight:600;padding:0 4px;text-align:right}
+.up.on{box-shadow:0 0 0 1.8px var(--red),0 6px 14px rgba(163,67,43,.14)}
+.up.on .up-tg{background:var(--red);transform:rotate(360deg)}
+.up.on .up-tg::before{background:#fff;width:5px;transform:translate(-90%,-10%) rotate(45deg)}
+.up.on .up-tg::after{background:#fff;width:10px;transform:translate(-35%,-60%) rotate(-50deg)}
+.addbtn{min-width:0;gap:8px}.addbtn span{white-space:nowrap}.addbtn em{font-style:normal;font-size:11px;font-weight:600;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 7px;margin-inline-start:6px;vertical-align:1px}
 .with{margin:0;text-align:center;color:var(--muted);font-size:12.5px}
 .qty{display:flex;align-items:center;gap:12px}
 .step{display:flex;align-items:center;background:var(--cream-2);border-radius:16px;padding:4px}
@@ -498,7 +518,7 @@ const MANDI_IMG = "mandi.jpg";
   function openItem(ref){
     const [id, pick] = String(ref).split("|"); const it = findItem(id); if(!it) return;
     const sel = LS.get("sel", {}); let k = pick != null && it.sizes[+pick] ? +pick : it.sizes.findIndex((z, i) => zi(z, i) === sel[id]); if(k < 0) k = 0;
-    SHEET = { id, k, q: 1 };
+    SHEET = { id, k, q: 1, ex: new Set() };
     const photo = photoOf(it, it.sizes[k]), n = it.sizes.length;
     $("sheet").innerHTML = `<div class="sh-img">${photo ? imgTag(photo, 'id="shImg"') : `<span class="logo"></span>`}<button class="sh-x" data-close>✕</button></div>
       <div class="sh-b">
@@ -507,10 +527,25 @@ const MANDI_IMG = "mandi.jpg";
         <p class="sh-desc" id="shDesc" ${descOf(it, it.sizes[k]) ? "" : "hidden"}>${esc(descOf(it, it.sizes[k]))}</p>
         ${n > 1 ? `<div class="sz ${isSides(it) ? "sbox" : ""}" id="shSz" style="--n:${n};--k:${k}"><i class="sz-ind"></i>${it.sizes.map((z, i) => `<button class="${i === k ? "on" : ""}" data-sz="${i}">${isSides(it) ? `<span class="dots">${"<i></i>".repeat(Math.min(i + 1, 5))}</span>` : ""}<b>${esc(z.s)}</b><small>${fmt(z.p)}</small></button>`).join("")}</div>` : ""}
         ${it.cat.kind === "meal" ? `<p class="with">${WITH}</p>` : ""}
-        ${it.out ? `<p class="err">هذا الصنف نفد اليوم</p>` : !open() ? `<p class="err">الطلب متوقف حالياً</p>` : `<div class="qty"><div class="step"><button data-q="-1">−</button><span id="shQ">1</span><button data-q="1">+</button></div>
-          <button class="addbtn" data-add><span>أضف للسلة</span><span id="shTot">${money(it.sizes[k].p)}</span></button></div>`}
+        ${it.out ? `<p class="err">هذا الصنف نفد اليوم</p>` : !open() ? `<p class="err">الطلب متوقف حالياً</p>` : `${upsell(it)}<div class="qty"><div class="step"><button data-q="-1">−</button><span id="shQ">1</span><button data-q="1">+</button></div>
+          <button class="addbtn" data-add><span>أضف للسلة<em id="shEx" dir="ltr" hidden></em></span><span id="shTot">${money(it.sizes[k].p)}</span></button></div>`}
       </div>`;
     $("sheet").classList.add("on"); $("dim").classList.add("on");
+  }
+  function suggest(it){
+    const isMeal = x => x.cat.kind === "meal" || x.cat.kind === "offers";
+    const all = allItems().filter(x => x.id !== it.id && !x.out && x.sizes.length);
+    const extras = all.filter(x => !isMeal(x)).map(x => ({ it:x, i:0 }));
+    const seen = new Set(), meals = [];
+    all.filter(isMeal).forEach(x => { const i = Math.min(1, x.sizes.length - 1), key = x.cat.id; if(seen.has(key)) return; seen.add(key); meals.push({ it:x, i }); });
+    return (isMeal(it) ? [...extras, ...meals.slice(0, 3)] : [...meals, ...extras]).slice(0, 8);
+  }
+  function upsell(it){
+    const list = suggest(it); if(!list.length) return "";
+    return `<div class="ups"><div class="ups-h"><b>يحلى وياها</b><small>اختار وتنضاف ويا طلبك</small></div>
+      <div class="ups-row">${list.map(({ it:x, i }) => { const z = x.sizes[i], ph = photoOf(x, z), key = x.id + "|" + i;
+        return `<button type="button" class="up" data-up="${esc(key)}"><span class="up-img">${ph ? `<img src="${ph}" alt="" loading="lazy">` : `<span class="logo"></span>`}<i class="up-tg"></i></span>
+          <b>${esc(fullName(x, z))}</b><small dir="ltr">+ ${fmt(z.p)}</small></button>`; }).join("")}</div></div>`;
   }
   function closeSheet(){ $("sheet").classList.remove("on"); $("dim").classList.remove("on"); SHEET = null; }
   function countTo(node, to){
@@ -519,7 +554,8 @@ const MANDI_IMG = "mandi.jpg";
     const step = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); node.textContent = fmt(Math.round((from + (to - from) * e) / 250) * 250); if(p < 1) node._raf = requestAnimationFrame(step); else node.textContent = fmt(to); };
     $("shPrice").classList.remove("pop"); void node.offsetWidth; $("shPrice").classList.add("pop"); node._raf = requestAnimationFrame(step);
   }
-  function sheetTotal(){ const it = findItem(SHEET.id), z = it.sizes[SHEET.k]; if($("shTot")) $("shTot").innerHTML = money(z.p * SHEET.q); if($("shQ")) $("shQ").textContent = SHEET.q; }
+  function exSum(){ let t = 0; SHEET.ex.forEach(r => { const [id, i] = r.split("|"), x = findItem(id); if(x?.sizes[+i]) t += x.sizes[+i].p; }); return t; }
+  function sheetTotal(){ const it = findItem(SHEET.id), z = it.sizes[SHEET.k]; if($("shTot")) $("shTot").innerHTML = money(z.p * SHEET.q + exSum()); const e = $("shEx"); if(e){ e.hidden = !SHEET.ex.size; e.textContent = "+" + SHEET.ex.size; } if($("shQ")) $("shQ").textContent = SHEET.q; }
   function fly(from){
     const tgt = $("cartBar").hidden ? document.querySelector('.tab[data-tab="home"]') : $("cartBar").querySelector(".cb-n"); if(!from || !tgt) return;
     const a = from.getBoundingClientRect(), b = tgt.getBoundingClientRect(), d = document.createElement("span"); d.className = "flyer";
@@ -683,9 +719,12 @@ const MANDI_IMG = "mandi.jpg";
       $("shName").textContent = fullName(it, it.sizes[k]); const dd = descOf(it, it.sizes[k]); $("shDesc").textContent = dd; $("shDesc").hidden = !dd;
       $("shSize").textContent = it.sizes[k].s; countTo($("shNum"), it.sizes[k].p); sheetTotal(); return; }
     const q = t.closest("[data-q]"); if(q && SHEET){ SHEET.q = Math.max(1, Math.min(20, SHEET.q + +q.dataset.q)); sheetTotal(); return; }
+    const up = t.closest("[data-up]"); if(up && SHEET){ const r = up.dataset.up; SHEET.ex.has(r) ? SHEET.ex.delete(r) : SHEET.ex.add(r); up.classList.toggle("on", SHEET.ex.has(r)); navigator.vibrate?.(8); sheetTotal(); return; }
     const ad = t.closest("[data-add]"); if(ad && SHEET){ const it = findItem(SHEET.id), z0 = it.sizes[SHEET.k], key = it.id + "|" + zi(it.sizes[SHEET.k], SHEET.k);
-      const l = CART.find(x => x.key === key); if(l) l.qty = Math.min(20, l.qty + SHEET.q); else CART.push({ key, qty: SHEET.q });
-      saveCart(); paintTop(); fly(ad); closeSheet(); setTimeout(() => { paintTop(); if(TAB === "home" || TAB === "menu") render(); }, 560); toast(`انضاف ${fullName(it, z0)}`); return; }
+      const put = (kk, q) => { const l = CART.find(x => x.key === kk); if(l) l.qty = Math.min(20, l.qty + q); else CART.push({ key: kk, qty: q }); };
+      put(key, SHEET.q); const nx = SHEET.ex.size;
+      SHEET.ex.forEach(r => { const [id, i] = r.split("|"), x = findItem(id); if(x?.sizes[+i]) put(x.id + "|" + zi(x.sizes[+i], +i), 1); });
+      saveCart(); paintTop(); fly(ad); closeSheet(); setTimeout(() => { paintTop(); if(TAB === "home" || TAB === "menu") render(); }, 560); toast(`انضاف ${fullName(it, z0)}${nx ? ` + ${nx} إضافة` : ""}`); return; }
     const inc = t.closest("[data-inc]"), dec = t.closest("[data-dec]");
     if(inc) return change(inc.dataset.inc, 1, inc);
     if(dec) return change(dec.dataset.dec, -1, dec);
