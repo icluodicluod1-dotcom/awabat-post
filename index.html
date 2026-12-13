@@ -4612,7 +4612,7 @@ function sodPending(){
   return KITEMS.some(k => COOK[d]?.[k.id]?.down == null);
 }
 function sodBar(){
-  let b = $("sodBar"); const show = (ROLE === "owner" || ROLE === "cashier") && sodPending() && !$("sodOverlay")?.classList.contains("show");
+  let b = $("sodBar"); const show = ROLE === "cashier" && sodPending() && !$("sodOverlay")?.classList.contains("show");
   if(!b){ if(!show) return; b = document.createElement("button"); b.id = "sodBar"; b.dataset.sod = "1"; document.body.appendChild(b); }
   b.hidden = !show; if(!show) return;
   const miss = KITEMS.filter(k => COOK[sodDay()]?.[k.id]?.down == null).map(k => k.n.replace(/^ال/, ""));
@@ -4620,7 +4620,8 @@ function sodBar(){
 }
 function maybeSOD(){
   sodBar();
-  if(ROLE !== "owner" && ROLE !== "cashier") return;
+  /* شاشة بداية اليوم للكاشير بس. المالك يفتحها من صفحة التنزيل إذا يريد */
+  if(ROLE !== "cashier") return;
   if(!sodPending() || $("sodOverlay")?.classList.contains("show")) return;
   const later = +sessionStorage.getItem("bawabat.sodLater") || 0;
   if(Date.now() - later < SOD_SNOOZE) return;
