@@ -534,6 +534,8 @@ main{overflow-x:hidden}
 #sodBar[hidden]{display:none}
 #sodBar b{background:var(--gold);color:#3b2a08;border-radius:999px;padding:3px 12px}
 .sb-dot{width:9px;height:9px;border-radius:50%;background:var(--gold);animation:pul 1.2s infinite}@keyframes pul{50%{opacity:.3}}
+.sl-row{display:flex;justify-content:space-between;gap:12px;padding:10px 18px;border-bottom:1px dashed var(--line)}.sl-row:last-child{border-bottom:0}
+.sl-t,.sl-w{display:flex;flex-direction:column;gap:2px}.sl-w{text-align:left;flex:none}.sl-t b{font-size:13.5px}.sl-t small,.sl-w small{color:var(--muted);font-size:12px}.sl-w b{font-size:13px;color:var(--red)}
 .zp{display:flex;flex-direction:column;gap:8px}.zp button{text-align:right;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px}
 .zp button:hover{border-color:var(--red)}.zp b{font-size:14.5px}.zp small{color:var(--muted);font-size:12.5px}
 @media(max-width:560px){.sod2-in{width:120px;height:72px;font-size:38px}.sod2-pm{width:52px;height:52px}#sodBar{top:auto;bottom:84px;width:calc(100% - 24px);justify-content:center}}
@@ -1789,6 +1791,7 @@ $("ordersTable").addEventListener("click", e => {
   if(dl){ const o = ORDERS.find(x => x.id === dl.dataset.delorder); if(!o) return;
     askOwnerPin(`حذف الطلب رقم ${ar(o.no)} نهائياً`, () => {
       if(!confirm(`سيُحذف الطلب رقم ${ar(o.no)} نهائياً من كل التقارير (مناسب للطلبات التجريبية). هل تريد المتابعة؟`)) return;
+      secLog("حذف طلب", `#${o.no} · ${money(o.total)} د.ع · ${o.lines.map(l => l.qty + "× " + l.name + (l.size ? " " + l.size : "")).join("، ")}`);
       const lg = store.get("delLog", []) || []; lg.push({ id:o.id, no:o.no, time:o.time, total:o.total, lines:o.lines, cashier:o.cashier || "", by: whoName(), at: new Date().toISOString() }); store.set("delLog", lg.slice(-300));
       ORDERS = ORDERS.filter(x => x.id !== o.id); saveOrders(); renderOrders(); toast("تم حذف الطلب"); });
     return; }
@@ -3402,6 +3405,7 @@ function renderBackup(){
           <button class="btn btn-ghost" data-wipe="pinC">${store.get("pinCashier", null) ? "تغيير رقم الكاشير" : "تعيين رقم للكاشير"}</button>
           ${store.get("pinCashier", null) ? `<button class="btn btn-ghost btn-sm" data-wipe="pinCdel">إلغاء رقم الكاشير</button>` : ""}</div></div>
     </div>
+    <div class="sec-title"><h3>سجل الأمان</h3><span class="rule"></span></div>${secLogHTML()}
     <div class="sec-title"><h3>حسابات خاصة للشفت</h3><span class="rule"></span></div>${shiftUsersHTML()}
     <div class="sec-title"><h3>التصفير</h3><span class="rule"></span></div>
     <div class="card" style="padding:14px 18px">
@@ -3536,7 +3540,7 @@ async function pinDone(final){
   pinWrong();
 }
 function unlock(role){
-  ROLE = role; sessionStorage.setItem("bawabat.role", role); $("lockScreen").classList.remove("show");
+  ROLE = role; sessionStorage.setItem("bawabat.role", role); sessionStorage.setItem("bawabat.pinSeen", String(store.get("pinOwner", "")) + "|" + String(store.get("pinCashier", ""))); $("lockScreen").classList.remove("show");
   WHO = ""; sessionStorage.removeItem("bawabat.who"); buildNav();
   const k = location.hash.slice(1) || (role === "cashier" ? "cashier" : "home"); go(allowed(k) ? k : "cashier");
   if(role === "cashier") setTimeout(() => pickWho()); else setTimeout(maybeSOD, 300);
@@ -3618,12 +3622,12 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-pl]"); if(!b) return;
   const k = b.dataset.k, title = byKey[k]?.title || k;
   if(!PL_SEC) return renderBackup();
-  if(b.dataset.pl === "del"){ const L = plLocks(); delete L[k]; store.set("pageLocks", L); toast("انشال القفل"); return renderBackup(); }
+  if(b.dataset.pl === "del"){ secLog("شيل قفل صفحة", title); const L = plLocks(); delete L[k]; store.set("pageLocks", L); toast("انشال القفل"); return renderBackup(); }
   askName(`رمز جديد لـ «${title}»`, "من 4 إلى 8 أرقام", async v => {
     v = String(v).replace(/[٠-٩]/g, d => AR.indexOf(d));
     if(!/^\d{4,8}$/.test(v)) return toast("الرمز لازم يكون أرقام، من 4 إلى 8");
     if(await hashPin(v) === store.get("pinOwner", null)) return toast("لا تخلي رمز الصفحة نفس رقم المالك");
-    const L = plLocks(); L[k] = await hashPin(v); store.set("pageLocks", L); PL_OPEN.delete(k); plSave();
+    const L = plLocks(); L[k] = await hashPin(v); store.set("pageLocks", L); secLog("قفل صفحة برمز", title); PL_OPEN.delete(k); plSave();
     toast(`انقفلت «${title}»`); renderBackup(); }, true);
 });
 const pinDigits = v => String(v || "").replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/\D/g, "");
@@ -3643,7 +3647,7 @@ function forgotSec(){
     const { error } = await sb.auth.signInWithPassword({ email: sbUser.email, password: pass });
     $("fsGo").disabled = false;
     if(error){ $("fsErr").textContent = "كلمة السر غلط"; return; }
-    store.set("lockSecPin", null); PL_SEC = false; $("receiptOverlay").classList.remove("show");
+    secLog("مسح الرمز الخاص (نسيت الرمز)", ""); store.set("lockSecPin", null); PL_SEC = false; $("receiptOverlay").classList.remove("show");
     toast("انمسح الرمز الخاص، حط واحد جديد"); renderBackup();
   };
 }
@@ -3680,7 +3684,7 @@ document.addEventListener("keydown", e => { if(e.target.id === "opPin" && e.key 
 /* تصفير النظام بالكامل: لازم نسخة احتياطية أولاً، وبعدها الرقم السري */
 let resetBackupOk = false;
 /* التصفير الكامل: كلشي يرجع جديد (الطلبات، الدجاج واللحم والمخزون، الحسابات...) ويبقى بس الموظفين والدلفرية والرقم السري */
-const KEEP_ON_RESET = ["pinOwner","pinCashier","pin4","employees","drivers","driverInfo","pageLocks","pageLockMode","lockSecPin","shiftUsers"];
+const KEEP_ON_RESET = ["pinOwner","pinCashier","pin4","employees","drivers","driverInfo","pageLocks","pageLockMode","lockSecPin","shiftUsers","secLog"];
 function wipeLocalForReset(){
   Object.keys(allData()).forEach(k => { if(!KEEP_ON_RESET.includes(k.slice(8))) localStorage.removeItem(k); });
   localStorage.removeItem("bawabat.lastBackup");
@@ -3690,7 +3694,7 @@ function wipeLocalForReset(){
    1) نوقف أي حفظ أو رفع حتى ما ترجع البيانات القديمة من الذاكرة
    2) نمسح السحابة أولاً، وإذا ماكو إنترنت ما نصفر أصلاً
    3) نحط «رقم تصفير» جديد بالسحابة: كل جهاز يشوف رقم غير الرقم اللي عنده يتصفر مرة وحدة ويحفظ الرقم */
-async function resetSystem(){
+async function resetSystem(){ secLog("تصفير النظام كامل", "");
   const linked = !!(sb && sbUser);
   if(linked && !navigator.onLine) return alert("لا يوجد إنترنت. اتصل بالإنترنت ثم أعد التصفير حتى تتصفر كل الأجهزة.");
   window.__resetting = true; clearTimeout(pushTimer);
@@ -3737,10 +3741,10 @@ document.addEventListener("click", e => {
   const k = b.dataset.wipe, today = dk(new Date());
   if(k === "pinC"){ askName("رقم سري للكاشير", "4 أرقام", async v => { const p = String(v).replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/\D/g, "");
       if(p.length !== 4) return toast("الرقم السري لازم يكون 4 أرقام بالضبط"); const h = await hashPin(p);
-      if(h === store.get("pinOwner", null)) return toast("يجب أن يختلف عن رقم المالك"); store.set("pinCashier", h); toast("تم حفظ رقم الكاشير"); renderBackup(); }, true); return; }
-  if(k === "pinCdel"){ askOwnerPin("إلغاء رقم الكاشير", () => { localStorage.removeItem("bawabat.pinCashier"); toast("تم إلغاء رقم الكاشير"); renderBackup(); }); return; }
+      if(h === store.get("pinOwner", null)) return toast("يجب أن يختلف عن رقم المالك"); store.set("pinCashier", h); secLog("تغيير رقم الكاشير", ""); toast("تم حفظ رقم الكاشير"); renderBackup(); }, true); return; }
+  if(k === "pinCdel"){ askOwnerPin("إلغاء رقم الكاشير", () => { secLog("إلغاء رقم الكاشير", ""); localStorage.removeItem("bawabat.pinCashier"); toast("تم إلغاء رقم الكاشير"); renderBackup(); }); return; }
   if(k === "pinO"){ askOwnerPin("تغيير رقم المالك", () => { askName("الرقم السري الجديد للمالك", "4 أرقام", async v => { const p = String(v).replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/\D/g, "");
-      if(p.length !== 4) return toast("الرقم السري لازم يكون 4 أرقام بالضبط"); store.set("pinOwner", await hashPin(p)); store.set("pin4", true); toast("تم تغيير رقم المالك"); }, true); }); return; }
+      if(p.length !== 4) return toast("الرقم السري لازم يكون 4 أرقام بالضبط"); store.set("pinOwner", await hashPin(p)); secLog("تغيير رقم المالك", ""); store.set("pin4", true); toast("تم تغيير رقم المالك"); }, true); }); return; }
   const label = k === "day" ? "تصفير اليوم" : k === "all" ? "التصفير الكامل" : "تصفير الشهر", pref = k === "day" ? today : k === "all" ? "" : today.slice(0,7);
   askOwnerPin(label, () => {
     if(!confirm(`${label}: كل طلبات ومشتريات ومصاريف وحسابات ${k === "day" ? "اليوم" : k === "all" ? "كل الفترات" : "هذا الشهر"} ستُحذف.\nستُنزَّل نسخة احتياطية قبل الحذف. هل تريد المتابعة؟`)) return;
@@ -4511,6 +4515,10 @@ function reloadState(){
   Object.assign(BREAD, store.get("breadCfg", {}));
   KITEMS = store.get("cookItems", null) || structuredClone(KDEF); rebuildMeats();
   SITE = store.get("siteCfg", null) || SITE; siteFab();
+  /* إذا تغيّر رقم المالك أو الكاشير من جهاز ثاني، الجهاز المفتوح ينقفل ويطلب الرقم الجديد */
+  const seen = sessionStorage.getItem("bawabat.pinSeen"), nowP = String(store.get("pinOwner", "")) + "|" + String(store.get("pinCashier", ""));
+  if(ROLE && ROLE !== "shift" && seen != null && seen !== nowP){ sessionStorage.setItem("bawabat.pinSeen", nowP); setTimeout(() => { lockNow(); toast("تغيّر الرقم السري، ادخل من جديد"); }, 300); }
+  else if(ROLE && seen == null) sessionStorage.setItem("bawabat.pinSeen", nowP);
 }
 function afterRemote(){
   reloadState(); fixWages();
@@ -4666,7 +4674,7 @@ function sodFinish(){
   const S = SODS, y = prevDay(S.d);
   S.items.forEach(k => { const v = S.vals[k.id]; cookRec(S.d, k.id).down = v.down;
     const yv = COOK[y]?.[k.id];
-    if(v.zero){ cookRec(y, k.id).keep = false; } else if(yv && yv.keep === false){ yv.keep = true; yv.at = Date.now(); } });
+    if(v.zero){ if(COOK[y]?.[k.id]?.keep !== false) secLog("تصفير الباقي من البارحة (بداية اليوم)", `${k.n}: ${nf(meatDay(y, k.id).real ?? Math.max(0, meatDay(y, k.id).left))} ← 0`); cookRec(y, k.id).keep = false; } else if(yv && yv.keep === false){ yv.keep = true; yv.at = Date.now(); } });
   saveInv(); renderStockStrip(); sodBar();
   $("sodOverlay").innerHTML = `<div class="sod2 sod2-done"><div class="sod2-check"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>
     <b>يوم موفق</b><p>${S.items.map(k => `${esc(k.n)} ${nf(S.vals[k.id].down)}`).join(" · ")}</p></div>`;
@@ -4709,6 +4717,7 @@ document.addEventListener("click", e => {
   const m = b.dataset.m, M = MEATS[m], d = dk(new Date()), y = prevDay(d), what = b.dataset.zero;
   const label = { carry:"الباقي من البارحة", down:"تنزيل اليوم", used:"«بدون بيع» اليوم", count:"جرد الليل" }[what];
   askOwnerPin(`تصفير ${label} لـ${M.n}`, () => {
+    const rb = meatDay(d, m); secLog("تصفير " + label, `${M.n}: ${what === "carry" ? nf(rb.c) : what === "down" ? nf(rb.d) : what === "used" ? nf(rb.u) : rb.real != null ? nf(rb.real) : "—"} ← 0`);
     if(what === "carry") cookRec(y, m).keep = false;
     if(what === "down"){ const v = cookRec(d, m); delete v.down; }
     if(what === "used") cookRec(d, m).used = [];
@@ -4718,6 +4727,21 @@ document.addEventListener("click", e => {
   });
 });
 
+/* ===== سجل الأمان: كل تصفير وحذف وتغيير حساس ينسجل باسم منو سواه ووقته ===== */
+function secLog(act, detail){
+  const L = store.get("secLog", []) || [];
+  L.push({ t: new Date().toISOString(), who: whoName() || "", role: ROLE || "", act, detail: detail || "" });
+  store.set("secLog", L.slice(-500));
+}
+const ROLE_AR = { owner:"المالك", cashier:"الكاشير", shift:"الشفت" };
+function secLogHTML(){
+  if(!store.get("lockSecPin", null)) return `<div class="card pl-card"><div class="pl-head">حط الرمز الخاص بقسم «قفل الصفحات» حتى ينفتح سجل الأمان.</div></div>`;
+  if(!PL_SEC) return `<div class="card pl-card"><div class="pl-head">السجل مقفول. افتح قسم «قفل الصفحات» بالرمز الخاص، ويطلع السجل هنا.</div></div>`;
+  const L = (store.get("secLog", []) || []).slice().reverse();
+  return `<div class="card pl-card"><div class="pl-head">كل تصفير، وحذف طلب، وتغيير رقم أو قفل، ينسجل هنا: منو سواه وشوكت. محد يكدر يمسح هذا السجل.</div>
+    ${L.length ? L.slice(0, 150).map(x => `<div class="sl-row"><div class="sl-t"><b>${esc(x.act)}</b><small>${esc(x.detail)}</small></div>
+      <div class="sl-w"><b>${esc(x.who || ROLE_AR[x.role] || "")}</b><small>${ROLE_AR[x.role] || ""} · ${dateOf(x.t)} ${timeOf(x.t)}</small></div></div>`).join("") : `<div class="pl-head">ماكو شي مسجّل بعد.</div>`}</div>`;
+}
 /* ===== ليش الفرق؟ يفصّل أسباب النقص أو الزيادة بالجرد ===== */
 function whyPanel(m, d){
   const K = KITEMS.find(x => x.id === m); if(!K) return;
@@ -4806,10 +4830,10 @@ document.addEventListener("click", e => {
     if(!/^\d{4}$/.test(v)) return toast("الرقم لازم 4 أرقام"); const h = await hashPin(v), bad = await suPinOk(h, u?.id); if(bad) return toast(bad); cb(h); }, true);
   if(b.dataset.su === "add") return askOwnerPin("حساب شفت جديد", () => askName("اسم الشخص", "مثلاً: علي", n => { n = String(n).trim(); if(!n) return;
     const emp = EMPS.find(x => x.name === n);
-    askPin(`رقم خاص لـ «${n}»`, h => { L.push({ id:"s" + Date.now().toString(36), name:n, pin:h, emp: emp?.id || null }); store.set("shiftUsers", L); toast("انضاف حساب " + n); renderBackup(); }); }));
+    askPin(`رقم خاص لـ «${n}»`, h => { L.push({ id:"s" + Date.now().toString(36), name:n, pin:h, emp: emp?.id || null }); store.set("shiftUsers", L); secLog("إضافة حساب شفت", n); toast("انضاف حساب " + n); renderBackup(); }); }));
   if(!u) return;
   if(b.dataset.su === "pin") return askOwnerPin(`تغيير رقم «${u.name}»`, () => askPin(`رقم جديد لـ «${u.name}»`, h => { u.pin = h; store.set("shiftUsers", L); toast("تغيّر الرقم"); renderBackup(); }));
-  if(b.dataset.su === "del") return askOwnerPin(`حذف حساب «${u.name}»`, () => { store.set("shiftUsers", L.filter(x => x !== u)); toast("انحذف الحساب"); renderBackup(); });
+  if(b.dataset.su === "del") return askOwnerPin(`حذف حساب «${u.name}»`, () => { secLog("حذف حساب شفت", u.name); store.set("shiftUsers", L.filter(x => x !== u)); toast("انحذف الحساب"); renderBackup(); });
 });
 
 if(ROLE && (ROLE !== "owner" && ROLE !== "cashier" && ROLE !== "shift")) ROLE = null;
