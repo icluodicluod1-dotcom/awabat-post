@@ -484,6 +484,11 @@ main{overflow-x:hidden}
 .ac{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer}
 .ac.on{background:var(--red);border-color:var(--red);color:var(--cream);font-weight:600}
 .ac.add{border-style:dashed;color:var(--red)}
+.ac.all{background:var(--cream-2);border-color:var(--cream-2);font-weight:600}
+.ap{max-height:58vh;overflow:auto;margin-top:10px;padding-inline-end:2px}
+.ap-g{font-size:12px;font-weight:700;color:var(--red);margin:12px 0 6px}.ap-g:first-child{margin-top:0}
+.ap-l{display:flex;flex-wrap:wrap;gap:6px}
+.ap .ac.add{margin-top:12px;width:100%}
 /* بداية اليوم */
 .sod-ov{position:fixed;inset:0;z-index:95;background:rgba(35,27,24,.55);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 14px}
 .sod-ov.show{display:flex}
@@ -3225,23 +3230,53 @@ document.addEventListener("click", e => {
 });
 
 /* أسماء الأحياء اللي انكتبت قبل تطلع كاقتراحات، الأكثر استعمالاً أول */
-/* المناطق: خيارات تنضغط. القائمة من المناطق المحفوظة + اللي انطلبت قبل، الأكثر طلب أول */
-function areaList(){
-  const g = {}; (store.get("areas", []) || []).forEach(a => g[a] = g[a] || 0);
-  ORDERS.forEach(o => { const a = o.customer?.area; if(a) g[a] = (g[a] || 0) + 1; });
-  (store.get("areasHidden", []) || []).forEach(a => delete g[a]);
-  return Object.entries(g).sort((a,b) => b[1] - a[1]).map(([a]) => a);
+/* مناطق النجف مقسّمة حسب قطاعات المدينة. الكاشير يشوف أكثر المناطق طلب كأزرار،
+   وكل المناطق تنفتح بنافذة بيها بحث ومقسّمة، حتى ما تصير خربطة */
+const NAJAF_AREAS = [
+  ["المدينة القديمة", ["المشراق","البراق","الحويش","العمارة"]],
+  ["الجديدات", ["الجديدة 1","الجديدة 2","الجديدة 3","الجديدة 4","الشوافع"]],
+  ["القطاع الجنوبي", ["الأنصار","الزهراء","الأمير","القادسية","السواق","الشرطة","السعد","الإمام علي","المعلمين","الإمام المهدي","القدس 1","القدس 2","الإسكان","الاشتراكي","المثنى","الصناعي الجنوبي","الحرفيين","المعسكر القديم","عدن","الثورة","زينب الحوراء"]],
+  ["القطاع الشمالي", ["النصر","العسكري","الميلاد","المكرمة","الجزيرة","الوفاء","الرحمة","الجامعة","السلام","الجمعية","الهندية","العدالة","الحسين","الصحة","الغدير","أبو طالب","العروبة","الغري","النداء","الأطباء","النفط","الصناعي الشمالي","المرحلين","العلماء","الشعراء","الحنانة","الفرات","أبو خالد","وادي السلام","دور الأساتذة","تبوك"]],
+  ["الرضوية", ["الرضوية"]]
+];
+const areaKey = a => String(a || "").replace(/^حي\s+/, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/\s+/g, " ").trim();
+function areaUse(){ const g = {}; ORDERS.forEach(o => { const a = o.customer?.area; if(a) g[a] = (g[a] || 0) + 1; }); return g; }
+function areaGroups(){
+  const known = new Set(NAJAF_AREAS.flatMap(([, l]) => l.map(areaKey)));
+  const extra = [...new Set([...(store.get("areas", []) || []), ...Object.keys(areaUse())])].filter(a => !known.has(areaKey(a)));
+  return [...NAJAF_AREAS, ...(extra.length ? [["مناطق مضافة", extra]] : [])];
 }
 function fillAreas(){
-  const box = $("dAreaChips"); if(!box) return; const cur = $("dArea").value;
-  box.innerHTML = areaList().map(a => `<button type="button" class="ac ${a === cur ? "on" : ""}" data-area="${esc(a)}">${esc(a)}</button>`).join("")
-    + `<button type="button" class="ac add" data-area-add="1">+ منطقة</button>`;
+  const box = $("dAreaChips"); if(!box) return; const cur = $("dArea").value, use = areaUse();
+  const top = Object.entries(use).sort((a,b) => b[1] - a[1]).map(([a]) => a).filter(a => a !== cur).slice(0, cur ? 5 : 6);
+  box.innerHTML = (cur ? `<button type="button" class="ac on" data-area="${esc(cur)}">${esc(cur)}</button>` : "")
+    + top.map(a => `<button type="button" class="ac" data-area="${esc(a)}">${esc(a)}</button>`).join("")
+    + `<button type="button" class="ac all" data-area-all="1">كل المناطق</button>`;
 }
+function openAreas(q){
+  $("printBtn").style.display = "none";
+  const cur = $("dArea").value, k = areaKey(q || "");
+  const groups = areaGroups().map(([g, l]) => [g, l.filter(a => !k || areaKey(a).includes(k))]).filter(([, l]) => l.length);
+  const exact = k && groups.some(([, l]) => l.some(a => areaKey(a) === k));
+  const body = groups.map(([g, l]) => `<div class="ap-g">${esc(g)}</div><div class="ap-l">${l.map(a => `<button type="button" class="ac ${a === cur ? "on" : ""}" data-area-pick="${esc(a)}">${esc(a)}</button>`).join("")}</div>`).join("")
+    + (k && !exact ? `<button type="button" class="ac add" data-area-new="${esc(q.trim())}">+ إضافة «${esc(q.trim())}» كمنطقة جديدة</button>` : "")
+    + (!groups.length && !k ? `<p style="color:var(--muted)">ماكو</p>` : "");
+  if(!$("apList")){
+    $("receipt").innerHTML = `<h3 style="margin:0 0 8px">اختار المنطقة</h3>
+      <input class="field" id="apQ" placeholder="ابحث عن منطقة..." autocomplete="off" style="width:100%">
+      <div class="ap" id="apList"></div>`;
+    $("receiptOverlay").classList.add("show");
+    setTimeout(() => $("apQ")?.focus(), 60);
+  }
+  $("apList").innerHTML = body;
+}
+document.addEventListener("input", e => { if(e.target.id === "apQ") openAreas(e.target.value); });
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-area]"); if(a){ $("dArea").value = $("dArea").value === a.dataset.area ? "" : a.dataset.area; fillAreas(); return; }
-  if(e.target.closest("[data-area-add]")) askName("منطقة جديدة", "مثلاً: حي الأمير", n => { n = String(n).trim(); if(!n) return;
-    const L = store.get("areas", []) || []; if(!L.includes(n)) { L.push(n); store.set("areas", L); }
-    store.set("areasHidden", (store.get("areasHidden", []) || []).filter(x => x !== n)); $("dArea").value = n; fillAreas(); });
+  if(e.target.closest("[data-area-all]")) return openAreas("");
+  const pk = e.target.closest("[data-area-pick]"); if(pk){ $("dArea").value = pk.dataset.areaPick; $("receiptOverlay").classList.remove("show"); fillAreas(); return; }
+  const nw = e.target.closest("[data-area-new]"); if(nw){ const n = nw.dataset.areaNew; const L = store.get("areas", []) || []; if(!L.includes(n)){ L.push(n); store.set("areas", L); }
+    $("dArea").value = n; $("receiptOverlay").classList.remove("show"); fillAreas(); toast("انضافت " + n); }
 });
 setTimeout(fillAreas, 500);
 /* الزبون القديم: من تكتب رقمه يطلعلك شگد طلب قبل وآخر طلب */
