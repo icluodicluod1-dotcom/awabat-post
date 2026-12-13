@@ -102,7 +102,7 @@ bdi{unicode-bidi:isolate}
 .pd-tag{position:absolute;top:8px;right:8px;background:var(--gold);color:#3b2a08;font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 8px}
 .pd-b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px;flex:1}
 .pd-b b{font-size:17.5px;line-height:1.35}
-.pd-sz{display:inline-block;vertical-align:2px;background:#fbeee8;color:var(--red);font-size:12.5px;font-weight:700;border-radius:8px;padding:1px 8px;margin-inline-start:2px}
+.pd-sz{position:absolute;bottom:8px;left:8px;background:rgba(255,253,249,.94);color:var(--red);font-size:13px;font-weight:700;border-radius:999px;padding:3px 11px;box-shadow:0 2px 8px rgba(0,0,0,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #shImg{transition:opacity .15s}
 .pd-b small{color:var(--muted);font-size:13px}
 .pd-f{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px}
@@ -277,7 +277,20 @@ const MANDI_IMG = "mandi.jpg";
   const PHOTOS = { "mandi-chicken": MANDI_IMG, "bukhari-chicken": MANDI_IMG };
   /* صورة لكل حجم: "اسم الوجبة|الحجم": "الصورة.jpg" مثل "مندي دجاج|نص": "mandi-half.jpg" — وإذا ماكو تنعرض صورة الوجبة */
   const SIZE_PHOTOS = {};
-  const photoOf = (it, z) => { const s = z?.s || ""; return z?.img || SIZE_PHOTOS[it.name + "|" + s] || SIZE_PHOTOS[it.id + "|" + s] || it.img || PHOTOS[it.id]; };
+  /* صورة ووصف كل حجم، حسب التصنيف والحجم */
+  const SIZE_INFO = [
+    { c:/بخاري/, m:/دجاج/, z:/ربع/, img:"img/bukhari-chicken-quarter.jpg", d:"ربع دجاجة على تمن البخاري الأحمر، ويه جزر وبصل." },
+    { c:/بخاري/, m:/دجاج/, z:/نص/, img:"img/bukhari-chicken-half.jpg", d:"نص دجاجة مستوية على البخار، فوق تمن بخاري أحمر." },
+    { c:/بخاري/, m:/دجاج/, z:/كامل/, img:"img/bukhari-chicken-whole.jpg", d:"دجاجة كاملة على صينية بخاري، مزيّنة بالجزر والبصل." },
+    { c:/بخاري/, m:/لحم/, img:"img/bukhari-lamb.jpg", d:"نص كيلو لحم على تمن البخاري، طبخة حطب وبخار." },
+    { c:/مندي/, m:/دجاج/, z:/ربع/, img:"img/mandi-chicken-quarter.jpg", d:"ربع دجاجة طالع من الحفرة، طري لحد العظم." },
+    { c:/مندي/, m:/دجاج/, z:/نص/, img:"img/mandi-chicken-half.jpg", d:"نص دجاجة على تمن المندي، وريحة الحطب بكل لقمة." },
+    { c:/مندي/, m:/دجاج/, z:/كامل/, img:"img/mandi-chicken-whole.jpg", d:"دجاجة كاملة محمّرة من الحفرة، فوق صينية تمن مندي." },
+    { c:/مندي/, m:/لحم/, img:"img/mandi-lamb.jpg", d:"نص كيلو لحم من الحفرة على تمن المندي، طري على العظم." }
+  ];
+  const infoOf = (it, z) => { const t = (it.cat?.name || "") + " " + it.name, sz = z?.s || ""; return SIZE_INFO.find(x => x.c.test(t) && x.m.test(t) && (!x.z || x.z.test(sz))); };
+  const photoOf = (it, z) => { const s = z?.s || ""; return z?.img || SIZE_PHOTOS[it.name + "|" + s] || SIZE_PHOTOS[it.id + "|" + s] || infoOf(it, z)?.img || it.img || PHOTOS[it.id]; };
+  const descOf = (it, z) => z?.d || infoOf(it, z)?.d || it.desc || "";
   const WITH = "ويه كل وجبة: دقوس · خبز · روبة · بصل · ليمون";
 
   let DRAFT = {}; let MENU = LS.get("menu", null), CART = LS.get("cart", []), KIND = "توصيل", TAB = "home", CAT = "all", Q = "", sending = false, SHEET = null;
@@ -317,8 +330,8 @@ const MANDI_IMG = "mandi.jpg";
   function sizeCard(it, z, i){
     const photo = photoOf(it, z), key = it.id + "|" + zi(z, i), k = CART.filter(l => l.key === key).reduce((s, l) => s + l.qty, 0), ref = esc(it.id) + "|" + i;
     return `<article class="pd ${it.out ? "out" : ""}" data-open="${ref}">
-      <div class="pd-img">${photo ? `<img src="${photo}" alt="" loading="lazy">` : `<span class="logo"></span>`}${it.out ? `<span class="pd-tag" style="background:#ddd">نفد</span>` : it.tag && i === 0 ? `<span class="pd-tag">${esc(it.tag)}</span>` : ""}</div>
-      <div class="pd-b"><b>${esc(it.name)}${z.s ? ` <span class="pd-sz">${esc(z.s)}</span>` : ""}</b><small>${esc(it.cat.name)}</small>
+      <div class="pd-img">${photo ? `<img src="${photo}" alt="" loading="lazy">` : `<span class="logo"></span>`}${it.out ? `<span class="pd-tag" style="background:#ddd">نفد</span>` : it.tag && i === 0 ? `<span class="pd-tag">${esc(it.tag)}</span>` : ""}${z.s ? `<span class="pd-sz">${esc(z.s)}</span>` : ""}</div>
+      <div class="pd-b"><b>${esc(it.name)}</b><small>${esc(it.cat.name)}</small>
         <div class="pd-f"><span>${money(z.p)}</span>${it.out || !open() ? "" : `<button class="plus ${k ? "has" : ""}" data-open="${ref}" aria-label="أضف">${k || "+"}</button>`}</div></div>
     </article>`;
   }
@@ -386,7 +399,7 @@ const MANDI_IMG = "mandi.jpg";
       <div class="sh-b">
         <div class="sh-t"><div><small>${esc(it.cat.name)}</small><h3>${esc(it.name)}</h3></div>
           <div class="price" id="shPrice"><small id="shSize">${esc(it.sizes[k].s || "السعر")}</small><b id="shNum" data-val="${it.sizes[k].p}">${fmt(it.sizes[k].p)}</b><span>د.ع</span></div></div>
-        ${it.desc ? `<p class="sh-desc">${esc(it.desc)}</p>` : ""}
+        <p class="sh-desc" id="shDesc" ${descOf(it, it.sizes[k]) ? "" : "hidden"}>${esc(descOf(it, it.sizes[k]))}</p>
         ${n > 1 ? `<div class="sz" id="shSz" style="--n:${n};--k:${k}"><i class="sz-ind"></i>${it.sizes.map((z, i) => `<button class="${i === k ? "on" : ""}" data-sz="${i}"><b>${esc(z.s)}</b><small>${fmt(z.p)}</small></button>`).join("")}</div>` : ""}
         ${it.cat.kind === "meal" ? `<p class="with">${WITH}</p>` : ""}
         ${it.out ? `<p class="err">هذا الصنف نفد اليوم</p>` : !open() ? `<p class="err">الطلب متوقف حالياً</p>` : `<div class="qty"><div class="step"><button data-q="-1">−</button><span id="shQ">1</span><button data-q="1">+</button></div>
@@ -513,6 +526,7 @@ const MANDI_IMG = "mandi.jpg";
       const s = LS.get("sel", {}); s[SHEET.id] = zi(it.sizes[k], k); LS.set("sel", s);
       const box = $("shSz"); box.style.setProperty("--k", k); box.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === k));
       const ph = photoOf(it, it.sizes[k]); if($("shImg") && ph && $("shImg").getAttribute("src") !== ph){ $("shImg").style.opacity = 0; setTimeout(() => { $("shImg").src = ph; $("shImg").style.opacity = 1; }, 150); }
+      const dd = descOf(it, it.sizes[k]); $("shDesc").textContent = dd; $("shDesc").hidden = !dd;
       $("shSize").textContent = it.sizes[k].s; countTo($("shNum"), it.sizes[k].p); sheetTotal(); return; }
     const q = t.closest("[data-q]"); if(q && SHEET){ SHEET.q = Math.max(1, Math.min(20, SHEET.q + +q.dataset.q)); sheetTotal(); return; }
     const ad = t.closest("[data-add]"); if(ad && SHEET){ const it = findItem(SHEET.id), key = it.id + "|" + zi(it.sizes[SHEET.k], SHEET.k);
