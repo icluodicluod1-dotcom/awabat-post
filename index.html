@@ -493,6 +493,50 @@ main{overflow-x:hidden}
 .sod-c{font-size:13px;color:var(--muted)}.sod-f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted)}
 .sod-f.big{font-size:14px;color:var(--ink);font-weight:600}.sod-f.big input{font-size:22px;text-align:center;font-weight:700}
 .sod-go{padding:14px;font-size:16px}.lnk{border:0;background:none;color:var(--red);font:inherit;font-weight:700;cursor:pointer;padding:0 4px}
+
+/* بداية اليوم، الشكل الجديد */
+.sod2{background:var(--cream);border-radius:30px;max-width:480px;width:100%;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:sodIn .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes sodIn{from{transform:translateY(30px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.sod2-top{background:var(--red) var(--pattern);color:var(--cream);padding:20px 22px 26px;display:flex;align-items:center;gap:12px}
+.sod2-top .logo{width:40px;height:40px;color:var(--cream)}.sod2-top div{display:flex;flex-direction:column;flex:1}.sod2-top small{opacity:.8;font-size:12.5px}.sod2-top b{font-size:22px}
+.sod2-later{border:1px solid rgba(255,255,255,.4);background:none;color:var(--cream);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
+.sod2-steps{display:flex;gap:6px;justify-content:center;margin:-11px 0 0;position:relative}
+.sod2-steps i{width:28px;height:6px;border-radius:9px;background:var(--line);transition:all .3s}.sod2-steps i.on{background:var(--gold);width:44px}.sod2-steps i.done{background:var(--red)}
+.sod2-card{padding:20px 22px 6px;display:flex;flex-direction:column;gap:14px}
+.sod2-card.in-r{animation:slR .35s ease}.sod2-card.in-l{animation:slL .35s ease}.sod2-card.in{animation:fadeUp .35s ease}
+@keyframes slR{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}@keyframes slL{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeUp{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.sod2-card.shake{animation:shk .4s}@keyframes shk{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.sod2-q{font-size:20px;font-weight:700;text-align:center}
+.sod2-num{display:flex;align-items:center;justify-content:center;gap:12px}
+.sod2-pm{width:58px;height:58px;border-radius:18px;border:0;background:var(--cream-2);font-size:30px;cursor:pointer;color:var(--ink)}
+.sod2-pm:active{transform:scale(.92)}
+.sod2-in{width:150px;height:84px;border:2px solid var(--line);border-radius:22px;background:var(--card);text-align:center;font:inherit;font-size:46px;font-weight:700;color:var(--red);outline:none}
+.sod2-in:focus{border-color:var(--red);box-shadow:0 0 0 5px rgba(163,67,43,.12)}
+.sod2-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sod2-chips button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 16px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;transition:all .2s}
+.sod2-chips button.on{background:var(--red);border-color:var(--red);color:var(--cream)}.sod2-chips button.pop{animation:pricePop .35s}
+@keyframes pricePop{35%{transform:scale(1.12)}}
+.sod2-y{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.sod2-yh{font-size:12px;color:var(--muted);margin-bottom:6px}.sod2-yr{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}.sod2-yr b{color:var(--ink)}
+.sod2-warn{margin-top:8px;background:#fbe4de;color:#8a2a16;border-radius:10px;padding:6px 10px;font-size:12.5px}
+.sod2-carry{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--cream-2);border-radius:16px;padding:10px 14px}
+.sod2-carry div{display:flex;flex-direction:column}.sod2-carry small{font-size:12px;color:var(--muted)}.sod2-carry b{font-size:17px}
+.sod2-carry.z b{text-decoration:line-through;color:var(--muted)}
+.sod2-carry button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 10px;font:inherit;font-size:12px;cursor:pointer;color:#8a2a16}
+.sod2-total{margin:0;text-align:center;font-size:14px;color:var(--muted)}.sod2-total b{color:var(--ink);font-size:18px}
+.sod2-nav{display:flex;justify-content:space-between;gap:10px;padding:8px 22px 22px}.sod2-next{flex:1;max-width:240px;margin-inline-start:auto;padding:14px;font-size:16px}
+.sod2-done{padding:40px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}.sod2-done b{font-size:22px}.sod2-done p{margin:0;color:var(--muted)}
+.sod2-check svg{width:84px;height:84px}.sod2-check circle{fill:none;stroke:#86BC9B;stroke-width:3;stroke-dasharray:160;stroke-dashoffset:160;animation:drw .6s forwards}
+.sod2-check path{fill:none;stroke:#2e7d4f;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:drw .4s .45s forwards}
+@keyframes drw{to{stroke-dashoffset:0}}
+#sodBar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:10px;border:0;border-radius:999px;background:var(--ink);color:var(--cream);padding:10px 18px;font:inherit;font-size:13.5px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:fadeUp .4s}
+#sodBar[hidden]{display:none}
+#sodBar b{background:var(--gold);color:#3b2a08;border-radius:999px;padding:3px 12px}
+.sb-dot{width:9px;height:9px;border-radius:50%;background:var(--gold);animation:pul 1.2s infinite}@keyframes pul{50%{opacity:.3}}
+.zp{display:flex;flex-direction:column;gap:8px}.zp button{text-align:right;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.zp button:hover{border-color:var(--red)}.zp b{font-size:14.5px}.zp small{color:var(--muted);font-size:12.5px}
+@media(max-width:560px){.sod2-in{width:120px;height:72px;font-size:38px}.sod2-pm{width:52px;height:52px}#sodBar{top:auto;bottom:84px;width:calc(100% - 24px);justify-content:center}}
 /* صفحة التنزيل */
 .ck-top{display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px}
 .ck-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
@@ -2790,7 +2834,7 @@ function renderInventory(){
           <div class="${r.left < 0 ? "bad" : "res"}"><small>المفروض باقي</small><b>${nf(r.left)}</b></div>
         </div>
         ${r.real != null ? `<div class="ck-c ${Math.abs(diff) < 0.01 ? "ok" : diff < 0 ? "bad" : "more"}">جرد آخر الليل: <b>${nf(r.real)}</b> · ${Math.abs(diff) < 0.01 ? "مطابق" : diff < 0 ? "ناقص " + nf(-diff) : "زايد " + nf(diff)}</div>` : ""}
-        <div class="ck-a"><button class="btn btn-red btn-sm" data-iv="realLeft" data-m="${m}">التنزيل والجرد</button>
+        <div class="ck-a"><button class="btn btn-red btn-sm" data-iv="realLeft" data-m="${m}">التنزيل والجرد</button><button class="btn btn-ghost btn-sm" data-zeropanel="${m}">تصفير</button>
           ${r.real != null && Math.abs(diff) >= 0.01 ? `<button class="btn btn-ghost btn-sm" data-why="${m}" data-d="${today}">ليش الفرق؟</button>` : ""}</div>
       </div>`; };
     body = `<div class="ck-top"><button class="btn btn-ghost btn-sm" data-sod="1">بداية اليوم</button><button class="btn btn-ghost btn-sm" data-kman="1">مواد التنزيل</button></div>
@@ -3448,7 +3492,7 @@ const hashPin = async p => { const t = "bawabat|" + p;
 const SHIFT_PAGES = ["cashier", "myorders"];
 const allowed = key => key === "myorders" ? ROLE === "shift" : ROLE === "owner" || (ROLE === "cashier" && CASHIER_PAGES.includes(key)) || (ROLE === "shift" && SHIFT_PAGES.includes(key));
 
-function buildNav(){
+function buildNav(){ setTimeout(() => typeof sodBar === "function" && sodBar(), 0);
   const vis = PAGES.filter(p => allowed(p.key));
   $("sideNav").innerHTML = vis.map(navBtn).join("");
   $("moreNav").innerHTML = vis.filter(p => !p.tab).map(navBtn).join("");
@@ -4540,67 +4584,138 @@ fixWages();
 $("todayPill").textContent = new Date().toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long"});
 setInterval(() => { const k = location.hash.slice(1) || "home"; if(k === "home") render(k); }, 30000);
 /* =====================================================================
-   بداية اليوم: أول ما ينفتح النظام باليوم الجديد، يطلب عدد كل مادة تنزيل
-   (الدجاج، اللحم، وأي مادة تضيفها). ويبين أرقام البارحة حتى تقارن.
+   بداية اليوم: خطوة لكل مادة تنزيل (الدجاج، اللحم، وأي مادة تضيفها).
+   إذا انضغط «بعدين» ترجع تطلع بعد 10 دقايق، وفوق الكاشير يبقى شريط يذكّر.
    ===================================================================== */
 const sodDay = () => { const d = new Date(); return d.getHours() < 5 ? null : dk(d); };
+const SOD_SNOOZE = 10 * 60e3;
 function sodPending(){
   const d = sodDay(); if(!d || !KITEMS.length) return false;
   return KITEMS.some(k => COOK[d]?.[k.id]?.down == null);
 }
+function sodBar(){
+  let b = $("sodBar"); const show = (ROLE === "owner" || ROLE === "cashier") && sodPending() && !$("sodOverlay")?.classList.contains("show");
+  if(!b){ if(!show) return; b = document.createElement("button"); b.id = "sodBar"; b.dataset.sod = "1"; document.body.appendChild(b); }
+  b.hidden = !show; if(!show) return;
+  const miss = KITEMS.filter(k => COOK[sodDay()]?.[k.id]?.down == null).map(k => k.n.replace(/^ال/, ""));
+  b.innerHTML = `<span class="sb-dot"></span><span>ما انكتب عدد ${miss.join(" و")} اليوم</span><b>اكتبه هسه</b>`;
+}
 function maybeSOD(){
+  sodBar();
   if(ROLE !== "owner" && ROLE !== "cashier") return;
-  if(!sodPending()) return;
-  if(ROLE === "owner" && sessionStorage.getItem("bawabat.sodLater") === sodDay()) return;
+  if(!sodPending() || $("sodOverlay")?.classList.contains("show")) return;
+  const later = +sessionStorage.getItem("bawabat.sodLater") || 0;
+  if(Date.now() - later < SOD_SNOOZE) return;
   if($("receiptOverlay").classList.contains("show") || $("lockScreen").classList.contains("show")) return setTimeout(maybeSOD, 1500);
   openSOD();
 }
+setInterval(maybeSOD, 60e3);
+let SODS = null;
 function openSOD(){
-  const d = sodDay() || dk(new Date()), y = prevDay(d);
+  const d = sodDay() || dk(new Date());
+  const items = KITEMS.filter(k => COOK[d]?.[k.id]?.down == null);
+  SODS = { d, i: 0, items: items.length ? items : KITEMS.slice(), vals: {} };
+  SODS.items.forEach(k => { const cur = COOK[d]?.[k.id]?.down; const y = prevDay(d), yv = COOK[y]?.[k.id];
+    SODS.vals[k.id] = { down: cur ?? null, zero: yv?.keep === false }; });
   let ov = $("sodOverlay"); if(!ov){ ov = document.createElement("div"); ov.id = "sodOverlay"; ov.className = "sod-ov"; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="sod">
-    <span class="logo crest"></span>
-    <h2>بداية اليوم</h2>
-    <p class="sod-sub">${new Date(d + "T12:00").toLocaleDateString("ar-IQ-u-nu-latn", { weekday:"long", day:"numeric", month:"long" })}. اكتب شكد نزلتوا اليوم من كل مادة، وراجع أرقام البارحة.</p>
-    ${KITEMS.map(k => { const yb = meatDay(y, k.id), td = COOK[d]?.[k.id], c = carry(d, k.id);
-      const df = yb.real != null ? yb.real - yb.left : null;
-      return `<div class="sod-it" data-k="${k.id}">
-        <div class="sod-h"><b>${esc(k.n)}</b><small>بالـ${esc(k.p)}</small></div>
-        <div class="sod-y">
-          <div><small>نزل البارحة</small><b>${nf(yb.d)}</b></div>
-          <div><small>انباع</small><b>${nf(yb.s)}</b></div>
-          <div><small>بدون بيع</small><b>${nf(yb.u)}</b></div>
-          <div><small>جرد الليل</small><b>${yb.real != null ? nf(yb.real) : "—"}</b></div>
-        </div>
-        ${df != null && Math.abs(df) >= 0.01 ? `<div class="sod-w ${df < 0 ? "bad" : ""}">البارحة ${df < 0 ? "ناقص" : "زايد"} ${nf(Math.abs(df))} ${esc(k.p)} <button class="lnk" data-why="${k.id}" data-d="${y}">ليش؟</button></div>` : ""}
-        ${yb.real == null && (yb.d || yb.s) ? `<label class="sod-f">ما انسجل جرد ليلة البارحة. شكد باقي من البارحة فعلاً؟ (اتركه فارغ إذا ما تعرف)
-          <input class="field mp-q" id="sodLeft_${k.id}" inputmode="decimal" placeholder="المحسوب ${nf(Math.max(0, yb.left))}"></label>` : `<div class="sod-c">ينحسب من البارحة: <b>${nf(c)}</b> ${esc(k.p)}</div>`}
-        <label class="sod-f big">كم نزلتوا اليوم؟
-          <input class="field mp-q" id="sodDown_${k.id}" inputmode="decimal" placeholder="العدد" value="${td?.down != null ? td.down : ""}"></label>
-      </div>`; }).join("")}
-    <p class="pl-err" id="sodErr"></p>
-    <button class="btn btn-red sod-go" data-sodsave="1">حفظ وبدء اليوم</button>
-    ${ROLE === "owner" ? `<button class="btn btn-ghost btn-sm" data-sodlater="1">بعدين</button>` : ""}
-  </div>`;
-  ov.classList.add("show");
-  setTimeout(() => ov.querySelector("input[id^=sodDown]")?.focus(), 80);
+  ov.classList.add("show"); sodBar(); drawSOD(0);
 }
+function drawSOD(dir){
+  const S = SODS, k = S.items[S.i], d = S.d, y = prevDay(d), yb = meatDay(y, k.id), v = S.vals[k.id];
+  const M = MEATS[k.id], last = S.i === S.items.length - 1, df = yb.real != null ? yb.real - yb.left : null;
+  const carryNow = v.zero ? 0 : (yb.real != null ? yb.real : Math.max(0, yb.left));
+  const chips = (M.chips || [10,20,30,40,50,60]);
+  $("sodOverlay").innerHTML = `<div class="sod2">
+    <div class="sod2-top">
+      <span class="logo"></span>
+      <div><small>${new Date(d + "T12:00").toLocaleDateString("ar-IQ-u-nu-latn", { weekday:"long", day:"numeric", month:"long" })}</small><b>بداية اليوم</b></div>
+      ${ROLE === "owner" || ROLE === "cashier" ? `<button class="sod2-later" data-sodlater="1">بعدين</button>` : ""}
+    </div>
+    <div class="sod2-steps">${S.items.map((x, j) => `<i class="${j < S.i ? "done" : j === S.i ? "on" : ""}"></i>`).join("")}</div>
+    <div class="sod2-card ${dir > 0 ? "in-r" : dir < 0 ? "in-l" : "in"}">
+      <div class="sod2-q">كم ${esc(M.p)} ${esc(k.n.replace(/^ال/, ""))} نزلتوا اليوم؟</div>
+      <div class="sod2-num">
+        <button class="sod2-pm" data-sodstep="-1">−</button>
+        <input id="sodNum" class="sod2-in" inputmode="decimal" value="${v.down ?? ""}" placeholder="0" autocomplete="off">
+        <button class="sod2-pm" data-sodstep="1">+</button>
+      </div>
+      <div class="sod2-chips">${chips.map(n => `<button class="${+v.down === n ? "on" : ""}" data-sodset="${n}">${n}</button>`).join("")}</div>
+      <div class="sod2-y">
+        <div class="sod2-yh">البارحة</div>
+        <div class="sod2-yr"><span>نزل <b>${nf(yb.d)}</b></span><span>انباع <b>${nf(yb.s)}</b></span><span>بدون بيع <b>${nf(yb.u)}</b></span><span>الجرد <b>${yb.real != null ? nf(yb.real) : "—"}</b></span></div>
+        ${df != null && Math.abs(df) >= 0.01 ? `<div class="sod2-warn">البارحة ${df < 0 ? "ناقص" : "زايد"} ${nf(Math.abs(df))} ${esc(M.p)} <button class="lnk" data-why="${k.id}" data-d="${y}">ليش؟</button></div>` : ""}
+      </div>
+      <div class="sod2-carry ${v.zero ? "z" : ""}">
+        <div><small>الباقي من البارحة ينضاف لليوم</small><b>${nf(carryNow)} ${esc(M.p)}</b></div>
+        <button data-sodzero="1">${v.zero ? "رجّعه" : "صفّره (انرمى أو انطى)"}</button>
+      </div>
+      <p class="sod2-total">المجموع اللي عندكم اليوم: <b id="sodTot">${nf(carryNow + (+v.down || 0))}</b> ${esc(M.p)}</p>
+      <p class="pl-err" id="sodErr"></p>
+    </div>
+    <div class="sod2-nav">
+      ${S.i > 0 ? `<button class="btn btn-ghost" data-sodnav="-1">رجوع</button>` : "<span></span>"}
+      <button class="btn btn-red sod2-next" data-sodnav="1">${last ? "ابدأ اليوم" : "التالي"}</button>
+    </div>
+  </div>`;
+  const inp = $("sodNum"); setTimeout(() => { inp.focus(); inp.select(); }, 120);
+}
+function sodRead(){ const k = SODS.items[SODS.i], raw = $("sodNum").value.trim(), n = raw === "" ? NaN : parseQty(raw); SODS.vals[k.id].down = isNaN(n) ? null : n; return n; }
+function sodTotal(){ const k = SODS.items[SODS.i], y = prevDay(SODS.d), yb = meatDay(y, k.id), v = SODS.vals[k.id];
+  const c = v.zero ? 0 : (yb.real != null ? yb.real : Math.max(0, yb.left)); const n = parseQty($("sodNum").value || "0"); if($("sodTot")) $("sodTot").textContent = nf(c + (isNaN(n) ? 0 : n)); }
+function sodFinish(){
+  const S = SODS, y = prevDay(S.d);
+  S.items.forEach(k => { const v = S.vals[k.id]; cookRec(S.d, k.id).down = v.down;
+    const yv = COOK[y]?.[k.id];
+    if(v.zero){ cookRec(y, k.id).keep = false; } else if(yv && yv.keep === false){ yv.keep = true; yv.at = Date.now(); } });
+  saveInv(); renderStockStrip(); sodBar();
+  $("sodOverlay").innerHTML = `<div class="sod2 sod2-done"><div class="sod2-check"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>
+    <b>يوم موفق</b><p>${S.items.map(k => `${esc(k.n)} ${nf(S.vals[k.id].down)}`).join(" · ")}</p></div>`;
+  setTimeout(() => $("sodOverlay").classList.remove("show"), 1500);
+  if(location.hash.slice(1) === "inventory") renderInventory();
+}
+document.addEventListener("input", e => { if(e.target.id === "sodNum"){ sodTotal(); document.querySelectorAll("[data-sodset]").forEach(b => b.classList.toggle("on", +b.dataset.sodset === parseQty(e.target.value))); } });
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "sodNum"){ e.preventDefault(); document.querySelector("[data-sodnav='1']")?.click(); } });
 document.addEventListener("click", e => {
   if(e.target.closest("[data-sod]")) return openSOD();
-  if(e.target.closest("[data-sodlater]")){ sessionStorage.setItem("bawabat.sodLater", sodDay() || ""); $("sodOverlay").classList.remove("show"); return; }
-  if(!e.target.closest("[data-sodsave]")) return;
-  const d = sodDay() || dk(new Date()), y = prevDay(d), vals = [];
-  for(const k of KITEMS){
-    const v = parseQty($("sodDown_" + k.id)?.value || "");
-    if(isNaN(v) || v < 0){ $("sodErr").textContent = `اكتب عدد ${k.n} اللي نزل اليوم (اكتب 0 إذا ما نزل)`; $("sodDown_" + k.id)?.focus(); return; }
-    const lEl = $("sodLeft_" + k.id), lv = lEl && lEl.value.trim() ? parseQty(lEl.value) : null;
-    if(lv != null && (isNaN(lv) || lv < 0)){ $("sodErr").textContent = `رقم الباقي من البارحة لـ${k.n} مو مفهوم`; return; }
-    vals.push([k, v, lv]);
-  }
-  vals.forEach(([k, v, lv]) => { cookRec(d, k.id).down = v; if(lv != null){ const yv = cookRec(y, k.id); yv.left = lv; yv.keep = true; } });
-  saveInv(); renderStockStrip(); $("sodOverlay").classList.remove("show");
-  if(location.hash.slice(1) === "inventory") renderInventory();
-  toast("انسجّل التنزيل، يوم موفق");
+  if(!$("sodOverlay")?.classList.contains("show")) return;
+  if(e.target.closest("[data-sodlater]")){ sessionStorage.setItem("bawabat.sodLater", String(Date.now())); $("sodOverlay").classList.remove("show"); sodBar(); toast("راح يرجع يطلب بعد 10 دقايق"); return; }
+  const st = e.target.closest("[data-sodstep]"); if(st){ const k = SODS.items[SODS.i], step = KITEMS.find(x => x.id === k.id)?.frac ? 1 : 1;
+    const n = Math.max(0, (parseQty($("sodNum").value || "0") || 0) + (+st.dataset.sodstep) * step); $("sodNum").value = n; sodTotal(); return; }
+  const ch = e.target.closest("[data-sodset]"); if(ch){ $("sodNum").value = ch.dataset.sodset; document.querySelectorAll("[data-sodset]").forEach(b => b.classList.toggle("on", b === ch)); sodTotal();
+    ch.classList.add("pop"); return; }
+  if(e.target.closest("[data-sodzero]")){ sodRead(); const k = SODS.items[SODS.i]; SODS.vals[k.id].zero = !SODS.vals[k.id].zero; return drawSOD(0); }
+  const nv = e.target.closest("[data-sodnav]"); if(!nv) return;
+  const dir = +nv.dataset.sodnav, n = sodRead(), k = SODS.items[SODS.i];
+  if(dir > 0 && (isNaN(n) || n < 0)){ $("sodErr").textContent = `اكتب عدد ${k.n} اللي نزل اليوم. إذا ما نزل شي اكتب 0`; const c = document.querySelector(".sod2-card"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); return; }
+  if(dir > 0 && SODS.i === SODS.items.length - 1) return sodFinish();
+  SODS.i = Math.max(0, SODS.i + dir); drawSOD(dir);
+});
+/* تصفير عدد مادة معيّنة من صفحة التنزيل */
+function zeroPanel(m){
+  const M = MEATS[m], d = dk(new Date()), y = prevDay(d), r = meatDay(d, m);
+  $("printBtn").style.display = "none";
+  $("receipt").innerHTML = `<h3 style="margin:0 0 4px">تصفير ${esc(M.n)}</h3><p class="small" style="color:var(--muted);margin:0 0 12px">اختار شنو تريد تصفّر. الطلبات ما تتأثر.</p>
+    <div class="zp">
+      <button data-zero="carry" data-m="${m}"><b>صفّر الباقي من البارحة</b><small>هسه ${nf(r.c)} ${esc(M.p)}. إذا انرمى أو انطى، يصير 0</small></button>
+      <button data-zero="down" data-m="${m}"><b>صفّر تنزيل اليوم</b><small>هسه ${nf(r.d)} ${esc(M.p)}. يمسحه ويرجع يطلب العدد من جديد</small></button>
+      <button data-zero="used" data-m="${m}"><b>صفّر «بدون بيع» اليوم</b><small>هسه ${nf(r.u)} ${esc(M.p)}. يمسح أكل العمال والتالف المسجّل اليوم</small></button>
+      <button data-zero="count" data-m="${m}"><b>امسح جرد الليل</b><small>${r.real != null ? "المسجّل " + nf(r.real) : "ما مسجّل جرد"}. حتى تعيد العد</small></button>
+    </div>`;
+  $("receiptOverlay").classList.add("show");
+}
+document.addEventListener("click", e => {
+  const zb = e.target.closest("[data-zeropanel]"); if(zb) return zeroPanel(zb.dataset.zeropanel);
+  const b = e.target.closest("[data-zero]"); if(!b) return;
+  const m = b.dataset.m, M = MEATS[m], d = dk(new Date()), y = prevDay(d), what = b.dataset.zero;
+  const label = { carry:"الباقي من البارحة", down:"تنزيل اليوم", used:"«بدون بيع» اليوم", count:"جرد الليل" }[what];
+  askOwnerPin(`تصفير ${label} لـ${M.n}`, () => {
+    if(what === "carry") cookRec(y, m).keep = false;
+    if(what === "down"){ const v = cookRec(d, m); delete v.down; }
+    if(what === "used") cookRec(d, m).used = [];
+    if(what === "count"){ const v = cookRec(d, m); delete v.left; v.keep = true; }
+    saveInv(); renderStockStrip(); $("receiptOverlay").classList.remove("show"); renderInventory(); toast(`انصفّر ${label}`);
+    if(what === "down"){ sessionStorage.removeItem("bawabat.sodLater"); setTimeout(maybeSOD, 400); }
+  });
 });
 
 /* ===== ليش الفرق؟ يفصّل أسباب النقص أو الزيادة بالجرد ===== */
@@ -4635,7 +4750,7 @@ function whyPanel(m, d){
     ${Object.entries(byCash).map(([n, u]) => `<div class="kv"><span>${esc(n)}</span><b>${nf(u)} ${esc(M.p)}</b></div>`).join("") || `<p style="color:var(--muted)">ماكو</p>`}`;
   $("receiptOverlay").classList.add("show");
 }
-document.addEventListener("click", e => { const b = e.target.closest("[data-why]"); if(!b) return; if($("sodOverlay")) $("sodOverlay").classList.remove("show"); whyPanel(b.dataset.why, b.dataset.d); });
+document.addEventListener("click", e => { const b = e.target.closest("[data-why]"); if(!b) return; if($("sodOverlay")?.classList.contains("show")){ sessionStorage.setItem("bawabat.sodLater", String(Date.now() - SOD_SNOOZE + 60e3)); $("sodOverlay").classList.remove("show"); } whyPanel(b.dataset.why, b.dataset.d); });
 
 /* =====================================================================
    حسابات خاصة للشفت: شخص يستلم الطلبات بعد ما يطلع الكاشير.
