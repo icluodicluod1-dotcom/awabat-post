@@ -260,6 +260,40 @@ bdi{unicode-bidi:isolate}
 .oe-it b{font-size:12.5px;padding:0 4px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .oe-it small{font-size:12px;padding:0 4px;color:var(--red-d);font-weight:700}
 @media (prefers-reduced-motion:reduce){.oe *{animation:none!important}}
+
+/* حسابك */
+.mp{padding:16px 18px 10px;display:flex;flex-direction:column;gap:14px}
+.mp-card{position:relative;overflow:hidden;border-radius:26px;padding:18px;color:#fff;background:linear-gradient(150deg,#B5503A,var(--red) 50%,var(--red-dd));display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;box-shadow:0 12px 26px rgba(94,33,18,.25)}
+.mp-card::before{content:"";position:absolute;inset:0;background:var(--pattern);opacity:.35;-webkit-mask:linear-gradient(200deg,#000,transparent 70%);mask:linear-gradient(200deg,#000,transparent 70%)}
+.mp-card>*{position:relative}
+.mp-av{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.4);display:grid;place-items:center;font-size:24px;font-weight:700}
+.mp-av .logo{width:30px;height:30px;color:#fff}
+.mp-hi{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mp-hi small{font-size:12px;opacity:.8}.mp-hi b{font-size:18px}.mp-hi bdi,.mp-hi em{font-size:12.5px;opacity:.85;font-style:normal}
+.mp-stats{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;background:rgba(0,0,0,.14);border-radius:16px;padding:10px 4px}
+.mp-stats div{text-align:center;display:flex;flex-direction:column;gap:2px}
+.mp-stats div+div{border-inline-start:1px solid rgba(255,255,255,.2)}
+.mp-stats b{font-size:17px}.mp-stats small{font-size:11.5px;opacity:.8}
+.mp-box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.mp-h{display:flex;align-items:center;justify-content:space-between}
+.mp-h b{font-size:15px}.mp-h small{color:var(--muted);font-size:12px}
+.mp-edit{border:0;background:#fbeee8;color:var(--red);font:inherit;font-size:12.5px;font-weight:700;border-radius:999px;padding:5px 14px;cursor:pointer}
+.mp-lines{display:flex;flex-wrap:wrap;gap:6px}
+.mp-lines span{background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600}
+.mp-re .send{margin:0;width:100%}.mp-re .send[disabled]{opacity:.5}
+.mp-addr{display:flex;gap:10px;align-items:flex-start}
+.mp-addr i{width:36px;height:36px;flex:none;border-radius:12px;background:#fbeee8;color:var(--red);display:grid;place-items:center}
+.mp-addr b{display:block;font-size:14px}.mp-addr small{color:var(--muted);font-size:12.5px;line-height:1.6}
+.mp-empty{margin:0;color:var(--muted);font-size:13px}
+.mp-form{display:flex;flex-direction:column;gap:12px;padding-top:4px;border-top:1px dashed var(--line)}
+.mp-form[hidden]{display:none}
+.mp-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mp-acts a,.mp-acts button{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:transform .15s}
+.mp-acts a:active,.mp-acts button:active{transform:scale(.95)}
+.mp-acts em{width:40px;height:40px;border-radius:13px;background:linear-gradient(150deg,#C0583A,var(--red-d));color:#fff;display:grid;place-items:center;box-shadow:0 6px 14px rgba(163,67,43,.28)}
+.mp-acts em .ic{width:19px;height:19px}
+.mp-foot{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 4px;color:var(--muted)}
+.mp-foot .logo{width:30px;height:30px;color:#d9c3b4}.mp-foot b{font-size:13px;color:#8a776b}.mp-foot small{font-size:11.5px}
 </style>
 </head>
 <body>
@@ -476,7 +510,7 @@ const MANDI_IMG = "mandi.jpg";
   }
 
   /* ---------- السلة وإكمال الطلب ---------- */
-  function lineRow(l){ const f = findLine(l.key); if(!f) return ""; const ph = PHOTOS[f.it.id];
+  function lineRow(l){ const f = findLine(l.key); if(!f) return ""; const ph = photoOf(f.it, f.z);
     return `<div class="ln"><div class="ln-img">${ph ? `<img src="${ph}" alt="">` : `<span class="logo"></span>`}</div>
       <div class="ln-n"><b>${esc(fullName(f.it, f.z))}</b><small>${esc(f.it.cat?.name || "")}</small><span>${money(f.z.p * l.qty)}</span></div>
       <div class="step"><button data-dec="${l.key}">−</button><span>${l.qty}</span><button data-inc="${l.key}">+</button></div></div>`; }
@@ -520,6 +554,7 @@ const MANDI_IMG = "mandi.jpg";
     if(error){ $("sendBtn").disabled = false; $("sendBtn").innerHTML = "إرسال الطلب · " + money(total()); const k = Object.keys(ERR).find(k => (error.message || "").includes(k)); return bad(k ? ERR[k] : "ما وصل الطلب، تأكد من الإنترنت وحاول مرة ثانية"); }
     LS.set("me", { name, phone, area: area || LS.get("me", {}).area, addr: addr || LS.get("me", {}).addr });
     const ords = LS.get("orders", []); ords.unshift({ id, at: Date.now() }); LS.set("orders", ords.slice(0, 10));
+    LS.set("lastCart", CART.map(l => ({ key: l.key, qty: l.qty }))); LS.set("ordCount", (+LS.get("ordCount", 0) || 0) + 1); LS.set("lastAt", Date.now());
     CART = []; DRAFT = {}; saveCart(); paintTop(); TAB = "orders"; await pollOrders(); render(); window.scrollTo({ top:0, behavior:"smooth" }); toast("وصل طلبك للمطعم");
   }
 
@@ -572,18 +607,39 @@ const MANDI_IMG = "mandi.jpg";
 
   /* ---------- حسابي ---------- */
   function meView(){
-    const me = LS.get("me", {});
-    $("view").innerHTML = `<div class="page-h"><h1>حسابك</h1><p>معلوماتك تنحفظ على جهازك بس، حتى ما تكتبها كل مرة</p></div>
-      <div class="me">
-        <a class="call" data-tel href="tel:07810311010"><em>${I.phone}</em><div><b>اتصل بالمطعم</b><small><bdi dir="ltr">${esc(MENU.phone || "0781 031 1010")}</bdi></small></div></a>
-        <div class="box" style="margin:0">
+    const me = LS.get("me", {}), n = +LS.get("ordCount", 0) || 0, lastAt = LS.get("lastAt", 0);
+    const last = (LS.get("lastCart", []) || []).map(l => ({ l, f: findLine(l.key) })).filter(x => x.f);
+    const tel = MENU?.phone ? "tel:" + MENU.phone.replace(/\s/g, "") : "tel:07810311010";
+    const ini = (me.name || "").trim().charAt(0);
+    const ago = lastAt ? (d => d < 1 ? "اليوم" : d < 2 ? "البارحة" : `قبل ${d} أيام`)(Math.floor((Date.now() - lastAt) / 864e5)) : "";
+    const has = me.area || me.addr;
+    $("view").innerHTML = `<div class="mp">
+      <div class="mp-card">
+        <div class="mp-av">${ini ? esc(ini) : `<span class="logo"></span>`}</div>
+        <div class="mp-hi"><small>${me.name ? "هلا بيك" : "هلا وغلا"}</small><b>${esc(me.name || "ضيفنا العزيز")}</b>${me.phone ? `<bdi dir="ltr">${esc(me.phone)}</bdi>` : `<em>كمّل معلوماتك حتى تطلب أسرع</em>`}</div>
+        <div class="mp-stats"><div><b>${n}</b><small>طلب من عدنا</small></div><div><b>${ago || "—"}</b><small>آخر طلب</small></div></div>
+      </div>
+      ${last.length ? `<div class="mp-box mp-re"><div class="mp-h"><b>آخر طلب إلك</b><small>${ago}</small></div>
+        <div class="mp-lines">${last.map(({ l, f }) => `<span>${l.qty}× ${esc(fullName(f.it, f.z))}</span>`).join("")}</div>
+        <button class="send" data-reorder ${open() ? "" : "disabled"}>${open() ? "اطلب نفس الطلب" : "الطلب متوقف هسه"}</button></div>` : ""}
+      <div class="mp-box">
+        <div class="mp-h"><b>عنوان التوصيل</b><button class="mp-edit" data-editme>${has ? "تعديل" : "أضف"}</button></div>
+        ${has ? `<div class="mp-addr"><i>${I.pin}</i><div><b>${esc(me.area || "")}</b><small>${esc(me.addr || "")}</small></div></div>` : `<p class="mp-empty">ما ضايف عنوان بعد. ضيفه حتى ما تكتبه كل مرة.</p>`}
+        <div class="mp-form" id="mForm" ${has && me.name && me.phone ? "hidden" : ""}>
           <label class="f">الاسم<input id="mName" value="${esc(me.name || "")}" maxlength="40"></label>
           <label class="f">رقم الهاتف<input id="mPhone" value="${esc(me.phone || "")}" dir="ltr" inputmode="tel" maxlength="13"></label>
           <label class="f">الحي<input id="mArea" value="${esc(me.area || "")}" maxlength="60"></label>
           <label class="f">أقرب نقطة دالة<input id="mAddr" value="${esc(me.addr || "")}" maxlength="160"></label>
           <button class="send" style="margin:0;width:100%" data-saveme>حفظ</button>
         </div>
-      </div>`;
+      </div>
+      <div class="mp-acts">
+        <a href="${tel}" data-tel><em>${I.phone}</em><span>اتصل بينا</span></a>
+        <button data-tab="orders"><em><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h11a1 1 0 0 1 1 1v17l-2.5-1.5L13 21l-2.5-1.5L8 21l-2-1.2V4a1 1 0 0 1 0-1z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></em><span>طلباتك</span></button>
+        <button data-share><em><svg class="ic" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></em><span>شارك الموقع</span></button>
+      </div>
+      <div class="mp-foot"><span class="logo"></span><b>بوابة اليمن</b><small>مندي النجف · معلوماتك تنحفظ على جهازك بس</small></div>
+    </div>`;
   }
 
   /* ---------- الضغطات ---------- */
@@ -615,7 +671,16 @@ const MANDI_IMG = "mandi.jpg";
     if(inc) return change(inc.dataset.inc, 1, inc);
     if(dec) return change(dec.dataset.dec, -1, dec);
     if(t.closest("#sendBtn")) return send();
-    if(t.closest("[data-saveme]")){ LS.set("me", { name: $("mName").value.trim(), phone: toEn($("mPhone").value).replace(/[^\d]/g, ""), area: $("mArea").value.trim(), addr: $("mAddr").value.trim() }); toast("انحفظت معلوماتك"); }
+    if(t.closest("[data-saveme]")){ LS.set("me", { name: $("mName").value.trim(), phone: toEn($("mPhone").value).replace(/[^\d]/g, ""), area: $("mArea").value.trim(), addr: $("mAddr").value.trim() }); toast("انحفظت معلوماتك"); meView(); return; }
+    if(t.closest("[data-editme]")){ const f = $("mForm"); f.hidden = !f.hidden; if(!f.hidden) $("mName").focus(); return; }
+    if(t.closest("[data-reorder]")){ if(!open()) return toast("الطلب متوقف حالياً");
+      const add = (LS.get("lastCart", []) || []).filter(l => { const f = findLine(l.key); return f && !f.it.out; });
+      if(!add.length) return toast("الوجبات هاي مو متوفرة هسه");
+      add.forEach(l => { const c = CART.find(x => x.key === l.key); if(c) c.qty = Math.min(20, c.qty + l.qty); else CART.push({ key: l.key, qty: l.qty }); });
+      saveCart(); paintTop(); TAB = "cart"; render(); window.scrollTo({ top:0, behavior:"smooth" }); toast("رجّعنا طلبك للسلة"); return; }
+    if(t.closest("[data-share]")){ const url = location.origin + location.pathname;
+      if(navigator.share) navigator.share({ title: "بوابة اليمن · مندي النجف", text: "اطلب مندي بوابة اليمن", url }).catch(() => {});
+      else navigator.clipboard?.writeText(url).then(() => toast("انسخ رابط الموقع")); return; }
   });
   document.addEventListener("input", e => { const m = { fName:"name", fPhone:"phone", fArea:"area", fAddr:"addr", fNote:"note" }[e.target.id]; if(m) DRAFT[m] = e.target.value; });
   const setQ = v => { Q = v.trim(); $("sBox").classList.toggle("typed", !!v); $("qClr").hidden = !v; if(Q){ CAT = "all"; TAB = "menu"; } render(); };
