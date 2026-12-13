@@ -22,8 +22,8 @@ bdi{unicode-bidi:isolate}
 .ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 /* الهيدر */
-.top{position:sticky;top:-60px;z-index:30;background:linear-gradient(165deg,#B5503A 0%,var(--red) 50%,var(--red-d) 100%);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;border-radius:0 0 28px 28px;overflow:hidden;box-shadow:0 8px 24px rgba(94,33,18,.18)}
-.top::before{content:"";position:absolute;inset:0;background:var(--pattern);opacity:.28;pointer-events:none;-webkit-mask:linear-gradient(180deg,#000 30%,transparent);mask:linear-gradient(180deg,#000 30%,transparent)}
+.top{position:sticky;top:-60px;z-index:30;background:var(--red);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;border-radius:0 0 28px 28px;overflow:hidden;box-shadow:0 8px 24px rgba(94,33,18,.18)}
+.top::before{content:"";position:absolute;inset:0;background:var(--pattern);background-size:70px 70px;background-position:center 6px;opacity:1;pointer-events:none}
 .top>*{position:relative}
 .top-row{display:flex;align-items:center;gap:12px;height:42px;transition:opacity .2s}
 .top.mini .top-row{opacity:0}
