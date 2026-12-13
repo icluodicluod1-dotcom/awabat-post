@@ -371,7 +371,7 @@ const MANDI_IMG = "mandi.jpg";
     { c:/مندي/, m:/لحم/, img:"img/mandi-lamb.jpg", d:"نص كيلو لحم من الحفرة على تمن المندي، طري على العظم." }
   ];
   const infoOf = (it, z) => { const t = (it.cat?.name || "") + " " + it.name, sz = z?.s || ""; return SIZE_INFO.find(x => x.c.test(t) && x.m.test(t) && (!x.z || x.z.test(sz))); };
-  const photoOf = (it, z) => { const s = z?.s || ""; return z?.img || SIZE_PHOTOS[it.name + "|" + s] || SIZE_PHOTOS[it.id + "|" + s] || infoOf(it, z)?.img || (/لبن/.test(it.name || "") ? "img/laban.jpg" : "") || (/سكنج/.test(it.name || "") ? "img/sakanjabil.jpg" : "") || (/نومي|لومي/.test(it.name || "") ? "img/noomi-basra.jpg" : "") || it.img || PHOTOS[it.id] || (isSides(it) ? "img/sides.jpg" : ""); };
+  const photoOf = (it, z) => { const s = z?.s || ""; return z?.img || SIZE_PHOTOS[it.name + "|" + s] || SIZE_PHOTOS[it.id + "|" + s] || infoOf(it, z)?.img || (/لبن/.test(it.name || "") ? "img/laban.jpg" : "") || (/سكنج/.test(it.name || "") ? "img/sakanjabil.jpg" : "") || (/نومي|لومي/.test(it.name || "") ? "img/noomi-basra.jpg" : "") || (/ببسي|بيبسي|pepsi/i.test(it.name || "") ? "img/pepsi.jpg" : "") || it.img || PHOTOS[it.id] || (isSides(it) ? "img/sides.jpg" : ""); };
   const fullName = (it, z) => { const n = it.name, sz = (z?.s || "").trim(); if(!sz || n.includes(sz)) return n; if(isSides(it)) return n + " · " + sz; if(/^قطع/.test(sz) && /^قطعة\s/.test(n)) return n.replace(/^قطعة/, sz); return /كامل|صغير|كبير|وسط/.test(sz) ? n + " " + sz : sz + " " + n; };
   const imgTag = (src, extra = "") => `<img ${extra} class="${/\.webp$/.test(src) ? "plate" : ""}" src="${src}" alt="">`;
   const isSides = it => it.cat?.kind === "sides" || /مقبل/.test(it.cat?.name || "");
