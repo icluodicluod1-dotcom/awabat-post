@@ -68,7 +68,7 @@ bdi{unicode-bidi:isolate}
 .cat:active i{transform:scale(.93)}
 
 /* البانر */
-.banners{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:0 16px;scroll-padding:0 16px;scrollbar-width:none}
+.banners{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:32px;padding:0 16px;scroll-padding:0 16px;scrollbar-width:none}
 .banners::-webkit-scrollbar{display:none}
 .bn{flex:none;width:100%;scroll-snap-align:center;position:relative;height:168px;border-radius:22px;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;background:#3a1d14}
 .bn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.02)}
@@ -504,7 +504,7 @@ const MANDI_IMG = "mandi.jpg";
   }
   function banners(){
     const el = $("bns"); if(!el) return; const n = el.children.length;
-    const step = () => (el.firstElementChild?.offsetWidth || el.clientWidth) + 12;
+    const step = () => (el.firstElementChild?.offsetWidth || el.clientWidth) + 32;
     const mark = () => { const i = Math.round(Math.abs(el.scrollLeft) / step()); document.querySelectorAll("#bnDots i").forEach((d, j) => d.classList.toggle("on", j === i)); };
     el.addEventListener("scroll", mark, { passive:true });
     clearInterval(banners.t); banners.t = setInterval(() => { if(!document.body.contains(el)) return clearInterval(banners.t);
