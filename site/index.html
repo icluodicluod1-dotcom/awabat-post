@@ -99,6 +99,8 @@ bdi{unicode-bidi:isolate}
 .pd-img{position:relative;aspect-ratio:1/0.86;margin:9px 9px 0;background:radial-gradient(circle at 50% 35%,#C65A3B,#7E2F1C) !important;border-radius:999px 999px 10px 10px/62% 62% 10px 10px;overflow:hidden;background:var(--red) var(--pattern);display:grid;place-items:center}
 .pd-img img{width:100%;height:100%;object-fit:cover;image-rendering:auto}
 .pd-img .logo{width:38%;height:38%;color:var(--cream)}
+.pd-img img.plate{object-fit:contain;padding:7% 7% 5%;box-sizing:border-box;filter:drop-shadow(0 8px 12px rgba(60,15,5,.4))}
+.sh-img img.plate{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:16px 16px 40px;box-sizing:border-box;filter:drop-shadow(0 12px 20px rgba(40,10,3,.45))}
 .pd-tag{position:absolute;top:8px;right:8px;background:var(--gold);color:#3b2a08;font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 8px}
 .pd-b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px;flex:1}
 .pd-b b{font-size:17.5px;line-height:1.35}
@@ -285,17 +287,19 @@ const MANDI_IMG = "mandi.jpg";
   const SIZE_PHOTOS = {};
   /* صورة ووصف كل حجم، حسب التصنيف والحجم */
   const SIZE_INFO = [
-    { c:/بخاري/, m:/دجاج/, z:/ربع/, img:"img/bukhari-chicken-quarter.jpg", d:"ربع دجاجة على تمن البخاري الأحمر، ويه جزر وبصل." },
-    { c:/بخاري/, m:/دجاج/, z:/نص/, img:"img/bukhari-chicken-half.jpg", d:"نص دجاجة مستوية على البخار، فوق تمن بخاري أحمر." },
-    { c:/بخاري/, m:/دجاج/, z:/كامل/, img:"img/bukhari-chicken-whole.jpg", d:"دجاجة كاملة على صينية بخاري، مزيّنة بالجزر والبصل." },
-    { c:/بخاري/, m:/لحم/, img:"img/bukhari-lamb.jpg", d:"نص كيلو لحم على تمن البخاري، طبخة حطب وبخار." },
-    { c:/مندي/, m:/دجاج/, z:/ربع/, img:"img/mandi-chicken-quarter.jpg", d:"ربع دجاجة طالع من الحفرة، طري لحد العظم." },
-    { c:/مندي/, m:/دجاج/, z:/نص/, img:"img/mandi-chicken-half.jpg", d:"نص دجاجة على تمن المندي، وريحة الحطب بكل لقمة." },
-    { c:/مندي/, m:/دجاج/, z:/كامل/, img:"img/mandi-chicken-whole.jpg", d:"دجاجة كاملة محمّرة من الحفرة، فوق صينية تمن مندي." },
-    { c:/مندي/, m:/لحم/, img:"img/mandi-lamb.jpg", d:"نص كيلو لحم من الحفرة على تمن المندي، طري على العظم." }
+    { c:/بخاري/, m:/دجاج/, z:/ربع/, img:"img/bukhari-chicken-quarter.webp", d:"ربع دجاجة على تمن البخاري الأحمر، ويه جزر وبصل." },
+    { c:/بخاري/, m:/دجاج/, z:/نص/, img:"img/bukhari-chicken-half.webp", d:"نص دجاجة مستوية على البخار، فوق تمن بخاري أحمر." },
+    { c:/بخاري/, m:/دجاج/, z:/كامل/, img:"img/bukhari-chicken-whole.webp", d:"دجاجة كاملة على صينية بخاري، مزيّنة بالجزر والبصل." },
+    { c:/بخاري/, m:/لحم/, img:"img/bukhari-lamb.webp", d:"نص كيلو لحم على تمن البخاري، طبخة حطب وبخار." },
+    { c:/مندي/, m:/دجاج/, z:/ربع/, img:"img/mandi-chicken-quarter.webp", d:"ربع دجاجة طالع من الحفرة، طري لحد العظم." },
+    { c:/مندي/, m:/دجاج/, z:/نص/, img:"img/mandi-chicken-half.webp", d:"نص دجاجة على تمن المندي، وريحة الحطب بكل لقمة." },
+    { c:/مندي/, m:/دجاج/, z:/كامل/, img:"img/mandi-chicken-whole.webp", d:"دجاجة كاملة محمّرة من الحفرة، فوق صينية تمن مندي." },
+    { c:/مندي/, m:/لحم/, img:"img/mandi-lamb.webp", d:"نص كيلو لحم من الحفرة على تمن المندي، طري على العظم." }
   ];
   const infoOf = (it, z) => { const t = (it.cat?.name || "") + " " + it.name, sz = z?.s || ""; return SIZE_INFO.find(x => x.c.test(t) && x.m.test(t) && (!x.z || x.z.test(sz))); };
   const photoOf = (it, z) => { const s = z?.s || ""; return z?.img || SIZE_PHOTOS[it.name + "|" + s] || SIZE_PHOTOS[it.id + "|" + s] || infoOf(it, z)?.img || it.img || PHOTOS[it.id]; };
+  const fullName = (it, z) => { const n = it.name, sz = (z?.s || "").trim(); if(!sz || n.includes(sz)) return n; if(/^قطع/.test(sz) && /^قطعة\s/.test(n)) return n.replace(/^قطعة/, sz); return /كامل/.test(sz) ? n + " " + sz : sz + " " + n; };
+  const imgTag = (src, extra = "") => `<img ${extra} class="${/\.webp$/.test(src) ? "plate" : ""}" src="${src}" alt="">`;
   const descOf = (it, z) => z?.d || infoOf(it, z)?.d || it.desc || "";
   const WITH = "ويه كل وجبة: دقوس · خبز · روبة · بصل · ليمون";
 
@@ -336,8 +340,8 @@ const MANDI_IMG = "mandi.jpg";
   function sizeCard(it, z, i){
     const photo = photoOf(it, z), key = it.id + "|" + zi(z, i), k = CART.filter(l => l.key === key).reduce((s, l) => s + l.qty, 0), ref = esc(it.id) + "|" + i;
     return `<article class="pd ${it.out ? "out" : ""}" data-open="${ref}">
-      <div class="pd-img">${photo ? `<img src="${photo}" alt="" loading="lazy">` : `<span class="logo"></span>`}${it.out ? `<span class="pd-tag" style="background:#ddd">نفد</span>` : it.tag && i === 0 ? `<span class="pd-tag">${esc(it.tag)}</span>` : ""}${z.s ? `<span class="pd-sz">${esc(z.s)}</span>` : ""}</div>
-      <div class="pd-b"><b>${esc(it.name)}</b><small>${esc(it.cat.name)}</small>
+      <div class="pd-img">${photo ? imgTag(photo, 'loading="lazy"') : `<span class="logo"></span>`}${it.out ? `<span class="pd-tag" style="background:#ddd">نفد</span>` : it.tag && i === 0 ? `<span class="pd-tag">${esc(it.tag)}</span>` : ""}</div>
+      <div class="pd-b"><b>${esc(fullName(it, z))}</b><small>${esc(it.cat.name)}</small>
         <div class="pd-f"><span>${money(z.p)}</span>${it.out || !open() ? "" : `<button class="plus ${k ? "has" : ""}" data-open="${ref}" aria-label="أضف">${k || "+"}</button>`}</div></div>
     </article>`;
   }
@@ -388,7 +392,7 @@ const MANDI_IMG = "mandi.jpg";
       const i = (Math.round(Math.abs(el.scrollLeft) / el.clientWidth) + 1) % n; el.scrollTo({ left: (document.dir === "rtl" || getComputedStyle(el).direction === "rtl" ? -1 : 1) * i * (el.clientWidth + 12), behavior:"smooth" }); }, 4500);
   }
   function menuView(){
-    const list = allItems().filter(it => (CAT === "all" || it.cat.id === CAT) && (!Q || (it.name + " " + it.cat.name + " " + (it.desc || "")).includes(Q)));
+    const list = allItems().filter(it => (CAT === "all" || it.cat.id === CAT) && (!Q || (it.name + " " + it.cat.name + " " + (it.desc || "") + " " + it.sizes.map(z => z.s).join(" ")).includes(Q)));
     $("view").innerHTML = `<div class="page-h"><h1>${Q ? "نتائج البحث" : "المنيو"}</h1><p>${Q ? `«${esc(Q)}»` : "اختار وجبتك والحجم اللي يناسبك"}</p></div>
       <div class="chips" style="margin-top:12px">${[{ id:"all", name:"الكل" }, ...ordered()].map(c => `<button class="${CAT === c.id ? "on" : ""}" data-chip="${esc(c.id)}">${esc(c.name)}</button>`).join("")}</div>
       <div style="height:14px"></div>
@@ -401,9 +405,9 @@ const MANDI_IMG = "mandi.jpg";
     const sel = LS.get("sel", {}); let k = pick != null && it.sizes[+pick] ? +pick : it.sizes.findIndex((z, i) => zi(z, i) === sel[id]); if(k < 0) k = 0;
     SHEET = { id, k, q: 1 };
     const photo = photoOf(it, it.sizes[k]), n = it.sizes.length;
-    $("sheet").innerHTML = `<div class="sh-img">${photo ? `<img id="shImg" src="${photo}" alt="">` : `<span class="logo"></span>`}<button class="sh-x" data-close>✕</button></div>
+    $("sheet").innerHTML = `<div class="sh-img">${photo ? imgTag(photo, 'id="shImg"') : `<span class="logo"></span>`}<button class="sh-x" data-close>✕</button></div>
       <div class="sh-b">
-        <div class="sh-t"><div><small>${esc(it.cat.name)}</small><h3>${esc(it.name)}</h3></div>
+        <div class="sh-t"><div><small>${esc(it.cat.name)}</small><h3 id="shName">${esc(fullName(it, it.sizes[k]))}</h3></div>
           <div class="price" id="shPrice"><small id="shSize">${esc(it.sizes[k].s || "السعر")}</small><b id="shNum" data-val="${it.sizes[k].p}">${fmt(it.sizes[k].p)}</b><span>د.ع</span></div></div>
         <p class="sh-desc" id="shDesc" ${descOf(it, it.sizes[k]) ? "" : "hidden"}>${esc(descOf(it, it.sizes[k]))}</p>
         ${n > 1 ? `<div class="sz" id="shSz" style="--n:${n};--k:${k}"><i class="sz-ind"></i>${it.sizes.map((z, i) => `<button class="${i === k ? "on" : ""}" data-sz="${i}"><span class="dots">${"<i></i>".repeat(Math.min(i + 1, 5))}</span><b>${esc(z.s)}</b><small>${fmt(z.p)}</small></button>`).join("")}</div>` : ""}
@@ -432,7 +436,7 @@ const MANDI_IMG = "mandi.jpg";
   /* ---------- السلة وإكمال الطلب ---------- */
   function lineRow(l){ const f = findLine(l.key); if(!f) return ""; const ph = PHOTOS[f.it.id];
     return `<div class="ln"><div class="ln-img">${ph ? `<img src="${ph}" alt="">` : `<span class="logo"></span>`}</div>
-      <div class="ln-n"><b>${esc(f.it.name)}</b><small>${esc(f.z.s || "")}</small><span>${money(f.z.p * l.qty)}</span></div>
+      <div class="ln-n"><b>${esc(fullName(f.it, f.z))}</b><small>${esc(f.it.cat?.name || "")}</small><span>${money(f.z.p * l.qty)}</span></div>
       <div class="step"><button data-dec="${l.key}">−</button><span>${l.qty}</span><button data-inc="${l.key}">+</button></div></div>`; }
   function cartView(){
     const ks = MENU.kinds?.length ? MENU.kinds : ["توصيل","سفري"]; if(!ks.includes(KIND)) KIND = ks[0];
@@ -531,13 +535,13 @@ const MANDI_IMG = "mandi.jpg";
     const sz = t.closest("[data-sz]"); if(sz && SHEET){ const it = findItem(SHEET.id), k = +sz.dataset.sz; if(k === SHEET.k) return; SHEET.k = k;
       const s = LS.get("sel", {}); s[SHEET.id] = zi(it.sizes[k], k); LS.set("sel", s);
       const box = $("shSz"); box.style.setProperty("--k", k); box.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === k));
-      const ph = photoOf(it, it.sizes[k]); if($("shImg") && ph && $("shImg").getAttribute("src") !== ph){ $("shImg").style.opacity = 0; setTimeout(() => { $("shImg").src = ph; $("shImg").style.opacity = 1; }, 150); }
-      const dd = descOf(it, it.sizes[k]); $("shDesc").textContent = dd; $("shDesc").hidden = !dd;
+      const ph = photoOf(it, it.sizes[k]); if($("shImg") && ph && $("shImg").getAttribute("src") !== ph){ $("shImg").style.opacity = 0; setTimeout(() => { $("shImg").src = ph; $("shImg").className = /\.webp$/.test(ph) ? "plate" : ""; $("shImg").style.opacity = 1; }, 150); }
+      $("shName").textContent = fullName(it, it.sizes[k]); const dd = descOf(it, it.sizes[k]); $("shDesc").textContent = dd; $("shDesc").hidden = !dd;
       $("shSize").textContent = it.sizes[k].s; countTo($("shNum"), it.sizes[k].p); sheetTotal(); return; }
     const q = t.closest("[data-q]"); if(q && SHEET){ SHEET.q = Math.max(1, Math.min(20, SHEET.q + +q.dataset.q)); sheetTotal(); return; }
-    const ad = t.closest("[data-add]"); if(ad && SHEET){ const it = findItem(SHEET.id), key = it.id + "|" + zi(it.sizes[SHEET.k], SHEET.k);
+    const ad = t.closest("[data-add]"); if(ad && SHEET){ const it = findItem(SHEET.id), z0 = it.sizes[SHEET.k], key = it.id + "|" + zi(it.sizes[SHEET.k], SHEET.k);
       const l = CART.find(x => x.key === key); if(l) l.qty = Math.min(20, l.qty + SHEET.q); else CART.push({ key, qty: SHEET.q });
-      saveCart(); paintTop(); fly(ad); closeSheet(); setTimeout(() => { paintTop(); if(TAB === "home" || TAB === "menu") render(); }, 560); toast(`انضاف ${it.name}${it.sizes[SHEET?.k ?? 0]?.s ? "" : ""}`); return; }
+      saveCart(); paintTop(); fly(ad); closeSheet(); setTimeout(() => { paintTop(); if(TAB === "home" || TAB === "menu") render(); }, 560); toast(`انضاف ${fullName(it, z0)}`); return; }
     const inc = t.closest("[data-inc]"), dec = t.closest("[data-dec]");
     if(inc) return change(inc.dataset.inc, 1, inc);
     if(dec) return change(dec.dataset.dec, -1, dec);
