@@ -4175,7 +4175,8 @@ function siteDing(){ try{ const a = new (window.AudioContext || window.webkitAud
 function siteFab(){
   let f = $("siteFab"); if(!f){ f = document.createElement("button"); f.id = "siteFab"; f.dataset.site = "inbox"; document.body.appendChild(f); }
   const nw = SORD.filter(o => o.status === "new").length, acc = SORD.filter(o => o.status === "accepted").length;
-  f.hidden = !ROLE || (!SITE.open && !nw && !acc);
+  /* الزر يطلع بس لما اكو طلب جديد، أو طلب مقبول بعده ما تسجّل */
+  f.hidden = !ROLE || (!nw && !acc);
   f.className = nw ? "hot" : "";
   f.innerHTML = `طلبات الموقع${nw ? ` <b>${nw}</b>` : acc ? ` <i>${acc}</i>` : ""}`;
 }
