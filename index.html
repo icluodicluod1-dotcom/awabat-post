@@ -1930,6 +1930,7 @@ document.addEventListener("click", e => {
 document.addEventListener("click", e => { const b = e.target.closest("[data-eeopen]"); if(b) editEmp(b.dataset.eeopen); });
 /* تعديل بيانات العامل: الاسم، الهاتف، الوظيفة. تغيير الاسم ينقل كل سجلاته القديمة للاسم الجديد */
 function editEmp(id){
+  if(ROLE !== "owner" && !window.__ownerOK) return askOwnerPin("تعديل بيانات العامل يحتاج رقم المالك", () => { window.__ownerOK = true; try{ editEmp(id); } finally { window.__ownerOK = false; } });
   const e = empById(id); if(!e) return;
   $("printBtn").style.display = "none";
   $("receipt").innerHTML = `<h3 style="margin:0 0 12px">تعديل بيانات العامل</h3><div class="ed-grid">
@@ -2211,6 +2212,10 @@ document.addEventListener("click", e => {
   const fk = e.target.closest("[data-fk]"); if(fk){ openForm(formEmp, fk.dataset.fk); return; }
   const rs = e.target.closest("[data-reason2]"); if(rs){ rs.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === rs)); return; }
   const b = e.target.closest("[data-st]"); if(!b) return;
+  /* الكاشير يكدر يحاسب العمال، بس إضافة عامل أو حذفه أو تغيير يوميته ودوامه تحتاج رقم المالك */
+  if(["add","setRate","stop","remove","setStart","setEnd"].includes(b.dataset.st) && ROLE !== "owner" && !window.__ownerOK){
+    return askOwnerPin("هذا التعديل يحتاج رقم المالك", () => { window.__ownerOK = true; try{ b.click(); } finally { window.__ownerOK = false; } }); }
+  if(b.dataset.st === "remove" || b.dataset.st === "setRate") secLog(b.dataset.st === "remove" ? "حذف عامل" : "تغيير يومية عامل", (empById(b.dataset.id)?.name || "") + (b.dataset.v ? " ← " + b.dataset.v : ""));
   const id = b.dataset.id, emp = empById(id), day = staffDay || dk(new Date());
   switch(b.dataset.st){
     case "add": {
@@ -3472,14 +3477,18 @@ document.addEventListener("click", e => { const r = e.target.closest("[data-aler
 /* =====================================================================
    القفل والرقم السري: المالك يدخل لكل الأقسام، الكاشير بس للكاشير والطلبات
    ===================================================================== */
-const CASHIER_PAGES = ["cashier", "orders", "inventory", "spend", "drivers"];
+const CASHIER_PAGES = ["cashier", "orders", "inventory", "spend", "drivers", "staff", "final", "site"];
 let ROLE = sessionStorage.getItem("bawabat.role") || null;
 /* اسم الكاشير اللي شغّال هسه: يختاره بعد الرقم السري، ويبين فوق وبكل طلب ووصل */
 let WHO = sessionStorage.getItem("bawabat.who") || "";
 const whoName = () => WHO || (ROLE === "owner" ? "المالك" : "");
 function setWho(n){ WHO = n || ""; if(WHO) sessionStorage.setItem("bawabat.who", WHO); else sessionStorage.removeItem("bawabat.who"); buildNav(); if(location.hash.slice(1) === "cashier") renderCart(); }
 function pickWho(force){
-  const list = EMPS.filter(e => e.active !== false).sort((a,b) => (b.role === "كاشير") - (a.role === "كاشير"));
+  const act = EMPS.filter(e => e.active !== false), cs = act.filter(e => e.role === "كاشير");
+  /* كاشير واحد: ينكتب اسمه وحده بدون سؤال. اكثر من واحد: يختار */
+  if(!force && cs.length === 1){ setWho(cs[0].name); setTimeout(maybeSOD, 250); return; }
+  if(!force && !cs.length){ setTimeout(maybeSOD, 250); return; }
+  const list = force ? act.sort((a,b) => (b.role === "كاشير") - (a.role === "كاشير")) : cs;
   if(!list.length) return;
   $("printBtn").style.display = "none";
   $("receipt").innerHTML = `<h3 style="margin:0 0 4px">منو على الكاشير؟</h3><p class="small" style="color:var(--muted);margin:0 0 12px">اختر اسمك، يبين بكل طلب تسجّله</p>
@@ -4200,7 +4209,8 @@ function renderSitePage(){
   const at = meta.get("sitePubAt", null), nw = SORD.filter(o => o.status === "new").length;
   const today = dk(new Date()), tod = SORD.filter(o => dk(new Date(o.created_at)) === today);
   const sumOk = tod.filter(o => o.status === "out" || o.status === "done");
-  const tabs = [["orders", `الطلبات${nw ? ` (${nw})` : ""}`], ["set", "الإعدادات"], ["items", "الأصناف بالموقع"]];
+  const tabs = [["orders", `الطلبات${nw ? ` (${nw})` : ""}`], ...(ROLE === "owner" ? [["set", "الإعدادات"], ["items", "الأصناف بالموقع"]] : [])];
+  if(ROLE !== "owner") siteTab = "orders";
   let body = "";
   if(siteTab === "orders"){
     body = `<div class="kpis">
