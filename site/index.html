@@ -191,25 +191,28 @@ bdi{unicode-bidi:isolate}
 .sz.sbox button.on{color:inherit;border-color:var(--red);background:#fbeee8;box-shadow:0 0 0 1px var(--red) inset}
 .sz.sbox .dots i{background:transparent}
 .sz.sbox button.on .dots i{background:var(--red)}
-.ups{margin:0 -20px;padding:4px 0 0}
-.ups-h{display:flex;align-items:baseline;justify-content:space-between;padding:0 20px;margin-bottom:10px}
+.ups{margin:2px -20px 0;padding:14px 0 6px;background:#fff;border-radius:22px;box-shadow:0 1px 0 rgba(111,42,25,.04),0 4px 16px rgba(111,42,25,.05);margin-inline:0}
+.ups-h{display:flex;align-items:center;justify-content:space-between;padding:0 16px;margin-bottom:10px}
+.ups-h span{display:flex;flex-direction:column;gap:1px}
 .ups-h b{font-size:15px;font-weight:600}.ups-h small{font-size:11.5px;color:var(--muted)}
-.ups-row{display:flex;gap:10px;overflow-x:auto;padding:4px 20px 10px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 20px}
+.ups-row{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:240px;gap:8px 10px;overflow-x:auto;padding:2px 16px 10px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 16px}
 .ups-row::-webkit-scrollbar{display:none}
-.up{flex:none;width:112px;scroll-snap-align:start;border:0;background:#fff;border-radius:18px;padding:6px 6px 10px;font:inherit;color:inherit;text-align:right;cursor:pointer;display:flex;flex-direction:column;gap:3px;box-shadow:0 0 0 1px #F1E6DB,0 4px 12px rgba(111,42,25,.05);transition:box-shadow .25s,transform .15s}
-.up:active{transform:scale(.96)}
-.up-img{position:relative;display:block;height:80px;border-radius:13px;overflow:hidden;background:var(--red) var(--pattern);margin-bottom:5px}
+.up{scroll-snap-align:start;border:0;background:#FBF7F2;border-radius:16px;padding:7px;font:inherit;color:inherit;text-align:right;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .25s,box-shadow .25s,transform .15s;box-shadow:inset 0 0 0 1px transparent}
+.up:active{transform:scale(.97)}
+.up-img{position:relative;flex:none;width:54px;height:54px;border-radius:13px;overflow:hidden;background:var(--red) var(--pattern)}
 .up-img img{width:100%;height:100%;object-fit:cover;display:block}
-.up-img .logo{position:absolute;inset:0;margin:auto;width:34px;height:34px;color:var(--cream)}
-.up-tg{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 2px 6px rgba(0,0,0,.15);transition:background .2s,transform .25s}
-.up-tg::before,.up-tg::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:1.8px;background:var(--red);border-radius:2px;transform:translate(-50%,-50%);transition:all .25s}
+.up-img .logo{position:absolute;inset:0;margin:auto;width:26px;height:26px;color:var(--cream)}
+.up-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.up-t b{font-size:12.5px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up-t small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up-tg{position:relative;flex:none;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px #EAD9CA;margin-inline-end:4px;transition:background .25s,box-shadow .25s,transform .3s}
+.up-tg::before,.up-tg::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:1.8px;background:var(--red);border-radius:2px;transform:translate(-50%,-50%);transition:all .25s}
 .up-tg::after{transform:translate(-50%,-50%) rotate(90deg)}
-.up b{font-size:12px;font-weight:600;line-height:1.35;padding:0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:32px}
-.up small{font-size:11.5px;color:var(--red);font-weight:600;padding:0 4px;text-align:right}
-.up.on{box-shadow:0 0 0 1.8px var(--red),0 6px 14px rgba(163,67,43,.14)}
-.up.on .up-tg{background:var(--red);transform:rotate(360deg)}
-.up.on .up-tg::before{background:#fff;width:5px;transform:translate(-90%,-10%) rotate(45deg)}
-.up.on .up-tg::after{background:#fff;width:10px;transform:translate(-35%,-60%) rotate(-50deg)}
+.up.on{background:#FFF3EC;box-shadow:inset 0 0 0 1.5px rgba(163,67,43,.45)}
+.up.on .up-t small{color:var(--red);font-weight:600}
+.up.on .up-tg{background:var(--red);box-shadow:none;transform:rotate(360deg)}
+.up.on .up-tg::before{background:#fff;width:6px;transform:translate(-95%,0) rotate(45deg)}
+.up.on .up-tg::after{background:#fff;width:11px;transform:translate(-35%,-55%) rotate(-50deg)}
 .addbtn{min-width:0;gap:8px}.addbtn span{white-space:nowrap}.addbtn em{font-style:normal;font-size:11px;font-weight:600;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 7px;margin-inline-start:6px;vertical-align:1px}
 .with{margin:0;text-align:center;color:var(--muted);font-size:12.5px}
 .qty{display:flex;align-items:center;gap:12px}
@@ -536,16 +539,17 @@ const MANDI_IMG = "mandi.jpg";
     const isMeal = x => x.cat.kind === "meal" || x.cat.kind === "offers";
     const all = allItems().filter(x => x.id !== it.id && !x.out && x.sizes.length);
     const extras = all.filter(x => !isMeal(x)).map(x => ({ it:x, i:0 }));
-    const seen = new Set(), meals = [];
-    all.filter(isMeal).forEach(x => { const i = Math.min(1, x.sizes.length - 1), key = x.cat.id; if(seen.has(key)) return; seen.add(key); meals.push({ it:x, i }); });
-    return (isMeal(it) ? [...extras, ...meals.slice(0, 3)] : [...meals, ...extras]).slice(0, 8);
+    const meals = all.filter(isMeal).map(x => ({ it:x, i:0 }));
+    const a = isMeal(it) ? extras : meals, b = isMeal(it) ? meals : extras, out = [];
+    for(let n = 0; n < Math.max(a.length, b.length); n++){ if(a[n]) out.push(a[n]); if(b[n]) out.push(b[n]); }
+    return out.slice(0, 10);
   }
   function upsell(it){
     const list = suggest(it); if(!list.length) return "";
-    return `<div class="ups"><div class="ups-h"><b>يحلى وياها</b><small>اختار وتنضاف ويا طلبك</small></div>
+    return `<div class="ups"><div class="ups-h"><span><b>يحلى وياها</b><small>ضيفها ويا طلبك بضغطة</small></span></div>
       <div class="ups-row">${list.map(({ it:x, i }) => { const z = x.sizes[i], ph = photoOf(x, z), key = x.id + "|" + i;
-        return `<button type="button" class="up" data-up="${esc(key)}"><span class="up-img">${ph ? `<img src="${ph}" alt="" loading="lazy">` : `<span class="logo"></span>`}<i class="up-tg"></i></span>
-          <b>${esc(fullName(x, z))}</b><small dir="ltr">+ ${fmt(z.p)}</small></button>`; }).join("")}</div></div>`;
+        return `<button type="button" class="up" data-up="${esc(key)}"><span class="up-img">${ph ? `<img src="${ph}" alt="" loading="lazy">` : `<span class="logo"></span>`}</span>
+          <span class="up-t"><b>${esc(fullName(x, z))}</b><small>${/مندي|بخاري/.test(fullName(x, z)) || !(x.cat.kind === "meal" || x.cat.kind === "offers") ? fmt(z.p) + " د.ع" : esc(x.cat.name) + " · " + fmt(z.p)}</small></span><i class="up-tg"></i></button>`; }).join("")}</div></div>`;
   }
   function closeSheet(){ $("sheet").classList.remove("on"); $("dim").classList.remove("on"); SHEET = null; }
   function countTo(node, to){
