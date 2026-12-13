@@ -145,8 +145,8 @@ bdi{unicode-bidi:isolate}
 .dim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:600px;margin:0 auto;background:var(--cream);border-radius:30px 30px 0 0;max-height:92vh;overflow:auto;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.3,1);padding-bottom:calc(16px + var(--safe))}
 .sheet.on{transform:none}
-.sh-img{position:relative;height:300px;background:var(--red) var(--pattern);display:grid;place-items:center;overflow:hidden}
-.sh-img img{width:100%;height:100%;object-fit:cover}
+.sh-img{position:relative;height:330px;background:var(--red) var(--pattern);display:grid;place-items:center;overflow:hidden}
+.sh-img img{position:absolute;left:0;top:0;width:100%;height:calc(100% - 24px);object-fit:cover}
 .sh-img .logo{width:90px;height:90px;color:var(--cream)}
 .sh-x{position:absolute;top:14px;left:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:20px;cursor:pointer}
 .sh-b{padding:18px 20px;display:flex;flex-direction:column;gap:12px;margin-top:-26px;background:var(--cream);border-radius:26px 26px 0 0;position:relative}
@@ -293,14 +293,14 @@ const MANDI_IMG = "mandi.jpg";
   const SIZE_PHOTOS = {};
   /* صورة ووصف كل حجم، حسب التصنيف والحجم */
   const SIZE_INFO = [
-    { c:/بخاري/, m:/دجاج/, z:/ربع/, img:"img/bukhari-chicken-quarter.webp", d:"ربع دجاجة على تمن البخاري الأحمر، ويه جزر وبصل." },
-    { c:/بخاري/, m:/دجاج/, z:/نص/, img:"img/bukhari-chicken-half.webp", d:"نص دجاجة مستوية على البخار، فوق تمن بخاري أحمر." },
-    { c:/بخاري/, m:/دجاج/, z:/كامل/, img:"img/bukhari-chicken-whole.webp", d:"دجاجة كاملة على صينية بخاري، مزيّنة بالجزر والبصل." },
-    { c:/بخاري/, m:/لحم/, img:"img/bukhari-lamb.webp", d:"نص كيلو لحم على تمن البخاري، طبخة حطب وبخار." },
-    { c:/مندي/, m:/دجاج/, z:/ربع/, img:"img/mandi-chicken-quarter.webp", d:"ربع دجاجة طالع من الحفرة، طري لحد العظم." },
-    { c:/مندي/, m:/دجاج/, z:/نص/, img:"img/mandi-chicken-half.webp", d:"نص دجاجة على تمن المندي، وريحة الحطب بكل لقمة." },
-    { c:/مندي/, m:/دجاج/, z:/كامل/, img:"img/mandi-chicken-whole.webp", d:"دجاجة كاملة محمّرة من الحفرة، فوق صينية تمن مندي." },
-    { c:/مندي/, m:/لحم/, img:"img/mandi-lamb.webp", d:"نص كيلو لحم من الحفرة على تمن المندي، طري على العظم." }
+    { c:/بخاري/, m:/دجاج/, z:/ربع/, img:"img/bukhari-chicken-quarter.jpg", d:"ربع دجاجة على تمن البخاري الأحمر، ويه جزر وبصل." },
+    { c:/بخاري/, m:/دجاج/, z:/نص/, img:"img/bukhari-chicken-half.jpg", d:"نص دجاجة مستوية على البخار، فوق تمن بخاري أحمر." },
+    { c:/بخاري/, m:/دجاج/, z:/كامل/, img:"img/bukhari-chicken-whole.jpg", d:"دجاجة كاملة على صينية بخاري، مزيّنة بالجزر والبصل." },
+    { c:/بخاري/, m:/لحم/, img:"img/bukhari-lamb.jpg", d:"نص كيلو لحم على تمن البخاري، طبخة حطب وبخار." },
+    { c:/مندي/, m:/دجاج/, z:/ربع/, img:"img/mandi-chicken-quarter.jpg", d:"ربع دجاجة طالع من الحفرة، طري لحد العظم." },
+    { c:/مندي/, m:/دجاج/, z:/نص/, img:"img/mandi-chicken-half.jpg", d:"نص دجاجة على تمن المندي، وريحة الحطب بكل لقمة." },
+    { c:/مندي/, m:/دجاج/, z:/كامل/, img:"img/mandi-chicken-whole.jpg", d:"دجاجة كاملة محمّرة من الحفرة، فوق صينية تمن مندي." },
+    { c:/مندي/, m:/لحم/, img:"img/mandi-lamb.jpg", d:"نص كيلو لحم من الحفرة على تمن المندي، طري على العظم." }
   ];
   const infoOf = (it, z) => { const t = (it.cat?.name || "") + " " + it.name, sz = z?.s || ""; return SIZE_INFO.find(x => x.c.test(t) && x.m.test(t) && (!x.z || x.z.test(sz))); };
   const photoOf = (it, z) => { const s = z?.s || ""; return z?.img || SIZE_PHOTOS[it.name + "|" + s] || SIZE_PHOTOS[it.id + "|" + s] || infoOf(it, z)?.img || it.img || PHOTOS[it.id] || (isSides(it) ? "img/sides.jpg" : ""); };
