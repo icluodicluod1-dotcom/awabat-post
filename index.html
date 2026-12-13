@@ -536,6 +536,8 @@ main{overflow-x:hidden}
 .sb-dot{width:9px;height:9px;border-radius:50%;background:var(--gold);animation:pul 1.2s infinite}@keyframes pul{50%{opacity:.3}}
 .sl-row{display:flex;justify-content:space-between;gap:12px;padding:10px 18px;border-bottom:1px dashed var(--line)}.sl-row:last-child{border-bottom:0}
 .sl-t,.sl-w{display:flex;flex-direction:column;gap:2px}.sl-w{text-align:left;flex:none}.sl-t b{font-size:13.5px}.sl-t small,.sl-w small{color:var(--muted);font-size:12px}.sl-w b{font-size:13px;color:var(--red)}
+.zr-now{background:var(--cream-2);border-radius:12px;padding:10px 14px;font-size:14px}.zr-now b{font-size:20px;color:var(--red)}
+.zr-h{font-weight:700;margin:14px 0 8px;font-size:13.5px}.zr-chips{display:flex;flex-wrap:wrap;gap:6px}
 .zp{display:flex;flex-direction:column;gap:8px}.zp button{text-align:right;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px}
 .zp button:hover{border-color:var(--red)}.zp b{font-size:14.5px}.zp small{color:var(--muted);font-size:12.5px}
 @media(max-width:560px){.sod2-in{width:120px;height:72px;font-size:38px}.sod2-pm{width:52px;height:52px}#sodBar{top:auto;bottom:84px;width:calc(100% - 24px);justify-content:center}}
@@ -2758,9 +2760,9 @@ function carry(day, m = "chicken", depth = 0){
   if(v && v.keep === false) return 0;
   if(v && v.left != null) return v.left;
   if(depth > 6 || (!v && !ordersOn(y).length)) return 0;
-  return Math.max(0, carry(y, m, depth + 1) + (v?.down || 0) - sold(y, m) - usedOf(v));
+  return Math.max(0, carry(y, m, depth + 1) + (v?.down || 0) - (sold(y, m) - (v?.soldBase || 0)) - usedOf(v));
 }
-function meatDay(day, m){ const v = COOK[day]?.[m] || {}, c = carry(day, m), d = v.down || 0, s = sold(day, m), u = usedOf(v), left = c + d - s - u;
+function meatDay(day, m){ const v = COOK[day]?.[m] || {}, c = v.reset ? 0 : carry(day, m), d = v.down || 0, s = sold(day, m) - (v.soldBase || 0), u = usedOf(v), left = c + d - s - u;
   return { c, d, s, u, left, real: v.left, keep: v.keep !== false, used: v.used || [] }; }
 /* المبيوع حسب الحجم، حتى الكاشير يطابق بالعين */
 function soldBySize(day, m){ return sizesOf(ordersOn(day), m); }
@@ -4713,23 +4715,41 @@ document.addEventListener("click", e => {
 /* تصفير المواد: بس بصفحة النسخة والأمان (للمالك) */
 function zeroItemsHTML(){
   const d = dk(new Date());
-  return `<div class="card pl-card"><div class="pl-head">تصفّر رقم معيّن لمادة وحدة، مثلاً الباقي من البارحة إذا انرمى، أو تنزيل اليوم إذا انكتب غلط. كل تصفير ينسجل بسجل الأمان.</div>
-    ${KITEMS.map(k => { const r = meatDay(d, k.id); return `<div class="pl-row"><div><b>${esc(k.n)}</b><small>من البارحة ${nf(r.c)} · نزل ${nf(r.d)} · بدون بيع ${nf(r.u)} · الجرد ${r.real != null ? nf(r.real) : "—"}</small></div>
+  return `<div class="card pl-card"><div class="pl-head">تصفّر مادة كاملة: اليوم والبارحة واللي قبلها، والعدد يصير 0. لازم تختار السبب، وكل تصفير ينسجل بسجل الأمان.</div>
+    ${KITEMS.map(k => { const r = meatDay(d, k.id), rs = COOK[d]?.[k.id]?.reset; return `<div class="pl-row"><div><b>${esc(k.n)}</b><small>العدد هسه ${nf(Math.max(0, r.left))} · من البارحة ${nf(r.c)} · نزل ${nf(r.d)}${rs ? ` · انصفّر ${timeOf(rs.at)} (${esc(rs.reason)})` : ""}</small></div>
       <div class="pl-acts"><button class="btn btn-red btn-sm" data-zeropanel="${k.id}">تصفير</button></div></div>`; }).join("")}</div>`;
 }
 /* تصفير عدد مادة معيّنة */
 function zeroPanel(m){
-  const M = MEATS[m], d = dk(new Date()), y = prevDay(d), r = meatDay(d, m);
+  const M = MEATS[m], d = dk(new Date()), r = meatDay(d, m);
+  const reasons = ["بداية جديدة", "انرمى أو تالف", "غلط بالعد", "انطى للعمال"];
   $("printBtn").style.display = "none";
-  $("receipt").innerHTML = `<h3 style="margin:0 0 4px">تصفير ${esc(M.n)}</h3><p class="small" style="color:var(--muted);margin:0 0 12px">اختار شنو تريد تصفّر. الطلبات ما تتأثر.</p>
-    <div class="zp">
-      <button data-zero="carry" data-m="${m}"><b>صفّر الباقي من البارحة</b><small>هسه ${nf(r.c)} ${esc(M.p)}. إذا انرمى أو انطى، يصير 0</small></button>
-      <button data-zero="down" data-m="${m}"><b>صفّر تنزيل اليوم</b><small>هسه ${nf(r.d)} ${esc(M.p)}. يمسحه ويرجع يطلب العدد من جديد</small></button>
-      <button data-zero="used" data-m="${m}"><b>صفّر «بدون بيع» اليوم</b><small>هسه ${nf(r.u)} ${esc(M.p)}. يمسح أكل العمال والتالف المسجّل اليوم</small></button>
-      <button data-zero="count" data-m="${m}"><b>امسح جرد الليل</b><small>${r.real != null ? "المسجّل " + nf(r.real) : "ما مسجّل جرد"}. حتى تعيد العد</small></button>
-    </div>`;
+  $("receipt").innerHTML = `<h3 style="margin:0 0 4px">تصفير ${esc(M.n)}</h3>
+    <p class="small" style="color:var(--muted);margin:0 0 12px;line-height:1.8">يصفّر ${esc(M.n)} كله: اليوم والبارحة واللي قبلها. العدد يصير <b>0</b>، والكاشير يرجع يكتب عدد اليوم من جديد. الطلبات ما تتأثر.</p>
+    <div class="zr-now">العدد هسه: <b>${nf(Math.max(0, r.left))}</b> ${esc(M.p)}</div>
+    <div class="zr-h">ليش تصفّر؟</div>
+    <div class="zr-chips">${reasons.map((t, i) => `<button class="chip ${i === 0 ? "on" : ""}" data-zr="${esc(t)}">${esc(t)}</button>`).join("")}<button class="chip" data-zr="other">سبب آخر</button></div>
+    <input class="field" id="zrOther" placeholder="اكتب السبب" style="display:none;margin-top:8px;width:100%">
+    <button class="btn btn-red" data-zeroall="${m}" style="width:100%;margin-top:14px">صفّر ${esc(M.n)}</button>`;
   $("receiptOverlay").classList.add("show");
 }
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-zr]"); if(c){ c.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c)); const o = $("zrOther"); o.style.display = c.dataset.zr === "other" ? "block" : "none"; if(c.dataset.zr === "other") o.focus(); return; }
+  const z = e.target.closest("[data-zeroall]"); if(!z) return;
+  if(ROLE !== "owner") return toast("التصفير للمالك بس");
+  const m = z.dataset.zeroall, M = MEATS[m], sel = document.querySelector("[data-zr].on")?.dataset.zr;
+  const reason = sel === "other" ? $("zrOther").value.trim() : sel;
+  if(!reason) return toast("اكتب السبب");
+  if(!confirm(`تصفير ${M.n} كله؟ العدد يصير 0.`)) return;
+  const d = dk(new Date()), y = prevDay(d), y2 = prevDay(y), before = meatDay(d, m);
+  /* نبدّل سجلات البارحة واللي قبلها بسجل فارغ (مو حذف)، حتى المزامنة ما ترجّع القديم من جهاز ثاني */
+  [y2, y].forEach(day => { (COOK[day] ||= {})[m] = { at: Date.now(), keep: false, wiped: true }; });
+  const t = cookRec(d, m); delete t.down; delete t.left; t.used = []; t.keep = true; t.reset = { at: new Date().toISOString(), reason }; t.soldBase = sold(d, m);
+  secLog("تصفير " + M.n + " كامل", `كان ${nf(Math.max(0, before.left))} ← 0 · السبب: ${reason}`);
+  saveInv(); renderStockStrip(); $("receiptOverlay").classList.remove("show");
+  sessionStorage.removeItem("bawabat.sodLater");
+  if(location.hash.slice(1) === "backup") renderBackup(); toast(`انصفّر ${M.n}`);
+});
 document.addEventListener("click", e => {
   const zb = e.target.closest("[data-zeropanel]"); if(zb) return zeroPanel(zb.dataset.zeropanel);
   const b = e.target.closest("[data-zero]"); if(!b) return;
