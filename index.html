@@ -479,8 +479,9 @@ main{overflow-x:hidden}
 .del-fields{display:none;padding:10px 18px 0;grid-template-columns:1fr 1fr;gap:8px}
 .del-fields.show{display:grid}
 .del-fields .full{grid-column:1/-1}
-.area-lbl{font-size:12px;color:var(--muted);margin-bottom:-2px}
-.area-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:132px;overflow:auto}
+.area-btn{width:100%;height:100%;min-height:40px;display:flex;align-items:center;gap:6px;border:1.5px dashed var(--line);background:var(--card);border-radius:12px;padding:6px 10px;white-space:nowrap;overflow:hidden;font:inherit;font-size:13.5px;color:var(--muted);cursor:pointer}
+.area-btn span{flex:1;text-align:right}.area-btn b{font-size:12px;color:var(--red);font-weight:600}
+.area-btn.set{border-style:solid;border-color:var(--red);background:#fff6f1;color:var(--ink);font-weight:600}.area-btn.set svg{color:var(--red)}
 .ac{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer}
 .ac.on{background:var(--red);border-color:var(--red);color:var(--cream);font-weight:600}
 .ac.add{border-style:dashed;color:var(--red)}
@@ -1075,10 +1076,9 @@ body[data-urole="shift"] .stock-strip{pointer-events:none}
           </div>
           <div class="del-fields" id="delFields">
             <input type="hidden" id="dPhone">
-            <select class="field full" id="dDriver"></select>
+            <select class="field" id="dDriver"></select>
             <input type="hidden" id="dArea">
-            <div class="full area-lbl">المنطقة</div>
-            <div class="full area-chips" id="dAreaChips"></div>
+            <div id="dAreaChips"></div>
             <div id="dPhoneHint" class="full" hidden></div>
           </div>
           <div class="lines" id="lines"></div>
@@ -3248,18 +3248,18 @@ function areaGroups(){
   const extra = [...new Set([...(store.get("areas", []) || []), ...Object.keys(areaUse())])].filter(a => !known.has(areaKey(a)));
   return [...NAJAF_AREAS, ...(extra.length ? [["مناطق مضافة", extra]] : [])];
 }
+/* بالسلة: زر واحد صغير بيه المنطقة المختارة، وكل الاختيار بنافذة. حتى ما تزاحم الأصناف */
 function fillAreas(){
-  const box = $("dAreaChips"); if(!box) return; const cur = $("dArea").value, use = areaUse();
-  const top = Object.entries(use).sort((a,b) => b[1] - a[1]).map(([a]) => a).filter(a => a !== cur).slice(0, cur ? 5 : 6);
-  box.innerHTML = (cur ? `<button type="button" class="ac on" data-area="${esc(cur)}">${esc(cur)}</button>` : "")
-    + top.map(a => `<button type="button" class="ac" data-area="${esc(a)}">${esc(a)}</button>`).join("")
-    + `<button type="button" class="ac all" data-area-all="1">كل المناطق</button>`
-    + `<button type="button" class="ac add" data-area-add="1">+ منطقة</button>`;
+  const box = $("dAreaChips"); if(!box) return; const cur = $("dArea").value;
+  box.innerHTML = `<button type="button" class="area-btn ${cur ? "set" : ""}" data-area-all="1">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+    <span>${cur ? esc(cur) : "اختار المنطقة"}</span><b>${cur ? "تغيير" : "▾"}</b></button>`;
 }
 function openAreas(q){
   $("printBtn").style.display = "none";
   const cur = $("dArea").value, k = areaKey(q || "");
-  const groups = areaGroups().map(([g, l]) => [g, l.filter(a => !k || areaKey(a).includes(k))]).filter(([, l]) => l.length);
+  const top = Object.entries(areaUse()).sort((a,b) => b[1] - a[1]).map(([a]) => a).slice(0, 8);
+  const groups = [...(k ? [] : [["الأكثر طلب", top]]), ...areaGroups()].map(([g, l]) => [g, l.filter(a => !k || areaKey(a).includes(k))]).filter(([, l]) => l.length);
   const exact = k && groups.some(([, l]) => l.some(a => areaKey(a) === k));
   const custom = new Set(store.get("areas", []) || []);
   const body = groups.map(([g, l]) => `<div class="ap-g">${esc(g)}</div><div class="ap-l">${l.map(a => `<button type="button" class="ac ${a === cur ? "on" : ""}" data-area-pick="${esc(a)}">${esc(a)}${custom.has(a) ? `<i class="ac-x" data-area-del="${esc(a)}" title="حذف">×</i>` : ""}</button>`).join("")}</div>`).join("")
