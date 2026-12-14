@@ -2649,7 +2649,7 @@ let pUnit = null;
 let SUPS = store.get("suppliers2", []);
 let SPAYS = store.get("supPays2", []);
 const savePur = () => { store.set("purItems", PITEMS); store.set("purchases", PURS); store.set("suppliers2", SUPS); store.set("supPays2", SPAYS); };
-let purTab = "new", pItem = null, pSup = "", pPay = "نقد", pMonth = null;
+let purTab = "new", pItem = null, pSup = "", pPay = "نقد", pMonth = null, pBy = "";
 const lastPur = name => PURS.filter(x => x.item === name).slice(-1)[0];
 const supDebt = n => PURS.filter(x => x.supplier === n && x.pay === "دين").reduce((s,x) => s + x.total, 0) - SPAYS.filter(x => x.supplier === n).reduce((s,x) => s + x.amount, 0);
 
@@ -2680,6 +2680,9 @@ function renderPurchases(){
               <button class="chip" data-pu="newSup">+ مورد</button></div></div>
           <div><span class="fs">من أين دفعت؟</span>
             <div class="seg" style="max-width:none;margin-top:6px">${[["نقد","من الدخل"],["جيبي","من جيبي"],["دين","بالدين"]].map(([p,t]) => `<button data-pu="pay" data-v="${p}" class="${pPay === p ? "active" : ""}">${t}</button>`).join("")}</div></div>
+          ${pPay === "نقد" ? `<div><span class="fs">منو اشتراها؟</span>
+            <div class="chips-row" style="margin-top:6px"><button class="chip ${!pBy ? "on" : ""}" data-pu="by" data-v="">الكاشير</button>${EMPS.filter(e => e.active !== false && e.role !== "كاشير").sort((a,b) => (b.role === "دلفري") - (a.role === "دلفري")).map(e => `<button class="chip ${e.id === pBy ? "on" : ""}" data-pu="by" data-v="${e.id}">${esc(e.name)}</button>`).join("")}</div>
+            <small style="color:var(--muted);display:block;margin-top:6px;font-size:12px">إذا أخذ فلوس من الدخل وبعده ما رجع بالأغراض، سجّلها من «العمال والدخل» ← «أخذ فلوس يشتري بيها».</small></div>` : ""}
           <button class="btn btn-red" data-pu="add">تسجيل الشراء</button>
         </div></div>
       <div class="card"><div class="card-title"><strong>مشتريات اليوم</strong><b>${money(todayList.reduce((s,x) => s + x.total, 0))} د.ع</b></div>
@@ -2823,7 +2826,8 @@ document.addEventListener("click", e => {
     case "adj": { $("puUnitPrice").value = Math.max(0, toNum($("puUnitPrice").value) + +b.dataset.v); updPuHint(); break; }
     case "sup": pSup = b.dataset.v; b.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); break;
     case "newSup": askName("مورد جديد", "مثلاً: مجزرة النجف", n => { if(!SUPS.includes(n)) SUPS.push(n); pSup = n; savePur(); renderPurchases(); }); break;
-    case "pay": pPay = b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); break;
+    case "pay": pPay = b.dataset.v; if(pPay !== "نقد") pBy = ""; renderPurchases(); break;
+    case "by": pBy = b.dataset.v; b.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); break;
     case "add": {
       if(isMealTxt(pItem)){ const amt = toNum($("puTotal").value); if(!amt) return toast("اكتب المبلغ");
         EXPS.push({ id:mkId("x"), day: dk(new Date()), time: new Date().toISOString(), cat: MEAL_CAT, amount: amt, note: "", src: pPay === "جيبي" ? "جيبي" : "قاصة", eaters: EMPS.filter(e => e.active !== false && attOf(e.id, dk(new Date()))).map(e => e.id) });
@@ -2838,8 +2842,8 @@ document.addEventListener("click", e => {
       const unit = TR ? (it0.unit && it0.unit !== c0.piece ? it0.unit : c0.piece) : "";
       if(TR && !qty) return toast("اكتب العدد"); if(!total) return toast("اكتب المبلغ");
       if(pPay === "دين" && !pSup) return toast("اختر المورد ليُسجَّل الدين عليه");
-      PURS.push({ id:"p" + Date.now().toString(36), day: dk(new Date()), time: new Date().toISOString(), item: pItem, qty, unit, total, supplier: pSup, pay: pPay });
-      savePur(); toast(`تم تسجيل: ${pItem} · ${money(total)}`); pPay = "نقد"; renderPurchases(); break; }
+      PURS.push({ id:"p" + Date.now().toString(36), day: dk(new Date()), time: new Date().toISOString(), item: pItem, qty, unit, total, supplier: pSup, pay: pPay, ...(pPay === "نقد" && pBy ? { by: pBy } : {}) });
+      savePur(); toast(`تم تسجيل: ${pItem} · ${money(total)}${pPay === "نقد" && pBy ? " · جابها " + byName(pBy) : ""}`); pPay = "نقد"; pBy = ""; renderPurchases(); break; }
     case "del": if(!confirm("هل تريد حذف هذه الفاتورة؟")) return; PURS = PURS.filter(x => x.id !== b.dataset.id); savePur(); renderPurchases(); break;
     case "paySup": { const n = b.dataset.v, d = supDebt(n); const v = toNum(prompt(`كم سدّدت لـ ${n}؟ (الدين ${d})`, d) || ""); if(!v) return;
       SPAYS.push({ id:"s" + Date.now().toString(36), day: dk(new Date()), time: new Date().toISOString(), supplier: n, amount: Math.min(v, d) }); savePur(); toast("تم تسجيل التسديد"); renderPurchases(); break; }
@@ -4379,9 +4383,8 @@ function renderSpend(){
   let body = "";
   if(spendTab === "new"){
     let form = "";
+    if(spendKind === "meal"){ spendKind = "exp"; expType = MEAL_CAT; }
     if(spendKind === "wk"){ form = wkForm(); }
-    else if(spendKind === "meal"){ spendKind = "exp"; expType = MEAL_CAT; }
-    if(spendKind === "wk" || spendKind === "pur"){}
     else if(spendKind === "pur"){ purTab = "new"; const tmp = document.createElement("div"); tmp.innerHTML = grab(_renderPur, "p-purchases"); form = tmp.querySelector(".two > .card")?.outerHTML || ""; }
     else { expTab = "today"; const tmp = document.createElement("div"); tmp.innerHTML = grab(_renderExp, "p-expenses"); form = tmp.querySelector(".two > .card")?.outerHTML || ""; }
     /* اليوم: كل اللي طلع من مواد ومصاريف بقائمة وحدة */
