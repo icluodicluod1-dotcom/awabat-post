@@ -716,6 +716,9 @@ body[data-urole="shift"] .stock-strip{pointer-events:none}
 .sform .chips-row,.sform .stepper,.sform .seg{margin-top:8px!important}
 .ed-grid{display:grid;gap:10px}
 .kind-pick{grid-template-columns:repeat(4,1fr)}
+.sz-keep{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px;line-height:1.7;cursor:pointer}.sz-keep input{margin-top:5px;accent-color:var(--red)}
+.sz-list{display:grid;gap:6px}.sz-row{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer}
+.sz-row input{accent-color:var(--red);width:18px;height:18px}.sz-row span{flex:1;font-weight:600}.sz-row b{font-size:13px}
 .ml-sub{display:block;color:var(--muted);font-size:12px;margin:-2px 0 6px}
 .ml-k{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;display:grid;gap:8px}
 .ml-kh{display:flex;justify-content:space-between;align-items:baseline}.ml-kh small{color:var(--muted);font-size:12px}
@@ -2027,7 +2030,7 @@ document.addEventListener("click", e => {
 });
 function updPbHint(box){ const w = toNum(box.querySelector('[id$="Week"]').value), wd = +(box.querySelector("[data-wdset].on")?.dataset.wdset || 7); box.querySelector(".pb-hint").textContent = pbHint(w, wd); }
 document.addEventListener("input", e => { if(e.target.id && /Week$/.test(e.target.id)){ const box = e.target.closest(".pb"); if(box) updPbHint(box); } });
-const KIND = { wage:["يومية",1], bonus:["مكافأة",1], pay:["استلم",-1], advance:["سلفة",-1], deduct:["خصم",-1], back:["رجّع للدخل",1] };
+const KIND = { wage:["يومية",1], bonus:["مكافأة",1], pay:["استلم",-1], advance:["سلفة",-1], deduct:["خصم",-1], back:["رجّع للدخل",1], zin:["تصفير الحساب",1], zout:["تصفير الحساب",-1] };
 const REASONS = {
   advance:["سلفة عادية","علاج","ظرف عائلي","إيجار","أخرى"],
   bonus:["عمل إضافي","يوم مزدحم","عيدية","تشجيع","أخرى"],
@@ -2220,7 +2223,8 @@ function renderStaff(){
         <div class="no">${esc(e.name.slice(0,1))}</div>
         <div class="grow"><strong>${esc(e.name)}</strong><small>${e.role} · ${payTxt(e)}${e.active === false ? " · موقوف" : ""}</small></div>
         <div class="amt">${balText(balance(e.id))}</div></div>`).join("") : emptyBox("لا يوجد عمال", "")}</div>
-      <p style="color:var(--muted);font-size:12px">اضغط على العامل لعرض كشف حسابه.</p>`;
+      <p style="color:var(--muted);font-size:12px">اضغط على العامل لعرض كشف حسابه.</p>
+      ${ROLE === "owner" ? `<button class="btn btn-ghost btn-sm" data-szpanel="1">تصفير حسابات العمال</button>` : ""}`;
   } else {
     body = `<div class="card" style="max-width:560px"><div class="card-title"><strong>عامل جديد</strong></div>
       <div style="padding:16px 18px;display:grid;gap:10px">
@@ -3646,6 +3650,7 @@ function renderBackup(){
     <div class="sec-title"><h3>سجل الأمان</h3><span class="rule"></span></div>${secLogHTML()}
     <div class="sec-title"><h3>حسابات خاصة للشفت</h3><span class="rule"></span></div>${shiftUsersHTML()}
     <div class="sec-title"><h3>تصفير المواد</h3><span class="rule"></span></div>${zeroItemsHTML()}
+    <div class="sec-title"><h3>تصفير حسابات العمال</h3><span class="rule"></span></div>${staffZeroHTML()}
     <div class="sec-title"><h3>التصفير</h3><span class="rule"></span></div>
     <div class="card" style="padding:14px 18px">
       <div style="font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:12px">يحذف الطلبات والمشتريات والمصاريف وحسابات العمال والمخزون والمطابقة للفترة التي تختارها. يتطلب <b style="color:var(--ink)">رقم المالك</b>، وقبل الحذف تُنزَّل نسخة احتياطية تلقائياً لتتمكن من استرجاعها. المنيو والموظفون والموردون لا يُحذفون.</div>
@@ -5087,6 +5092,72 @@ function zeroItemsHTML(){
     ${KITEMS.map(k => { const r = meatDay(d, k.id), rs = COOK[d]?.[k.id]?.reset; return `<div class="pl-row"><div><b>${esc(k.n)}</b><small>العدد هسه ${nf(Math.max(0, r.left))} · من البارحة ${nf(r.c)} · نزل ${nf(r.d)}${rs ? ` · انصفّر ${timeOf(rs.at)} (${esc(rs.reason)})` : ""}</small></div>
       <div class="pl-acts"><button class="btn btn-red btn-sm" data-zeropanel="${k.id}">تصفير</button></div></div>`; }).join("")}</div>`;
 }
+/* ---------- تصفير حسابات العمال (المالك بس) ---------- */
+const balTxt = b => Math.abs(b) < 1 ? "صافي" : b > 0 ? "إله " + money(b) : "عليه " + money(-b);
+function staffZeroHTML(){
+  const L = EMPS.map(e => ({ e, b: balance(e.id) }));
+  return `<div class="card pl-card"><div class="pl-head">تبدي حسابات العمال من جديد. تكدر تصفّر الأرصدة بس، أو تمسح السجل القديم كامل. لازم تختار السبب، وكل تصفير ينسجل بسجل الأمان.</div>
+    ${L.length ? L.map(x => `<div class="pl-row"><div><b>${esc(x.e.name)}</b><small>${esc(x.e.role)} · ${payTxt(x.e)}</small></div><div class="pl-acts"><b style="color:${Math.abs(x.b) < 1 ? "var(--muted)" : x.b > 0 ? "#2e7d4f" : "#b3261e"}">${balTxt(x.b)}</b></div></div>`).join("")
+      : `<div class="pl-row"><small>ماكو عمال</small></div>`}
+    ${L.length ? `<div style="padding:12px 16px"><button class="btn btn-red" data-szpanel="1" style="width:100%">تصفير حسابات العمال</button></div>` : ""}</div>`;
+}
+let szMode = "bal", szKeep = true, szSel = null;
+function staffZeroPanel(){
+  if(ROLE !== "owner") return toast("التصفير للمالك بس");
+  if(!szSel) szSel = EMPS.map(e => e.id);
+  const today = dk(new Date());
+  const reasons = ["بداية جديدة", "چان اكو غلط بالحساب", "تحاسبوا برّة النظام"];
+  $("printBtn").style.display = "none";
+  $("receipt").innerHTML = `<h3 style="margin:0 0 4px">تصفير حسابات العمال</h3>
+    <div class="zr-h">شنو تريد؟</div>
+    <div class="seg" style="max-width:none"><button data-sz="mode" data-v="bal" class="${szMode === "bal" ? "active" : ""}">صفّر الأرصدة بس</button><button data-sz="mode" data-v="all" class="${szMode === "all" ? "active" : ""}">امسح السجل كامل</button></div>
+    <p class="small" style="color:var(--muted);margin:8px 0 0;line-height:1.8">${szMode === "bal"
+      ? "كل عامل يصير حسابه <b>صافي</b>. السجل القديم يبقى للرجوع إله، والدخل والمطابقة ما يتأثرون."
+      : "تنمسح كل اليوميات والدفعات والسلف والخصومات والحضور القديمة، وكأن العمال بدوا من جديد. <b style='color:#b3261e'>انتبه:</b> الدفعات والسلف القديمة تنشال هم من حساب الدخل للأيام اللي فاتت."}</p>
+    <label class="sz-keep"><input type="checkbox" id="szKeep" ${szKeep ? "checked" : ""}> خلّي حساب اليوم يبقى (حضور ويومية اليوم)، والحساب الجديد يبدي من اليوم</label>
+    <div class="zr-h">العمال</div>
+    <div class="sz-list">${EMPS.map(e => { const b = szKeep ? balBefore(e.id, today) : balance(e.id);
+      return `<label class="sz-row"><input type="checkbox" data-sz="sel" data-v="${e.id}" ${szSel.includes(e.id) ? "checked" : ""}><span>${esc(e.name)}</span><b>${balTxt(b)}</b></label>`; }).join("")}</div>
+    <div class="zr-h">ليش تصفّر؟</div>
+    <div class="zr-chips">${reasons.map((t, i) => `<button class="chip ${i === 0 ? "on" : ""}" data-zr="${esc(t)}">${esc(t)}</button>`).join("")}<button class="chip" data-zr="other">سبب آخر</button></div>
+    <input class="field" id="zrOther" placeholder="اكتب السبب" style="display:none;margin-top:8px;width:100%">
+    <button class="btn btn-red" data-sz="go" style="width:100%;margin-top:14px">${szMode === "bal" ? "صفّر الأرصدة" : "امسح السجل وابدي من جديد"} · ${ar(szSel.length)} عامل</button>`;
+  $("receiptOverlay").classList.add("show");
+}
+document.addEventListener("change", e => {
+  if(e.target.id === "szKeep"){ szKeep = e.target.checked; return staffZeroPanel(); }
+  const c = e.target.closest('[data-sz="sel"]'); if(c){ const v = c.dataset.v; szSel = c.checked ? [...new Set([...szSel, v])] : szSel.filter(x => x !== v); staffZeroPanel(); }
+});
+document.addEventListener("click", e => {
+  if(e.target.closest("[data-szpanel]")){ szSel = null; szMode = "bal"; szKeep = true; return staffZeroPanel(); }
+  const b = e.target.closest("[data-sz]"); if(!b || b.dataset.sz === "sel") return;
+  if(b.dataset.sz === "mode"){ szMode = b.dataset.v; return staffZeroPanel(); }
+  if(b.dataset.sz !== "go") return;
+  if(ROLE !== "owner") return toast("التصفير للمالك بس");
+  const sel = document.querySelector("[data-zr].on")?.dataset.zr, reason = sel === "other" ? $("zrOther").value.trim() : sel;
+  if(!reason) return toast("اكتب السبب");
+  if(!szSel.length) return toast("اختار العمال");
+  const today = dk(new Date()), y = prevDay(today), now = new Date().toISOString(), emps = szSel.map(empById).filter(Boolean);
+  const names = emps.map(e => e.name).join("، ");
+  if(!confirm(szMode === "bal" ? `تصفير أرصدة ${emps.length} عامل؟\n${names}` : `مسح كل سجل ${emps.length} عامل والبدء من جديد؟\n${names}\n\nهذا ما يرجع.`)) return;
+  const det = [];
+  if(szMode === "bal"){
+    emps.forEach(e => { const day = szKeep ? y : today, b = szKeep ? balBefore(e.id, today) : balance(e.id);
+      if(Math.abs(b) < 1) return; addEntry(e.id, b > 0 ? "zout" : "zin", Math.abs(b), day, reason, now); det.push(`${e.name}: ${balTxt(b)}`); });
+  } else {
+    const ids = new Set(emps.map(e => e.id)), keep = x => szKeep && x.day === today;
+    emps.forEach(e => { const b = szKeep ? balBefore(e.id, today) : balance(e.id); det.push(`${e.name}: ${balTxt(b)}`); });
+    LEDGER = LEDGER.filter(x => !ids.has(x.empId) || keep(x));
+    Object.keys(ATT).forEach(d => { if(szKeep && d === today) return; ids.forEach(id => { if(ATT[d]) delete ATT[d][id]; }); });
+    Object.keys(ASKED).forEach(d => { if(szKeep && d === today) return; ids.forEach(id => { if(ASKED[d]) delete ASKED[d][id]; }); });
+    store.set("attAsked", ASKED);
+  }
+  saveStaff();
+  secLog(szMode === "bal" ? "تصفير أرصدة العمال" : "مسح سجل العمال كامل", `${det.join(" · ") || names}${szKeep ? " · حساب اليوم بقى" : ""} · السبب: ${reason}`);
+  $("receiptOverlay").classList.remove("show"); $("printBtn").style.display = "";
+  toast(szMode === "bal" ? "انصفّرت الأرصدة" : "انمسح السجل، الحساب يبدي من جديد");
+  if(location.hash.slice(1) === "backup") renderBackup(); if(location.hash.slice(1) === "staff") renderStaff();
+});
 /* تصفير عدد مادة معيّنة */
 function zeroPanel(m){
   const M = MEATS[m], d = dk(new Date()), r = meatDay(d, m);
