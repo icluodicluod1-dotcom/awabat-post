@@ -768,6 +768,9 @@ body[data-urole="shift"] .stock-strip{pointer-events:none}
 .att-seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
 .att-seg button.on{background:#2e7d4f;color:#fff}
 .att-seg button.off{background:#b3261e;color:#fff}
+.att-seg button.half{background:#b26a00;color:#fff}
+.cal-d.on.half{background:linear-gradient(135deg,#2e7d4f 50%,#e7f2ea 50%)!important}
+.notif-row .att-btns .att-half{border-color:#e8c77a;color:#8a5a00}
 .ec-state span{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
 .st-here{background:#e7f2ea;color:#2e7d4f}.st-away{background:#f8e6e2;color:#b3261e}.st-none{background:var(--cream-2);color:var(--muted)}
 .ec-shift{color:var(--muted);font-size:11.5px}
@@ -1961,7 +1964,8 @@ function editEmp(id){
     <label class="ed-row"><span>الاسم</span><input class="field" id="eeName" value="${esc(e.name)}"></label>
     <label class="ed-row"><span>الهاتف</span><input class="field" id="eePhone" inputmode="tel" value="${esc(e.phone || "")}"></label>
     <div class="ed-row"><span>الوظيفة</span><div class="chips-row">${ROLES.map(r => `<button class="chip ${r === e.role ? "on" : ""}" data-eerole="${esc(r)}">${esc(r)}</button>`).join("")}</div></div>
-    <label class="ed-row"><span>اليومية</span><input class="field" id="eeRate" inputmode="numeric" value="${e.rate}"></label></div>
+    <div class="ed-row"><span>الحساب</span>${payBlock("ee", e)}</div></div>
+    <p style="color:var(--muted);font-size:12px;margin:8px 0 0">تغيير الحساب يمشي من اليوم وطالع، والأيام اللي فاتت تبقى مثل ما انحسبت.</p>
     <div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-red" style="flex:1" data-eesave="${id}">حفظ</button>
       <button class="btn btn-ghost" data-pickroles="1">تعديل الوظائف</button></div>`;
   $("receiptOverlay").classList.add("show");
@@ -1970,19 +1974,51 @@ document.addEventListener("click", e => {
   const r = e.target.closest("[data-eerole]"); if(r){ r.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === r)); return; }
   if(e.target.closest("[data-pickroles]")) return manageRoles();
   const sv = e.target.closest("[data-eesave]"); if(!sv) return;
-  const emp = empById(sv.dataset.eesave), name = $("eeName").value.trim(), rate = toNum($("eeRate").value);
-  if(!name) return toast("اكتب الاسم"); if(EMPS.some(x => x.id !== emp.id && x.name === name)) return toast("اكو عامل بنفس الاسم");
-  const old = emp.name;
-  if(name !== old){
-    ORDERS.forEach(o => { if(o.driver === old) o.driver = name; if(o.cashier === old) o.cashier = name; }); store.set("orders", ORDERS);
-    if(DINFO[old]){ DINFO[name] = DINFO[old]; delete DINFO[old]; } Object.values(DHAND).forEach(d => { if(d && d[old]){ d[name] = d[old]; delete d[old]; } }); saveDrv();
-    const dl = store.get("drivers", []); if(dl.includes(old)) store.set("drivers", dl.map(n => n === old ? name : n));
-    Object.values(RECON).forEach(x => { if(x.who === old) x.who = name; }); store.set("recon", RECON);
-    if(WHO === old) setWho(name);
-  }
-  emp.name = name; emp.phone = $("eePhone").value.trim(); emp.role = document.querySelector("[data-eerole].on")?.dataset.eerole || emp.role; if(rate) emp.rate = rate;
+  const emp = empById(sv.dataset.eesave), name = $("eeName").value.trim();
+  if(!name) return toast("اكتب الاسم");
+  const other = empByName(name, emp.id);
+  if(other){
+    if(!confirm(`«${other.name}» موجود بالقائمة.\nإذا هو نفس الشخص، أدمج الحسابين بحساب واحد؟\nكل اليوميات والدفعات والسلف والحضور تنتقل لـ «${other.name}»، واليوم المكرر ينحسب مرة وحدة.`)) return;
+    mergeEmp(emp.id, other.id); $("receiptOverlay").classList.remove("show"); toast("انضموا بحساب واحد"); renderStaff(); return empStatement(other.id); }
+  const pay = readPay("ee"); if(typeof pay === "string") return toast(pay);
+  const old = emp.name; renameRefs(old, name);
+  const before = payTxt(emp);
+  emp.name = name; emp.phone = $("eePhone").value.trim(); emp.role = document.querySelector("[data-eerole].on")?.dataset.eerole || emp.role; Object.assign(emp, pay);
+  if(before !== payTxt(emp)) secLog("تغيير حساب عامل", `${emp.name}: ${before} ← ${payTxt(emp)}`);
   saveStaff(); toast("تم الحفظ"); renderStaff(); empStatement(emp.id);
 });
+/* اختيار طريقة الحساب: يومية أو أسبوعية */
+function payBlock(p, e){ e ||= {}; const wk = isWeekly(e), wd = e.wdays || 7, pd = payDayOf(e);
+  return `<div class="pb" data-pb="${p}" style="flex:1">
+    <div class="seg" style="max-width:none"><button type="button" data-ptype="day" class="${wk ? "" : "active"}">يومية</button><button type="button" data-ptype="week" class="${wk ? "active" : ""}">أسبوعية</button></div>
+    <div class="pb-day" style="margin-top:8px;${wk ? "display:none" : ""}"><div class="chips-row">${[15000,20000,25000,30000,35000].map(v => `<button type="button" class="chip ${!wk && e.rate === v ? "on" : ""}" data-fill="${p}Rate" data-v="${v}">${money(v)}</button>`).join("")}</div>
+      <input class="field" id="${p}Rate" placeholder="أو اكتب اليومية" inputmode="numeric" value="${!wk && e.rate ? e.rate : ""}" style="margin-top:6px"></div>
+    <div class="pb-week" style="margin-top:8px;${wk ? "" : "display:none"}">
+      <input class="field" id="${p}Week" placeholder="الراتب الأسبوعي" inputmode="numeric" value="${wk && e.week ? e.week : ""}">
+      <small style="color:var(--muted);display:block;margin-top:8px">كم يوم يداوم بالأسبوع؟</small>
+      <div class="chips-row" style="margin-top:4px">${[5,6,7].map(n => `<button type="button" class="chip ${n === wd ? "on" : ""}" data-wdset="${n}">${ar(n)} أيام</button>`).join("")}</div>
+      <small style="color:var(--muted);display:block;margin-top:8px">يوم القبض</small>
+      <div class="chips-row" style="margin-top:4px">${[6,0,1,2,3,4,5].map(n => `<button type="button" class="chip ${n === pd ? "on" : ""}" data-pdset="${n}">${WD[n]}</button>`).join("")}</div>
+      <div class="pb-hint" style="margin-top:8px;font-size:13px;color:var(--muted)">${wk ? pbHint(e.week, wd) : ""}</div></div></div>`;
+}
+const pbHint = (w, wd) => w ? `يومه ${money(Math.round(w / wd))} · نص الدوام ${money(Math.round(w / wd / 2))} · الغياب ينخصم منه` : "";
+function readPay(p){
+  const box = document.querySelector(`[data-pb="${p}"]`); if(!box) return {};
+  const wk = box.querySelector('[data-ptype="week"]').classList.contains("active");
+  if(!wk){ const rate = toNum($(p + "Rate").value); if(!rate) return "اكتب اليومية"; return { payType:"day", rate }; }
+  const week = toNum($(p + "Week").value); if(!week) return "اكتب الراتب الأسبوعي";
+  const wdays = +(box.querySelector("[data-wdset].on")?.dataset.wdset || 7), payDay = +(box.querySelector("[data-pdset].on")?.dataset.pdset ?? 4);
+  return { payType:"week", week, wdays, payDay, rate: Math.round(week / wdays) };
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-ptype]"); if(t){ const box = t.closest(".pb");
+    box.querySelectorAll("[data-ptype]").forEach(x => x.classList.toggle("active", x === t));
+    box.querySelector(".pb-day").style.display = t.dataset.ptype === "day" ? "" : "none"; box.querySelector(".pb-week").style.display = t.dataset.ptype === "week" ? "" : "none"; return; }
+  const c = e.target.closest("[data-wdset],[data-pdset]"); if(c){ c.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c));
+    const box = c.closest(".pb"); if(box) updPbHint(box); }
+});
+function updPbHint(box){ const w = toNum(box.querySelector('[id$="Week"]').value), wd = +(box.querySelector("[data-wdset].on")?.dataset.wdset || 7); box.querySelector(".pb-hint").textContent = pbHint(w, wd); }
+document.addEventListener("input", e => { if(e.target.id && /Week$/.test(e.target.id)){ const box = e.target.closest(".pb"); if(box) updPbHint(box); } });
 const KIND = { wage:["يومية",1], bonus:["مكافأة",1], pay:["استلم",-1], advance:["سلفة",-1], deduct:["خصم",-1], back:["رجّع للدخل",1] };
 const REASONS = {
   advance:["سلفة عادية","علاج","ظرف عائلي","إيجار","أخرى"],
@@ -2002,13 +2038,30 @@ const balUpTo = (id, day) => sumBal(LEDGER.filter(x => x.empId === id && x.day <
 const dayOf = (id, day, kind) => LEDGER.filter(x => x.empId === id && x.day === day && x.kind === kind).reduce((s,x) => s + x.amount, 0);
 const balText = b => b === 0 ? `<span style="color:var(--muted)">صافي ✓</span>` : b > 0 ? `<b style="color:#2e7d4f">له عند المطعم ${money(b)}</b>` : `<b style="color:#b3261e">عليه للمطعم ${money(-b)}</b>`;
 function addEntry(empId, kind, amount, day, note, time){
+  /* ضغطة مكررة بالغلط: نفس العامل ونفس النوع ونفس المبلغ خلال 8 ثواني ما تنحسب مرتين */
+  if(kind !== "wage" && !time && LEDGER.some(x => x.empId === empId && x.kind === kind && x.amount === amount && x.day === (day || dk(new Date())) && Date.now() - new Date(x.time).getTime() < 8000)) return false;
   LEDGER.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,5), empId, kind, amount, day: day || dk(new Date()), time: time || new Date().toISOString(), note: note || "" });
 }
 const hasWage = (id, day) => LEDGER.some(x => x.empId === id && x.kind === "wage" && x.day === day);
-function setPresent(e, day, on){
+/* الحضور: true = دوام كامل، 0.5 = نص دوام (نص يومية) */
+const attV = v => v === 0.5 ? 0.5 : v ? 1 : 0;
+const attOf = (id, day) => attV((ATT[day] || {})[id]);
+const attDays = (id, pred) => Object.keys(ATT).filter(d => !pred || pred(d)).reduce((s,d) => s + attV((ATT[d] || {})[id]), 0);
+/* طريقة الحساب: يومية أو أسبوعية. الأسبوعي: راتب الأسبوع ÷ أيام الدوام = يومه، وينحسب بس على الأيام اللي حضرها */
+const isWeekly = e => !!e && e.payType === "week";
+const WD = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const payDayOf = e => e.payDay ?? 4;
+const payTxt = e => isWeekly(e) ? `أسبوعي ${money(e.week)} · يومه ${money(e.rate)} · يقبض ${WD[payDayOf(e)]}` : `يومية ${money(e.rate)}`;
+const isPayDay = (e, day) => !isWeekly(e) || new Date(day + "T12:00").getDay() === payDayOf(e);
+const wageAmt = (e, part) => Math.round((e.rate || 0) * (part === 0.5 ? 0.5 : 1));
+function setPresent(e, day, on, part){
   ATT[day] ||= {};
-  /* اليومية تنحسب مرة وحدة باليوم مهما انضغط الزر أو تكرر السؤال */
-  if(on){ ATT[day][e.id] = true; if(!hasWage(e.id, day)) addEntry(e.id, "wage", e.rate, day, "يومية"); }
+  /* اليومية تنحسب مرة وحدة باليوم مهما انضغط الزر أو تكرر السؤال. تغيير كامل/نص يعدّل نفس القيد */
+  if(on){ part = part === 0.5 ? 0.5 : 1; ATT[day][e.id] = part === 0.5 ? 0.5 : true;
+    const amt = wageAmt(e, part), note = part === 0.5 ? "نص يومية" : "يومية";
+    const ws = LEDGER.filter(x => x.empId === e.id && x.kind === "wage" && x.day === day);
+    if(!ws.length) addEntry(e.id, "wage", amt, day, note);
+    else { ws[0].amount = amt; ws[0].note = note; if(ws.length > 1){ const keep = ws[0].id; LEDGER = LEDGER.filter(x => !(x.empId === e.id && x.kind === "wage" && x.day === day && x.id !== keep)); } } }
   else { delete ATT[day][e.id]; LEDGER = LEDGER.filter(x => !(x.empId === e.id && x.kind === "wage" && x.day === day)); }
 }
 /* تنظيف: إذا انحسبت يومية العامل أكثر من مرة بنفس اليوم نخلي وحدة بس */
@@ -2016,10 +2069,54 @@ function fixWages(){
   const seen = new Set(), sorted = LEDGER.filter(x => x.kind === "wage").sort((a,b) => (a.time || "") < (b.time || "") ? -1 : (a.time || "") > (b.time || "") ? 1 : (a.id < b.id ? -1 : 1));
   const drop = new Set(); let attFix = false;
   sorted.forEach(x => { const k = x.empId + "|" + x.day; if(seen.has(k)) drop.add(x.id); else seen.add(k);
-    if(!(ATT[x.day] || {})[x.empId]){ (ATT[x.day] ||= {})[x.empId] = true; attFix = true; } });
+    if(!(ATT[x.day] || {})[x.empId]){ (ATT[x.day] ||= {})[x.empId] = x.note === "نص يومية" ? 0.5 : true; attFix = true; } });
   if(drop.size){ LEDGER = LEDGER.filter(x => !drop.has(x.id)); }
   if(drop.size || attFix) saveStaff();
-  return drop.size;
+  return drop.size + fixCust();
+}
+/* تصحيح: خصم «نقص بفلوس السوگ» انحسب من جهاز ثاني والحساب الصح طلع مطابق، فيبقى خصم زايد على العامل. نشيله */
+function fixCust(){
+  if(typeof WCASH === "undefined" || !WCASH.length) return 0;
+  const tm = t => new Date(t).getTime();
+  const valid = (x, w) => w.empId === x.empId && w.settled && (x.custody ? x.custody === w.id : w.settled.time === x.time)
+    && (x.kind === "deduct" ? w.settled.diff >= 1 && w.settled.how === "emp" : w.settled.diff <= -1) && Math.abs(Math.abs(w.settled.diff) - x.amount) < 1;
+  const bad = LEDGER.filter(x => (x.kind === "deduct" && x.note === "نقص بفلوس السوگ") || (x.kind === "bonus" && x.note === "دفع من جيبه للمطعم"))
+    .filter(x => !WCASH.some(w => valid(x, w)) && WCASH.some(w => w.empId === x.empId && w.settled && Math.abs(tm(w.settled.time) - tm(x.time)) < 15 * 60e3));
+  if(!bad.length) return 0;
+  const ids = new Set(bad.map(x => x.id)); LEDGER = LEDGER.filter(x => !ids.has(x.id)); saveStaff();
+  bad.forEach(x => { try{ secLog("تصحيح تلقائي لحساب عامل", `${empById(x.empId)?.name || ""}: انشال ${KIND[x.kind][0]} ${money(x.amount)} مكرر من فلوس السوگ`); }catch(err){} });
+  return bad.length;
+}
+/* الأسماء: «أمير» و«امير» و«الأمير» نفس الشخص */
+const nameKey = s => String(s || "").replace(/ـ/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim()
+  .split(" ").map(w => w.replace(/^ال(?=..)/, "")).join(" ");
+const empByName = (n, exceptId) => EMPS.find(x => x.id !== exceptId && nameKey(x.name) === nameKey(n));
+const dupPairs = () => { const out = []; EMPS.forEach((a, i) => EMPS.slice(i + 1).forEach(b => { if(nameKey(a.name) === nameKey(b.name)) out.push([a, b]); })); return out; };
+function renameRefs(old, name){
+  if(!old || old === name) return;
+  ORDERS.forEach(o => { if(o.driver === old) o.driver = name; if(o.cashier === old) o.cashier = name; }); store.set("orders", ORDERS);
+  if(DINFO[old]){ if(!DINFO[name]) DINFO[name] = DINFO[old]; delete DINFO[old]; } Object.values(DHAND).forEach(d => { if(d && d[old]){ d[name] = { ...(d[name] || {}), amount: (d[name]?.amount || 0) + (d[old].amount || 0), time: d[old].time }; delete d[old]; } }); saveDrv();
+  const dl = store.get("drivers", []); if(dl.includes(old)) store.set("drivers", [...new Set(dl.map(n => n === old ? name : n))]);
+  Object.values(RECON).forEach(x => { if(x.who === old) x.who = name; }); store.set("recon", RECON);
+  if(WHO === old) setWho(name);
+}
+/* دمج عاملين بحساب واحد: كل اليوميات والدفعات والسلف والحضور تنتقل، واليوم المكرر ينحسب مرة وحدة */
+function mergeEmp(srcId, dstId){
+  const s = empById(srcId), d = empById(dstId); if(!s || !d || srcId === dstId) return;
+  const days = new Set();
+  LEDGER.forEach(x => { if(x.empId === srcId){ x.empId = dstId; if(x.kind === "wage") days.add(x.day); } });
+  Object.entries(ATT).forEach(([day, m]) => { if(m && srcId in m){ const v = Math.max(attV(m[srcId]), attV(m[dstId])); m[dstId] = v === 0.5 ? 0.5 : true; delete m[srcId]; days.add(day); } });
+  Object.values(ASKED).forEach(m => { if(m && srcId in m){ if(!(dstId in m) || m[srcId] === "here") m[dstId] = m[srcId]; delete m[srcId]; } });
+  WCASH.forEach(x => { if(x.empId === srcId) x.empId = dstId; }); PURS.forEach(x => { if(x.by === srcId) x.by = dstId; }); EXPS.forEach(x => { if(x.by === srcId) x.by = dstId; });
+  const su = store.get("shiftUsers", []); if(su.some(u => u.emp === srcId)){ su.forEach(u => { if(u.emp === srcId) u.emp = dstId; }); store.set("shiftUsers", su); }
+  renameRefs(s.name, d.name);
+  EMPS = EMPS.filter(x => x.id !== srcId);
+  /* اليوم اللي انحسب للاثنين: نخلي يومية وحدة حسب الحضور (كامل أو نص) */
+  days.forEach(day => { const ws = LEDGER.filter(x => x.empId === dstId && x.kind === "wage" && x.day === day);
+    if(ws.length > 1){
+      LEDGER = LEDGER.filter(x => !(x.empId === dstId && x.kind === "wage" && x.day === day)); setPresent(d, day, true, attOf(dstId, day) || 1); } });
+  saveStaff(); store.set("attAsked", ASKED); saveW(); savePur(); saveExp();
+  secLog("دمج عاملين", `${s.name} ← ${d.name}`);
 }
 
 /* الدوام: كل عامل إله وقت يجي ووقت يطلع. التسليم بأي وقت من اليوم */
@@ -2039,7 +2136,7 @@ function attQuestions(){
 const attRows = q => q.map(e => `<div class="notif-row att">
     <div class="notif-ic ic-att"><svg class="ico"><use href="#i-users"/></svg></div>
     <div class="notif-tx"><strong>هل حضر ${esc(e.name)} اليوم؟</strong><small>${esc(e.role)} · الدوام ${hm12(shiftOf(e).start)} – ${hm12(shiftOf(e).end)}</small></div>
-    <div class="att-btns"><button class="btn btn-red btn-sm" data-att="here" data-id="${e.id}">حضر</button><button class="btn btn-ghost btn-sm" data-att="away" data-id="${e.id}">لم يحضر</button></div></div>`).join("");
+    <div class="att-btns"><button class="btn btn-red btn-sm" data-att="here" data-id="${e.id}">دوام كامل</button><button class="btn btn-ghost btn-sm att-half" data-att="half" data-id="${e.id}">نص دوام</button><button class="btn btn-ghost btn-sm" data-att="away" data-id="${e.id}">لم يحضر</button></div></div>`).join("");
 const notifPanel = (title, n, body) => `<div class="notif"><div class="notif-h"><b>${title}</b><span class="cnt">${ar(n)}</span></div>${body}</div>`;
 function renderAttAsk(){
   const q = ROLE ? attQuestions() : [];
@@ -2050,8 +2147,9 @@ function renderAttAsk(){
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-att]"); if(!b) return;
   const day = dk(new Date()), emp = EMPS.find(x => x.id === b.dataset.id); if(!emp) return;
-  (ASKED[day] ||= {})[emp.id] = b.dataset.att; store.set("attAsked", ASKED);
-  if(b.dataset.att === "here"){ setPresent(emp, day, true); saveStaff(); toast(`${emp.name} حاضر ✓`); } else toast(`${emp.name} غائب اليوم`);
+  (ASKED[day] ||= {})[emp.id] = b.dataset.att === "away" ? "away" : "here"; store.set("attAsked", ASKED);
+  if(b.dataset.att === "here" || b.dataset.att === "half"){ const half = b.dataset.att === "half"; setPresent(emp, day, true, half ? 0.5 : 1); saveStaff();
+    toast(half ? `${emp.name} نص دوام · ${money(wageAmt(emp, 0.5))}` : `${emp.name} دوام كامل ✓`); } else toast(`${emp.name} غائب اليوم`);
   renderAttAsk(); if(location.hash.slice(1) === "staff") renderStaff();
 });
 setInterval(renderAttAsk, 30000);
@@ -2065,10 +2163,11 @@ function renderStaff(){
   let body = "";
   if(staffTab === "today"){
     const att = ATT[day] || {};
-    const rows = act.map(e => ({ e, here: !!att[e.id], before: balBefore(e.id, day), wage: dayOf(e.id, day, "wage"),
+    const rows = act.map(e => ({ e, here: !!att[e.id], part: attV(att[e.id]), wk: isWeekly(e), payNow: isPayDay(e, day), before: balBefore(e.id, day), wage: dayOf(e.id, day, "wage"),
       extra: dayOf(e.id, day, "bonus") - dayOf(e.id, day, "deduct") - dayOf(e.id, day, "advance"), paid: dayOf(e.id, day, "pay"), due: balUpTo(e.id, day) }));
-    const dueAll = rows.filter(r => r.due > 0).reduce((s,r) => s + r.due, 0);
-    const here = rows.filter(r => r.here), done = rows.filter(r => r.paid > 0 && r.due <= 0);
+    /* الأسبوعي ما يدخل بتسليم اليوم إلا بيوم قبضه */
+    const dueAll = rows.filter(r => r.due > 0 && r.payNow).reduce((s,r) => s + r.due, 0);
+    const here = rows.filter(r => r.here && r.payNow), done = rows.filter(r => r.paid > 0 && r.due <= 0);
     const payT = r => { const x = LEDGER.filter(l => l.empId === r.e.id && l.day === day && l.kind === "pay").slice(-1)[0]; return x?.time ? timeOf(x.time) : ""; };
     const allDone = here.length > 0 && here.every(r => r.paid > 0 && r.due <= 0);
     const canPay = canPayNow(day);
@@ -2080,36 +2179,38 @@ function renderStaff(){
       <div class="card handover ${allDone ? "ok" : ""}">
         ${allDone ? `<div class="ho-big">تم التسليم ✓</div><div class="ho-sub">كل العمال استلموا يومياتهم${done.length ? " · آخر تسليم " + payT(done[done.length - 1]) : ""}</div>`
           : `<div><div class="ho-t">تسليم اليوميات · بأي وقت</div>
-               <div class="ho-sub">الحاضرون ${ar(here.length)} · استلموا ${ar(done.length)} · باقي ${ar(rows.filter(r => r.due > 0).length)}</div></div>
+               <div class="ho-sub">الحاضرون ${ar(rows.filter(r => r.here).length)}${rows.some(r => r.part === 0.5) ? ` (منهم ${ar(rows.filter(r => r.part === 0.5).length)} نص دوام)` : ""} · استلموا ${ar(done.length)} · باقي ${ar(rows.filter(r => r.due > 0 && r.payNow).length)}</div></div>
              ${!canPay ? `<div class="ho-wait">${isToday ? "لا يوجد مبلغ للتسليم" : "التسليم يكون لليوم الحالي فقط"}</div>` : dueAll ? `<button class="btn ho-btn" data-st="payAll">سلّم الكل · ${money(dueAll)}</button>` : ""}`}
       </div>
       <div class="emp-grid">${rows.map(r => {
         const paidDone = r.paid > 0 && r.due <= 0;
-        const parts = [r.wage ? `يومية ${money(r.wage)}` : "", r.before > 0 ? `مؤجّل ${money(r.before)}` : "", r.before < 0 ? `سلفة سابقة −${money(-r.before)}` : "", r.extra ? `${r.extra > 0 ? "+" : "−"}${money(Math.abs(r.extra))}` : ""].filter(Boolean).join(" · ");
+        const parts = [r.wage ? `${r.part === 0.5 ? "نص يومية" : "يومية"} ${money(r.wage)}` : "", r.before > 0 ? `مؤجّل ${money(r.before)}` : "", r.before < 0 ? `سلفة سابقة −${money(-r.before)}` : "", r.extra ? `${r.extra > 0 ? "+" : "−"}${money(Math.abs(r.extra))}` : ""].filter(Boolean).join(" · ");
         return `<div class="card emp-card ${paidDone ? "done" : ""} ${!r.here && !r.due ? "off" : ""}">
-          <div class="ec-top"><div><strong>${esc(r.e.name)}</strong><small>${r.e.role}</small></div>
-            <div class="att-seg"><button data-st="setAtt" data-v="1" data-id="${r.e.id}" class="${r.here ? "on" : ""}">حاضر</button><button data-st="setAtt" data-v="0" data-id="${r.e.id}" class="${!r.here && (ASKED[day] || {})[r.e.id] === "away" ? "off" : ""}">غائب</button></div></div>
-          <div class="ec-state">${r.here ? `<span class="st-here">حاضر اليوم</span>` : (ASKED[day] || {})[r.e.id] === "away" ? `<span class="st-away">غائب اليوم</span>` : `<span class="st-none">لم يُسجَّل حضوره بعد</span>`}</div>
+          <div class="ec-top"><div><strong>${esc(r.e.name)}</strong><small>${r.e.role}${r.wk ? " · أسبوعي" : ""}</small></div>
+            <div class="att-seg"><button data-st="setAtt" data-v="1" data-id="${r.e.id}" class="${r.part === 1 ? "on" : ""}">كامل</button><button data-st="setAtt" data-v="0.5" data-id="${r.e.id}" class="${r.part === 0.5 ? "half" : ""}">نص</button><button data-st="setAtt" data-v="0" data-id="${r.e.id}" class="${!r.here && (ASKED[day] || {})[r.e.id] === "away" ? "off" : ""}">غائب</button></div></div>
+          <div class="ec-state">${r.here ? `<span class="st-here">${r.part === 0.5 ? "نص دوام اليوم" : "دوام كامل اليوم"}</span>` : (ASKED[day] || {})[r.e.id] === "away" ? `<span class="st-away">غائب اليوم</span>` : `<span class="st-none">لم يُسجَّل حضوره بعد</span>`}</div>
           <div class="ec-mid">${paidDone ? `<div class="ec-done">استلم ✓</div><small>استلم ${money(r.paid)}${payT(r) ? " الساعة " + payT(r) : ""}</small>`
+            : r.due > 0 && r.wk && !r.payNow ? `<div class="ec-due" style="color:var(--ink)">متجمّع له ${money(r.due)}</div><small>يقبض يوم ${WD[payDayOf(r.e)]}${parts ? " · " + parts : ""}</small>`
             : r.due > 0 ? `<div class="ec-due">المستحق له ${money(r.due)}</div><small><b style="color:#b26a00">لم يستلم بعد</b>${parts ? " · " + parts : ""}</small>`
             : r.due < 0 ? `<div class="ec-neg">عليه ${money(-r.due)}</div><small>سلفة تُخصم من اليومية القادمة</small>`
             : `<div class="ec-none">—</div><small>${r.here ? "لا يوجد حساب اليوم" : "غائب اليوم"}</small>`}</div>
           <small class="ec-shift">الدوام ${hm12(shiftOf(r.e).start)} – ${hm12(shiftOf(r.e).end)}</small>
-          <div class="ec-acts">${r.due > 0 ? (canPay ? `<button class="btn btn-red" data-st="payFull" data-id="${r.e.id}">سلّم</button>` : `<span class="ec-wait">يوم سابق</span>`) : ""}
+          <div class="ec-acts">${r.due > 0 ? (canPay ? `<button class="btn ${r.payNow ? "btn-red" : "btn-ghost"}" data-st="payFull" data-id="${r.e.id}">${r.wk ? (r.payNow ? "سلّم الأسبوع" : "سلّم قبل يومه") : "سلّم"}</button>` : `<span class="ec-wait">يوم سابق</span>`) : ""}
             <button class="btn btn-ghost btn-sm" data-st="form" data-id="${r.e.id}" data-k="${r.due > 0 ? "pay" : "advance"}">${r.due > 0 ? "جزء / سلفة / خصم" : "سلفة / مكافأة / خصم"}</button>
             ${r.paid > 0 ? `<button class="btn btn-ghost btn-sm" data-st="undoPay" data-id="${r.e.id}">تراجع عن التسليم</button>` : ""}</div>
         </div>`; }).join("")}</div>
       <div class="card" style="margin-top:12px;padding:12px 16px;font-size:12.5px;line-height:2;color:var(--muted)">
-        عند بدء دوام كل عامل يظهر للكاشير سؤال «هل حضر؟». التسليم مفتوح بأي وقت: اضغط «سلّم» للعامل اللي يريد يستلم، أو «سلّم الكل»، فتظهر «تم التسليم ✓». إذا لم يستلم العامل، يؤجَّل المبلغ إلى الغد ويُضاف إلى يوميته تلقائياً.</div>`
+        عند بدء دوام كل عامل يظهر للكاشير سؤال «هل حضر؟» (دوام كامل، نص دوام، لم يحضر). نص الدوام ينحسب نص يومية. العامل الأسبوعي يتجمّع حسابه ويقبض بيوم قبضه. التسليم مفتوح بأي وقت: اضغط «سلّم» للعامل اللي يريد يستلم، أو «سلّم الكل»، فتظهر «تم التسليم ✓». إذا لم يستلم العامل، يؤجَّل المبلغ إلى الغد ويُضاف إلى يوميته تلقائياً.</div>`
       : `<div class="card">${emptyBox("لا يوجد عمال بعد", "أضفهم من «عامل جديد»")}</div>`;
   } else if(staffTab === "accounts"){
-    const bals = EMPS.map(e => balance(e.id));
-    body = `<div class="kpis" style="grid-template-columns:1fr 1fr;margin-top:0">
+    const bals = EMPS.map(e => balance(e.id)), dups = dupPairs();
+    body = `${dups.map(([a, b]) => `<div class="card rc-warn" style="margin-bottom:12px"><b>«${esc(a.name)}» و«${esc(b.name)}» نفس الاسم.</b> إذا هم نفس الشخص ادمجهم حتى يصير حساب واحد وما تتكرر اليومية.
+        <div style="margin-top:8px"><button class="btn btn-red btn-sm" data-st="mergeDup" data-id="${b.id}" data-to="${a.id}">دمجهم بحساب واحد</button></div></div>`).join("")}<div class="kpis" style="grid-template-columns:1fr 1fr;margin-top:0">
         <div class="card kpi"><small>مستحقات العمال</small><strong>${money(bals.filter(b => b > 0).reduce((s,b) => s + b, 0))}</strong></div>
         <div class="card kpi"><small>على العمال (سلف)</small><strong>${money(-bals.filter(b => b < 0).reduce((s,b) => s + b, 0))}</strong></div></div>
       <div class="card" style="margin-top:14px">${EMPS.length ? EMPS.map(e => `<div class="list-row" data-st="open" data-id="${e.id}" style="cursor:pointer;${e.active === false ? "opacity:.5" : ""}">
         <div class="no">${esc(e.name.slice(0,1))}</div>
-        <div class="grow"><strong>${esc(e.name)}</strong><small>${e.role} · يومية ${money(e.rate)}${e.active === false ? " · موقوف" : ""}</small></div>
+        <div class="grow"><strong>${esc(e.name)}</strong><small>${e.role} · ${payTxt(e)}${e.active === false ? " · موقوف" : ""}</small></div>
         <div class="amt">${balText(balance(e.id))}</div></div>`).join("") : emptyBox("لا يوجد عمال", "")}</div>
       <p style="color:var(--muted);font-size:12px">اضغط على العامل لعرض كشف حسابه.</p>`;
   } else {
@@ -2119,8 +2220,7 @@ function renderStaff(){
         <input class="field" id="emPhone" placeholder="الهاتف (اختياري)" inputmode="tel">
         <div><small style="color:var(--muted)">الوظيفة</small><div class="seg" style="flex-wrap:wrap;border-radius:16px;max-width:none;margin-top:4px">${ROLES.map((r,i) => `<button data-role="${esc(r)}" class="${i === 0 ? "active" : ""}">${esc(r)}</button>`).join("")}</div>
           <div style="display:flex;gap:6px;margin-top:6px"><button class="chip" data-rl="add">+ وظيفة جديدة</button><button class="chip chip-tool" data-pickroles="1">تعديل الوظائف</button></div></div>
-        <div><small style="color:var(--muted)">اليومية</small><div class="chips-row" style="margin-top:4px">${[15000,20000,25000,30000,35000].map(v => `<button class="chip" data-fill="emRate" data-v="${v}">${money(v)}</button>`).join("")}</div></div>
-        <input class="field" id="emRate" placeholder="أو اكتب اليومية" inputmode="numeric">
+        <div><small style="color:var(--muted)">طريقة الحساب</small><div style="margin-top:4px">${payBlock("em", {})}</div></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <div><small style="color:var(--muted)">يبدأ الساعة</small><input type="time" class="field" id="emStart" value="10:30" style="margin-top:4px"></div>
           <div><small style="color:var(--muted)">ينتهي الساعة</small><input type="time" class="field" id="emEnd" value="22:00" style="margin-top:4px"></div></div>
@@ -2161,8 +2261,9 @@ function empStatement(id){
   const [yy, mm] = repMonth.split("-").map(Number), daysInM = new Date(yy, mm, 0).getDate();
   const lastDay = repMonth === today.slice(0,7) ? +today.slice(8) : daysInM;
   const presentDays = Object.keys(ATT).filter(d => d.slice(0,7) === repMonth && ATT[d][id]).sort();
+  const halfN = presentDays.filter(d => ATT[d][id] === 0.5).length;
   const absent = Math.max(0, lastDay - presentDays.length - (since.slice(0,7) === repMonth ? +since.slice(8) - 1 : 0));
-  const totalDays = Object.keys(ATT).filter(d => ATT[d][id]).length;
+  const totalDays = attDays(id);
   const months = [...new Set([today.slice(0,7), ...all.map(x => x.day.slice(0,7))])].sort().reverse().slice(0, 6);
   const deliveries = e.role === "دلفري" ? ORDERS.filter(o => o.driver === e.name && o.status !== "cancelled") : [];
   const mDel = deliveries.filter(o => dk(o.time).slice(0,7) === repMonth);
@@ -2173,7 +2274,7 @@ function empStatement(id){
   $("receipt").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
       <div><h3 style="margin:0 0 2px">${esc(e.name)}</h3>
-        <div style="color:var(--muted);font-size:12px;line-height:1.8">${e.role} · يومية ${money(e.rate)}${e.phone ? " · " + ltr(ar(esc(e.phone))) : ""}<br>يعمل معنا منذ ${ltr(ar(since.split("-").reverse().join("/")))} · ${ar(totalDays)} يوم دوام${e.active === false ? " · <b style='color:#b3261e'>موقوف</b>" : ""}</div></div>
+        <div style="color:var(--muted);font-size:12px;line-height:1.8">${e.role} · ${payTxt(e)}${e.phone ? " · " + ltr(ar(esc(e.phone))) : ""}<br>يعمل معنا منذ ${ltr(ar(since.split("-").reverse().join("/")))} · ${ar(totalDays)} يوم دوام${e.active === false ? " · <b style='color:#b3261e'>موقوف</b>" : ""}</div></div>
       <span class="no">${esc(e.name.slice(0,1))}</span></div>
     <div class="total-tag" style="margin:12px 0"><span>${b > 0 ? "له عند المطعم" : b < 0 ? "عليه للمطعم" : "الحساب"}</span><div><strong>${b ? money(Math.abs(b)) : "صافي ✓"}</strong>${b ? "<small>د.ع</small>" : ""}</div></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap" class="no-print">
@@ -2183,8 +2284,8 @@ function empStatement(id){
       <button class="btn btn-ghost btn-sm" data-st="stop" data-id="${id}">${e.active === false ? "إعادته للعمل" : "إيقاف"}</button>
       <button class="btn btn-ghost btn-sm emp-del" data-st="remove" data-id="${id}">حذف الموظف</button>
     </div>
-    <div style="display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap" class="no-print"><small style="color:var(--muted)">اليومية:</small>
-      ${[15000,20000,25000,30000,35000].map(v => `<button class="chip ${e.rate === v ? "on" : ""}" data-st="setRate" data-id="${id}" data-v="${v}" style="padding:5px 9px;font-size:12px">${money(v)}</button>`).join("")}</div>
+    ${isWeekly(e) ? "" : `<div style="display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap" class="no-print"><small style="color:var(--muted)">اليومية:</small>
+      ${[15000,20000,25000,30000,35000].map(v => `<button class="chip ${e.rate === v ? "on" : ""}" data-st="setRate" data-id="${id}" data-v="${v}" style="padding:5px 9px;font-size:12px">${money(v)}</button>`).join("")}</div>`}
     <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap" class="no-print"><small style="color:var(--muted)">الدوام: يبدأ</small>
       <input type="time" class="field" data-shift="start" data-id="${id}" value="${shiftOf(e).start}" style="width:auto;padding:5px 8px">
       <small style="color:var(--muted)">ينتهي</small>
@@ -2192,7 +2293,7 @@ function empStatement(id){
 
     <div class="rep-sec"><div class="rep-h"><b>تقرير ${monthName}</b>
       <select class="field" id="repMonthSel" data-emp="${id}" style="width:auto;padding:5px 10px">${months.map(m => `<option value="${m}" ${m === repMonth ? "selected" : ""}>${new Date(m + "-15").toLocaleDateString("ar-IQ-u-nu-latn",{month:"long",year:"numeric"})}</option>`).join("")}</select></div>
-      ${row("أيام الدوام", `${ar(presentDays.length)} يوم`)}
+      ${row("أيام الدوام", `${ar(presentDays.length - halfN)} كامل${halfN ? ` + ${ar(halfN)} نص` : ""}`)}
       ${row("أيام الغياب", `${ar(absent)} يوم`, absent ? "#b3261e" : "")}
       ${row("مجموع اليوميات", money(sumK(mList, "wage")))}
       ${row("مكافآت", money(sumK(mList, "bonus")), "#2e7d4f")}
@@ -2215,11 +2316,11 @@ function empStatement(id){
     <div class="rep-sec"><div class="rep-h"><b>الحضور</b><small style="color:var(--muted)">● حاضر</small></div>
       <div class="cal">${["س","ح","ن","ث","ر","خ","ج"].map(d => `<span class="cal-h">${d}</span>`).join("")}
         ${cal.map(d => { if(!d) return "<span></span>"; const k = repMonth + "-" + String(d).padStart(2,"0"); const on = (ATT[k] || {})[id], fut = k > today;
-          return `<span class="cal-d ${on ? "on" : fut ? "fut" : k >= since ? "off" : "fut"}">${ar(d)}</span>`; }).join("")}</div></div>
+          return `<span class="cal-d ${on === 0.5 ? "on half" : on ? "on" : fut ? "fut" : k >= since ? "off" : "fut"}">${ar(d)}</span>`; }).join("")}</div></div>
 
     ${months.length > 1 ? `<div class="rep-sec"><div class="rep-h"><b>آخر الأشهر</b></div>
       <table><tr><td style="color:var(--muted)">الشهر</td><td style="color:var(--muted)">دوام</td><td style="color:var(--muted)">يوميات</td><td style="color:var(--muted)">سلف</td></tr>
-      ${months.map(m => { const L = all.filter(x => x.day.slice(0,7) === m); return `<tr><td>${new Date(m + "-15").toLocaleDateString("ar-IQ-u-nu-latn",{month:"short"})}</td><td>${ar(Object.keys(ATT).filter(d => d.slice(0,7) === m && ATT[d][id]).length)}</td><td>${money(sumK(L,"wage"))}</td><td>${money(sumK(L,"advance"))}</td></tr>`; }).join("")}</table></div>` : ""}
+      ${months.map(m => { const L = all.filter(x => x.day.slice(0,7) === m); return `<tr><td>${new Date(m + "-15").toLocaleDateString("ar-IQ-u-nu-latn",{month:"short"})}</td><td>${ar(attDays(id, d => d.slice(0,7) === m))}</td><td>${money(sumK(L,"wage"))}</td><td>${money(sumK(L,"advance"))}</td></tr>`; }).join("")}</table></div>` : ""}
 
     <div class="rep-sec"><div class="rep-h"><b>كل الحركات</b><small style="color:var(--muted)">من البداية: يوميات ${money(sumK(all,"wage"))} · استلم ${money(sumK(all,"pay"))}</small></div>
     <table>${all.slice().reverse().slice(0, 60).map(x => `<tr><td>${ltr(ar(x.day.slice(5).split("-").reverse().join("/")))} · ${KIND[x.kind][0]}${x.note && x.note !== "يومية" ? ` <small style="color:var(--muted)">${esc(x.note)}</small>` : ""}</td>
@@ -2237,28 +2338,35 @@ document.addEventListener("click", e => {
   const rs = e.target.closest("[data-reason2]"); if(rs){ rs.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === rs)); return; }
   const b = e.target.closest("[data-st]"); if(!b) return;
   /* الكاشير يكدر يحاسب العمال، بس إضافة عامل أو حذفه أو تغيير يوميته ودوامه تحتاج رقم المالك */
-  if(["add","setRate","stop","remove","setStart","setEnd"].includes(b.dataset.st) && ROLE !== "owner" && !window.__ownerOK){
+  if(["add","setRate","stop","remove","setStart","setEnd","mergeDup"].includes(b.dataset.st) && ROLE !== "owner" && !window.__ownerOK){
     return askOwnerPin("هذا التعديل يحتاج رقم المالك", () => { window.__ownerOK = true; try{ b.click(); } finally { window.__ownerOK = false; } }); }
   if(b.dataset.st === "remove" || b.dataset.st === "setRate") secLog(b.dataset.st === "remove" ? "حذف عامل" : "تغيير يومية عامل", (empById(b.dataset.id)?.name || "") + (b.dataset.v ? " ← " + b.dataset.v : ""));
   const id = b.dataset.id, emp = empById(id), day = staffDay || dk(new Date());
   switch(b.dataset.st){
     case "add": {
-      const name = $("emName").value.trim(), rate = toNum($("emRate").value);
-      if(!name) return toast("اكتب اسم العامل"); if(!rate) return toast("اختر اليومية");
-      EMPS.push({ id:"e" + Date.now().toString(36), name, phone:$("emPhone").value.trim(), role: document.querySelector("[data-role].active").dataset.role, rate, active:true, created: dk(new Date()),
+      const name = $("emName").value.trim(); if(!name) return toast("اكتب اسم العامل");
+      const pay = readPay("em"); if(typeof pay === "string") return toast(pay);
+      /* نفس الاسم موجود: ما نضيفه مرتين */
+      const dup = empByName(name);
+      if(dup){ if(dup.active !== false){ toast(`«${dup.name}» موجود بالقائمة، ما ينضاف مرتين`); staffTab = "accounts"; renderStaff(); return empStatement(dup.id); }
+        if(!confirm(`«${dup.name}» موجود بس موقوف.\nأرجّعه للعمل بنفس حسابه القديم؟`)) return;
+        dup.active = true; Object.assign(dup, pay); saveStaff(); toast(`رجع ${dup.name} للعمل`); staffTab = "today"; renderStaff(); break; }
+      EMPS.push({ id:"e" + Date.now().toString(36), name, phone:$("emPhone").value.trim(), role: document.querySelector("[data-role].active").dataset.role, ...pay, active:true, created: dk(new Date()),
         start: $("emStart").value || "10:30", end: $("emEnd").value || "22:00" });
       saveStaff(); toast("تمت إضافة " + name); staffTab = "today"; renderStaff(); break; }
     case "toggle": setPresent(emp, day, !(ATT[day] || {})[id]); saveStaff(); renderStaff(); break;
-    case "setAtt": { const on = b.dataset.v === "1";
+    case "setAtt": { const v = +b.dataset.v, on = v > 0;
       if(!on && dayOf(id, day, "pay") > 0) return toast("استلم يوميته، تراجع عن التسليم أولاً");
-      setPresent(emp, day, on); (ASKED[day] ||= {})[id] = on ? "here" : "away"; store.set("attAsked", ASKED); saveStaff(); renderStaff(); renderAttAsk(); break; }
+      setPresent(emp, day, on, v); (ASKED[day] ||= {})[id] = on ? "here" : "away"; store.set("attAsked", ASKED); saveStaff(); renderStaff(); renderAttAsk(); break; }
     case "undoPay": { const paid = dayOf(id, day, "pay"); if(!paid || !confirm(`هل تريد التراجع عن تسليم ${emp.name} (${ar(paid)})؟`)) return;
       LEDGER = LEDGER.filter(x => !(x.empId === id && x.day === day && x.kind === "pay")); saveStaff(); toast("تم إلغاء التسليم"); renderStaff(); break; }
     case "allPresent": EMPS.filter(x => x.active !== false).forEach(x => setPresent(x, day, true)); saveStaff(); toast("الكل حاضر ✓"); renderStaff(); break;
-    case "payFull": { if(!canPayNow(day)) return toast(PAY_MSG); const due = balUpTo(id, day); if(due <= 0) return; addEntry(id, "pay", due, day, "يومية"); saveStaff(); toast(`${emp.name} استلم ${ar(due)} ✓`); renderStaff(); break; }
-    case "payAll": { if(!canPayNow(day)) return toast(PAY_MSG); let n = 0; const tot = EMPS.filter(x => x.active !== false).reduce((s,x) => s + Math.max(0, balUpTo(x.id, day)), 0);
+    case "payFull": { if(!canPayNow(day)) return toast(PAY_MSG); const due = balUpTo(id, day); if(due <= 0) return;
+      if(isWeekly(emp) && !isPayDay(emp, day) && !confirm(`يوم قبض ${emp.name} هو ${WD[payDayOf(emp)]}.\nتسلّمه ${ar(due)} هسه قبل يومه؟`)) return;
+      addEntry(id, "pay", due, day, isWeekly(emp) ? "قبض الأسبوع" : "يومية"); saveStaff(); toast(`${emp.name} استلم ${ar(due)} ✓`); renderStaff(); break; }
+    case "payAll": { if(!canPayNow(day)) return toast(PAY_MSG); let n = 0; const tot = EMPS.filter(x => x.active !== false && isPayDay(x, day)).reduce((s,x) => s + Math.max(0, balUpTo(x.id, day)), 0);
       if(!confirm(`هل تسلّم كل العمال ${ar(tot)} ديناراً؟`)) return;
-      EMPS.filter(x => x.active !== false).forEach(x => { const due = balUpTo(x.id, day); if(due > 0){ addEntry(x.id, "pay", due, day, "يومية"); n++; } });
+      EMPS.filter(x => x.active !== false && isPayDay(x, day)).forEach(x => { const due = balUpTo(x.id, day); if(due > 0){ addEntry(x.id, "pay", due, day, isWeekly(x) ? "قبض الأسبوع" : "يومية"); n++; } });
       saveStaff(); toast(`تم التسليم · ${ar(n)} عمال ✓`); renderStaff(); break; }
     case "form": openForm(id, b.dataset.k); break;
     case "saveForm": {
@@ -2270,6 +2378,9 @@ document.addEventListener("click", e => {
       const nb = balUpTo(formEmp, day);
       toast(`${KIND[formKind][0]} ${ar(amt)} · ${w.name} ${nb > 0 ? "له " + ar(nb) : nb < 0 ? "عليه " + ar(-nb) + " تُخصم من يومياته" : "صافي"}`); break; }
     case "open": repMonth = null; empStatement(id); break;
+    case "mergeDup": { const to = empById(b.dataset.to); if(!emp || !to) return;
+      if(!confirm(`دمج «${emp.name}» ويا «${to.name}» بحساب واحد؟\nكل اليوميات والدفعات والسلف والحضور تنتقل، واليوم المكرر ينحسب مرة وحدة.`)) return;
+      mergeEmp(emp.id, to.id); toast("انضموا بحساب واحد"); renderStaff(); break; }
     case "settle": { if(!canPayNow(dk(new Date()))) return toast(PAY_MSG); const bl = balance(id); if(!confirm(`هل تعطي ${emp.name} ${bl} وتصفّي حسابه؟`)) return; addEntry(id, "pay", bl, dk(new Date()), "تصفية الحساب"); saveStaff(); empStatement(id); renderStaff(); break; }
     case "setStart": emp.start = b.dataset.v; saveStaff(); empStatement(id); renderStaff(); toast("يبدأ الدوام " + hm12(emp.start)); break;
     case "setEnd": emp.end = b.dataset.v; saveStaff(); empStatement(id); renderStaff(); toast("ينتهي الدوام " + hm12(emp.end)); break;
@@ -2356,7 +2467,7 @@ function renderExpenses(){
         <div class="card"><div class="card-title"><strong>الثابتة</strong><b>${money(total)} بالشهر</b></div>
           ${FIXED.length ? FIXED.map(f => `<div class="list-row"><div class="no">${expIcon(f.name)}</div>
             <div class="grow"><strong>${esc(f.name)}</strong><small>${money(f.amount)} بالشهر · ${fixedPaid(f, m) ? "دُفعت هذا الشهر ✓" : "لم تُدفع هذا الشهر"}</small></div>
-            ${fixedPaid(f, m) ? `<span class="tag tag-sage">✓</span>` : `<button class="btn btn-red btn-sm" data-ex="payFixed" data-id="${f.id}">دفعتها</button>`}
+            ${fixedPaid(f, m) ? `<span class="tag tag-sage">✓</span>` : `<span style="display:flex;gap:6px"><button class="btn btn-red btn-sm" data-ex="payFixed" data-src="قاصة" data-id="${f.id}">دفعتها من الدخل</button><button class="btn btn-ghost btn-sm" data-ex="payFixed" data-src="جيبي" data-id="${f.id}">من جيبي</button></span>`}
             <button class="x-del" data-ex="delFixed" data-id="${f.id}">×</button></div>`).join("") : emptyBox("لا توجد مصاريف ثابتة", "")}</div>
         <div class="card"><div class="card-title"><strong>إضافة مصروف ثابت</strong></div>
           <div style="padding:14px 18px;display:grid;gap:10px">
@@ -2380,6 +2491,12 @@ document.addEventListener("click", e => {
     case "manageTypes": manageExpTypes(); break;
     case "newType": askName("نوع مصروف جديد", "مثلاً: أكياس، مناديل", n => { if(!EXP_TYPES.includes(n)) EXP_TYPES.push(n); expType = n; saveExp(); renderExpenses(); }); break;
     case "add": { const amount = toNum($("exAmt").value); if(!amount) return toast("اختر المبلغ");
+      { const note = $("exNote").value.trim(), w = empOfItem(expType) || empOfItem(note) || EMPS.find(x => note && nameKey(note).includes(nameKey(x.name)) && nameKey(x.name).length > 2);
+        if(w || /يومي|راتب|اجور|أجور/.test(expType + " " + note)){
+          if(!w) return toast("يوميات العمال تنسجل من صفحة الموظفين على اسم العامل، مو مصروف");
+          if(confirm(`«${w.name}» عامل.\nفلوسه لازم تنسجل على حسابه، مو مصروف، وإلا يبقى حسابه يبين ما استلم والمطابقة تتلخبط.\n\nأسجّل ${money(amount)} د.ع دفعة لـ ${w.name}؟`)){
+            addEntry(w.id, balance(w.id) >= amount ? "pay" : "advance", amount, today, balance(w.id) >= amount ? "دفعة" : "سلفة عادية"); saveStaff(); $("exAmt").value = ""; $("exNote").value = ""; toast(`انسجلت على حساب ${w.name}`); return renderExpenses(); }
+          return; } }
       EXPS.push({ id:"x" + Date.now().toString(36), day: today, time: new Date().toISOString(), cat: expType, amount, note: $("exNote").value.trim(), src: exSrc });
       exSrc = "قاصة"; saveExp(); toast(`تم تسجيل ${expType} · ${ar(amount)}`); renderExpenses(); break; }
     case "del": if(!confirm("هل تريد حذف هذا المصروف؟")) return; EXPS = EXPS.filter(x => x.id !== b.dataset.id); saveExp(); renderExpenses(); break;
@@ -2387,7 +2504,7 @@ document.addEventListener("click", e => {
       const name = document.querySelector("[data-fixname].on").dataset.fixname;
       FIXED.push({ id:"f" + Date.now().toString(36), name, amount }); saveExp(); renderExpenses(); break; }
     case "payFixed": { const f = FIXED.find(x => x.id === b.dataset.id);
-      EXPS.push({ id:"x" + Date.now().toString(36), day: today, time: new Date().toISOString(), cat: EXP_TYPES.includes(f.name) ? f.name : "أخرى", amount: f.amount, note: f.name + " · شهر " + ar(+today.slice(5,7)), fixedId: f.id });
+      EXPS.push({ id:"x" + Date.now().toString(36), day: today, time: new Date().toISOString(), cat: EXP_TYPES.includes(f.name) ? f.name : "أخرى", amount: f.amount, note: f.name + " · شهر " + ar(+today.slice(5,7)), fixedId: f.id, src: b.dataset.src || "قاصة" });
       saveExp(); toast("تم التسجيل · " + f.name); renderExpenses(); break; }
     case "delFixed": if(!confirm("هل تريد حذف المصروف الثابت؟")) return; FIXED = FIXED.filter(x => x.id !== b.dataset.id); saveExp(); renderExpenses(); break;
   }
@@ -3023,6 +3140,13 @@ function renderRecon(day){
           <div id="rcTotFmt" style="text-align:center;margin-top:6px;color:var(--muted);font-size:13px">${any ? money(counted) + " د.ع" : ""}</div>
         </div></div>
     </div>
+    ${(() => { const un = EMPS.filter(e => e.active !== false && isPayDay(e, day) && balUpTo(e.id, day) > 0 && (attOf(e.id, day) || isWeekly(e)));
+      if(!un.length) return "";
+      const tot = un.reduce((s,e) => s + balUpTo(e.id, day), 0);
+      return `<div class="card rc-warn" style="border-color:#e8c77a"><b>يوميات ما انسجل تسليمها اليوم: ${money(tot)} د.ع</b>
+        ${un.map(e => `<div>${esc(e.name)}: ${money(balUpTo(e.id, day))}${attOf(e.id, day) === 0.5 ? " (نص دوام)" : ""}${isWeekly(e) ? " (قبض الأسبوع)" : ""}</div>`).join("")}
+        <div style="margin-top:6px;font-size:12.5px">إذا انطيتهم من الدخل لازم تنسجل، وإلا المطابقة تطلع ناقص بنفس المبلغ.</div>
+        ${canPayNow(day) ? `<button class="btn btn-red btn-sm" data-rc="payWages" style="margin-top:8px">انطيتهم من الدخل · سجّل ${money(tot)}</button>` : ""}</div>`; })()}
     ${c.openCust.length || c.drvHeld ? `<div class="card rc-warn"><b>قبل ما تطابق:</b>
       ${c.openCust.map(x => `<div>عند <b>${esc(empById(x.empId)?.name || "عامل")}</b> فلوس سوگ ${money(x.amount)} د.ع ما تحاسب عليها${x.note ? " (" + esc(x.note) + ")" : ""} <button class="btn btn-ghost btn-sm" data-wk="settle" data-id="${x.id}">حاسبه</button></div>`).join("")}
       ${c.drvHeld ? `<div>نقد توصيل ${money(c.drvHeld)} د.ع بعده عند الدلفرية. استلمه من صفحة <a href="#drivers">الدلفري</a>.</div>` : ""}</div>` : ""}
@@ -3060,6 +3184,10 @@ document.addEventListener("click", e => {
     case "open": rc.open = +b.dataset.v; break;
     case "who": rc.who = b.dataset.v; break;
     case "leave": rc.leave = +b.dataset.v; break;
+    case "payWages": { if(!canPayNow(rc.day)) return toast(PAY_MSG);
+      const un = EMPS.filter(e => e.active !== false && isPayDay(e, rc.day) && balUpTo(e.id, rc.day) > 0 && (attOf(e.id, rc.day) || isWeekly(e)));
+      un.forEach(e => addEntry(e.id, "pay", balUpTo(e.id, rc.day), rc.day, isWeekly(e) ? "قبض الأسبوع" : "يومية")); saveStaff();
+      toast(`انسجل تسليم ${ar(un.length)} عمال`); break; }
     case "save": { if(rc.totalIn === "") return toast("اكتب المبلغ الذي عددته");
       if(!rc.who) return toast("اختر الكاشير الذي سلّم الدخل"); const c = cashCalc(rc.day, rc.day), expected = rc.open + c.cash + c.inn - c.out, total = toNum(rc.totalIn);
       RECON[rc.day] = { open: rc.open, total, expected, diff: total - expected, cardIn: rc.cardIn, card: c.card, who: rc.who, note: rc.note, time: new Date().toISOString(), leave: rc.leave ?? 0 };
@@ -3357,7 +3485,7 @@ function readableReport(A, B, label){
   const expected = C.cash + C.inn - C.out, rc = one ? RECON[A] : null;
   /* العمال */
   const emps = EMPS.map(e => { const L = LEDGER.filter(x => x.empId === e.id && inR(x.day)), k = kk => L.filter(x => x.kind === kk).reduce((s,x) => s + x.amount, 0);
-    const att = days.filter(d => (ATT[d] || {})[e.id]).length;
+    const att = days.reduce((s,d) => s + attV((ATT[d] || {})[e.id]), 0);
     return { n:e.name, r:e.role, att, wage:k("wage") + k("bonus"), got:k("pay"), adv:k("advance"), ded:k("deduct"), back:k("back"), bal: balance(e.id) }; })
     .filter(x => x.att || x.wage || x.got || x.adv || x.bal);
   /* الدلفرية */
@@ -3955,21 +4083,23 @@ document.addEventListener("click", e => {
     case "how": stHow = v; b.parentElement.querySelectorAll("button").forEach(c => c.classList.toggle("active", c === b)); return;
     case "stSave": {
       const x = WCASH.find(y => y.id === b.dataset.id); if(!x) return;
+      if(x.settled){ $("receiptOverlay").classList.remove("show"); toast("هاي الفلوس تحاسب عليها من قبل"); return rerender(); }
       const lines = stLines.filter(l => l.w && toNum(l.a)); if(stLines.some(l => toNum(l.a) && !l.w)) return toast("اختر شنو اشترى لكل مبلغ");
       const spent = lines.reduce((s,l) => s + toNum(l.a), 0), change = toNum($("stChange").value), d = x.amount - spent - change;
       lines.forEach(l => { const t = l.w.slice(0,1), w = l.w.slice(2), a = toNum(l.a);
         if(t === "p") PURS.push({ id:nid("p"), day:today, time:now, item:w, qty:0, unit:"", total:a, pay:"عهدة", supplier:"", by:x.empId, custody:x.id });
         else EXPS.push({ id:nid("x"), day:today, time:now, cat:w, amount:a, note:"من فلوس سوگ", src:"عهدة", by:x.empId, custody:x.id }); });
-      if(d >= 1){ if(stHow === "emp") addEntry(x.empId, "deduct", d, today, "نقص بفلوس السوگ", now);
+      const tagC = () => { const l = LEDGER[LEDGER.length - 1]; if(l && l.time === now) l.custody = x.id; };
+      if(d >= 1){ if(stHow === "emp"){ addEntry(x.empId, "deduct", d, today, "نقص بفلوس السوگ", now); tagC(); }
         else EXPS.push({ id:nid("x"), day:today, time:now, cat:"أخرى", amount:d, note:"نقص بفلوس سوگ " + byName(x.empId), src:"عهدة", by:x.empId, custody:x.id }); }
-      else if(d <= -1) addEntry(x.empId, "bonus", -d, today, "دفع من جيبه للمطعم", now);
+      else if(d <= -1){ addEntry(x.empId, "bonus", -d, today, "دفع من جيبه للمطعم", now); tagC(); }
       x.settled = { time: now, spent, change, diff: d, how: d >= 1 ? stHow : "" };
       savePur(); saveExp(); saveStaff(); saveW(); stLines = [];
       $("receiptOverlay").classList.remove("show"); $("printBtn").style.display = "";
       toast(Math.abs(d) < 1 ? "تحاسب · مطابق ✓" : d > 0 ? `تحاسب · ناقص ${money(d)}` : `تحاسب · إله ${money(-d)}`); return rerender(); }
     case "delCust": { const x = WCASH.find(y => y.id === b.dataset.id); if(!x || !confirm("حذف فلوس السوگ هذي؟" + (x.settled ? " (والأغراض اللي انسجلت بيها)" : ""))) return;
       WCASH = WCASH.filter(y => y.id !== x.id); PURS = PURS.filter(y => y.custody !== x.id); EXPS = EXPS.filter(y => y.custody !== x.id);
-      LEDGER = LEDGER.filter(y => !(y.empId === x.empId && x.settled && y.time === x.settled.time)); saveW(); savePur(); saveExp(); saveStaff(); return rerender(); }
+      LEDGER = LEDGER.filter(y => !(y.custody === x.id || (y.empId === x.empId && x.settled && y.time === x.settled.time))); saveW(); savePur(); saveExp(); saveStaff(); return rerender(); }
     case "delLed": if(!confirm("حذف هذي الحركة؟")) return; LEDGER = LEDGER.filter(y => y.id !== b.dataset.id); saveStaff(); return rerender();
   }
 });
