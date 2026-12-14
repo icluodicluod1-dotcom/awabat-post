@@ -4989,7 +4989,19 @@ async function startSync(full){
   sbChan = sb.channel("bawabat-" + sbUser.id).on("postgres_changes", { event:"*", schema:"public", table:SB.table, filter:"owner_id=eq." + sbUser.id }, p => { if(p.new && p.new.state_key) applyRows([p.new]); }).subscribe();
   syncFullMode = !!full;
   if(full){ Object.keys(allData()).map(k => k.slice(8)).filter(k => !SYNC_SKIP.has(k)).forEach(k => pending.add(k)); pending.add("__tomb"); savePending(); }
-  await pushAll(); await pullAll(full); syncFullMode = false;
+  await pushAll(); await pullAll(full); syncFullMode = false; freshStartOnce();
+}
+/* ===== بداية الحساب اليومي (مرة وحدة بس) =====
+   من لحظة التحديث: عدد الدجاج واللحم يتصفّر، والكاشير يكتب الموجود هسه. اللي انباع قبل هاللحظة ما ينطرح
+   (لأنه مو موجود أصلاً بالعدد الجديد)، وكل يوم بعدها مستقل. الأيام القديمة تبقى بالتقارير بس ما تأثر على شي.
+   تنحفظ علامة «dailyStart» وتتزامن، فالأجهزة الثانية ما تعيد التصفير */
+function freshStartOnce(){
+  if(store.get("dailyStart", null)) return;
+  const at = new Date().toISOString(), d = dk(new Date());
+  store.set("dailyStart", { day: d, at });
+  KITEMS.forEach(k => { const t = cookRec(d, k.id); delete t.down; delete t.left; t.used = []; t.keep = true; t.reset = { at, reason: "بداية الحساب اليومي" }; });
+  saveInv(); try{ secLog("بداية الحساب اليومي", "كل يوم بيومه، والعدد بدا من الصفر"); }catch(e){}
+  try{ renderStockStrip(); sodBar(); maybeSOD(); }catch(e){}
 }
 function initSync(){
   if(!window.supabase){ syncBadge(); return; }
@@ -5071,6 +5083,8 @@ function maybeSOD(){
   openSOD();
 }
 setInterval(maybeSOD, 60e3);
+/* إذا الجهاز مو مربوط بالسحابة نبدي هسه، وإذا مربوط ننتظر أول مزامنة (حتى نشوف إذا جهاز ثاني بدا قبلنا) */
+setTimeout(() => { if(!meta.get("linked", false) || typeof supabase === "undefined") freshStartOnce(); }, 1500);
 let SODS = null;
 function openSOD(){
   const d = sodDay() || dk(new Date());
