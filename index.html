@@ -538,6 +538,14 @@ main{overflow-x:hidden}
 .sod2-carry.z b{text-decoration:line-through;color:var(--muted)}
 .sod2-carry button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 10px;font:inherit;font-size:12px;cursor:pointer;color:#8a2a16}
 .sod2-total{margin:0;text-align:center;font-size:14px;color:var(--muted)}.sod2-total b{color:var(--ink);font-size:18px}
+.sod2-short{margin:-6px 0 0;text-align:center;color:#c0281b;font-weight:700;font-size:14.5px;background:#fdecea;border:1px solid #f3b9b2;border-radius:12px;padding:8px 10px;animation:fadeUp .35s}
+.sod2-more{margin:-6px 0 0;text-align:center;color:#1f6b3f;font-weight:700;font-size:14px;background:#e7f4ec;border-radius:12px;padding:8px 10px}
+.sod2-was{color:#c0281b!important;text-decoration:line-through}
+.sod2-cb{display:flex;flex-direction:column;gap:6px}
+.sod2-fix{background:var(--card);border:1.5px solid var(--red);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;animation:fadeUp .3s}
+.sod2-fix label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:600}
+.sod2-fin{border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:24px;font-weight:700;text-align:center;color:var(--red);background:var(--cream);outline:none}
+.sod2-fr-h{font-size:12.5px;color:var(--muted);margin-bottom:-4px}.sod2-fr{display:flex;flex-wrap:wrap;gap:6px}.sod2-fa{display:flex;gap:8px;flex-wrap:wrap}
 .sod2-nav{display:flex;justify-content:space-between;gap:10px;padding:8px 22px 22px}.sod2-next{flex:1;max-width:240px;margin-inline-start:auto;padding:14px;font-size:16px}
 .sod2-done{padding:40px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}.sod2-done b{font-size:22px}.sod2-done p{margin:0;color:var(--muted)}
 .sod2-check svg{width:84px;height:84px}.sod2-check circle{fill:none;stroke:#86BC9B;stroke-width:3;stroke-dasharray:160;stroke-dashoffset:160;animation:drw .6s forwards}
@@ -4720,7 +4728,9 @@ function openSOD(){
 function drawSOD(dir){
   const S = SODS, k = S.items[S.i], d = S.d, y = prevDay(d), yb = meatDay(y, k.id), v = S.vals[k.id];
   const M = MEATS[k.id], last = S.i === S.items.length - 1, df = yb.real != null ? yb.real - yb.left : null;
-  const carryNow = v.zero ? 0 : (yb.real != null ? yb.real : Math.max(0, yb.left));
+  const calc = yb.real != null ? yb.real : Math.max(0, yb.left);
+  const carryNow = v.zero ? 0 : v.fix ? v.fix.left : calc, short = v.fix && !v.zero ? v.fix.left - calc : 0;
+  const FIXR = ["أكل عمال", "ضيافة", "تالف", "غلط بالعد", "طلب ما انسجل"];
   const chips = (M.chips || [10,20,30,40,50,60]);
   $("sodOverlay").innerHTML = `<div class="sod2">
     <div class="sod2-top">
@@ -4743,10 +4753,19 @@ function drawSOD(dir){
         ${df != null && Math.abs(df) >= 0.01 ? `<div class="sod2-warn">البارحة ${df < 0 ? "ناقص" : "زايد"} ${nf(Math.abs(df))} ${esc(M.p)} <button class="lnk" data-why="${k.id}" data-d="${y}">ليش؟</button></div>` : ""}
       </div>
       <div class="sod2-carry ${v.zero ? "z" : ""}">
-        <div><small>الباقي من البارحة ينضاف لليوم</small><b>${nf(carryNow)} ${esc(M.p)}</b></div>
-        <button data-sodzero="1">${v.zero ? "رجّعه" : "صفّره (انرمى أو انطى)"}</button>
+        <div><small>الباقي من البارحة ينضاف لليوم</small><b>${nf(carryNow)} ${esc(M.p)}</b>${v.fix && !v.zero ? `<small class="sod2-was">المحسوب كان ${nf(calc)}</small>` : ""}</div>
+        <div class="sod2-cb">${v.zero ? "" : `<button data-sodfix="1">${v.fix ? "تعديل" : "عدّل الباقي"}</button>`}<button data-sodzero="1">${v.zero ? "رجّعه" : "صفّره"}</button></div>
       </div>
+      ${S.fixing ? `<div class="sod2-fix">
+        <label>شكد باقي فعلاً من البارحة؟<input id="sodFixN" class="sod2-fin" inputmode="decimal" value="${v.fix ? v.fix.left : ""}" placeholder="${nf(calc)}"></label>
+        <div class="sod2-fr-h">السبب</div>
+        <div class="sod2-fr">${FIXR.map(r => `<button class="chip ${v.fix?.reason === r ? "on" : ""}" data-sodfr="${r}">${r}</button>`).join("")}<button class="chip ${v.fix && !FIXR.includes(v.fix.reason) ? "on" : ""}" data-sodfr="other">سبب آخر</button></div>
+        <input id="sodFixO" class="field" placeholder="اكتب السبب" value="${v.fix && !FIXR.includes(v.fix.reason) ? esc(v.fix.reason) : ""}" style="${v.fix && !FIXR.includes(v.fix.reason) ? "" : "display:none"}">
+        <div class="sod2-fa"><button class="btn btn-red btn-sm" data-sodfixok="1">حفظ التعديل</button>${v.fix ? `<button class="btn btn-ghost btn-sm" data-sodfixdel="1">رجّع المحسوب</button>` : ""}<button class="btn btn-ghost btn-sm" data-sodfixx="1">إلغاء</button></div>
+      </div>` : ""}
       <p class="sod2-total">المجموع اللي عندكم اليوم: <b id="sodTot">${nf(carryNow + (+v.down || 0))}</b> ${esc(M.p)}</p>
+      ${short < -0.001 ? `<p class="sod2-short">ناقص ${nf(-short)} ${esc(M.p)} من البارحة · ${esc(v.fix.reason)}</p>` : short > 0.001 ? `<p class="sod2-more">زايد ${nf(short)} ${esc(M.p)} عن المحسوب · ${esc(v.fix.reason)}</p>` : ""}
+      ${!v.fix && df != null && df < -0.001 ? `<p class="sod2-short">جرد البارحة كان ناقص ${nf(-df)} ${esc(M.p)}</p>` : ""}
       <p class="pl-err" id="sodErr"></p>
     </div>
     <div class="sod2-nav">
@@ -4758,12 +4777,15 @@ function drawSOD(dir){
 }
 function sodRead(){ const k = SODS.items[SODS.i], raw = $("sodNum").value.trim(), n = raw === "" ? NaN : parseQty(raw); SODS.vals[k.id].down = isNaN(n) ? null : n; return n; }
 function sodTotal(){ const k = SODS.items[SODS.i], y = prevDay(SODS.d), yb = meatDay(y, k.id), v = SODS.vals[k.id];
-  const c = v.zero ? 0 : (yb.real != null ? yb.real : Math.max(0, yb.left)); const n = parseQty($("sodNum").value || "0"); if($("sodTot")) $("sodTot").textContent = nf(c + (isNaN(n) ? 0 : n)); }
+  const c = v.zero ? 0 : v.fix ? v.fix.left : (yb.real != null ? yb.real : Math.max(0, yb.left)); const n = parseQty($("sodNum").value || "0"); if($("sodTot")) $("sodTot").textContent = nf(c + (isNaN(n) ? 0 : n)); }
 function sodFinish(){
   const S = SODS, y = prevDay(S.d);
   S.items.forEach(k => { const v = S.vals[k.id]; cookRec(S.d, k.id).down = v.down;
     const yv = COOK[y]?.[k.id];
-    if(v.zero){ if(COOK[y]?.[k.id]?.keep !== false) secLog("تصفير الباقي من البارحة (بداية اليوم)", `${k.n}: ${nf(meatDay(y, k.id).real ?? Math.max(0, meatDay(y, k.id).left))} ← 0`); cookRec(y, k.id).keep = false; } else if(yv && yv.keep === false){ yv.keep = true; yv.at = Date.now(); } });
+    if(v.fix && !v.zero){ const was = meatDay(y, k.id), calc = was.real != null ? was.real : Math.max(0, was.left);
+      const yr = cookRec(y, k.id); yr.left = v.fix.left; yr.keep = true; yr.fixReason = v.fix.reason; yr.fixBy = whoName() || ""; yr.at = Date.now();
+      secLog("تعديل باقي البارحة (بداية اليوم)", `${k.n}: ${nf(calc)} ← ${nf(v.fix.left)} · السبب: ${v.fix.reason}`); }
+    if(v.zero){ if(COOK[y]?.[k.id]?.keep !== false) secLog("تصفير الباقي من البارحة (بداية اليوم)", `${k.n}: ${nf(meatDay(y, k.id).real ?? Math.max(0, meatDay(y, k.id).left))} ← 0`); cookRec(y, k.id).keep = false; } else if(yv && yv.keep === false && !v.fix){ yv.keep = true; yv.at = Date.now(); } });
   saveInv(); renderStockStrip(); sodBar();
   $("sodOverlay").innerHTML = `<div class="sod2 sod2-done"><div class="sod2-check"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>
     <b>يوم موفق</b><p>${S.items.map(k => `${esc(k.n)} ${nf(S.vals[k.id].down)}`).join(" · ")}</p></div>`;
@@ -4780,7 +4802,18 @@ document.addEventListener("click", e => {
     const n = Math.max(0, (parseQty($("sodNum").value || "0") || 0) + (+st.dataset.sodstep) * step); $("sodNum").value = n; sodTotal(); return; }
   const ch = e.target.closest("[data-sodset]"); if(ch){ $("sodNum").value = ch.dataset.sodset; document.querySelectorAll("[data-sodset]").forEach(b => b.classList.toggle("on", b === ch)); sodTotal();
     ch.classList.add("pop"); return; }
-  if(e.target.closest("[data-sodzero]")){ sodRead(); const k = SODS.items[SODS.i]; SODS.vals[k.id].zero = !SODS.vals[k.id].zero; return drawSOD(0); }
+  if(e.target.closest("[data-sodzero]")){ sodRead(); const k = SODS.items[SODS.i]; SODS.vals[k.id].zero = !SODS.vals[k.id].zero; SODS.fixing = false; return drawSOD(0); }
+  if(e.target.closest("[data-sodfix]")){ sodRead(); SODS.fixing = true; drawSOD(0); setTimeout(() => $("sodFixN")?.focus(), 50); return; }
+  if(e.target.closest("[data-sodfixx]")){ SODS.fixing = false; return drawSOD(0); }
+  if(e.target.closest("[data-sodfixdel]")){ const k = SODS.items[SODS.i]; delete SODS.vals[k.id].fix; SODS.fixing = false; return drawSOD(0); }
+  const fr = e.target.closest("[data-sodfr]"); if(fr){ fr.parentElement.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === fr)); $("sodFixO").style.display = fr.dataset.sodfr === "other" ? "" : "none"; if(fr.dataset.sodfr === "other") $("sodFixO").focus(); return; }
+  if(e.target.closest("[data-sodfixok]")){
+    const k = SODS.items[SODS.i], n = parseQty($("sodFixN").value || ""), sel = document.querySelector("[data-sodfr].on")?.dataset.sodfr;
+    const reason = sel === "other" ? $("sodFixO").value.trim() : sel;
+    if($("sodFixN").value.trim() === "" || isNaN(n) || n < 0) return $("sodErr").textContent = "اكتب شكد باقي فعلاً من البارحة";
+    if(!reason) return $("sodErr").textContent = "اختار سبب التعديل";
+    SODS.vals[k.id].fix = { left: n, reason }; SODS.fixing = false; return drawSOD(0);
+  }
   const nv = e.target.closest("[data-sodnav]"); if(!nv) return;
   const dir = +nv.dataset.sodnav, n = sodRead(), k = SODS.items[SODS.i];
   if(dir > 0 && (isNaN(n) || n < 0)){ $("sodErr").textContent = `اكتب عدد ${k.n} اللي نزل اليوم. إذا ما نزل شي اكتب 0`; const c = document.querySelector(".sod2-card"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); return; }
