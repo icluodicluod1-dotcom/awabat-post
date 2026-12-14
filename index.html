@@ -1380,9 +1380,9 @@ const saveLaban = () => store.set("labanCfg", { ch: LABAN_CH, lamb: LABAN_LAMB }
 const BREAD = Object.assign({ "ربع":1, "نص":1, "كاملة":1, "قطعة":1, "قطعتين":1 }, store.get("breadCfg", {}));
 const saveBread = () => store.set("breadCfg", BREAD);
 function counts(list){
-  const c = { chicken:0, lamb:0, laban:0, labanDrink:0, bread:0, items:{} , sales:0, orders:list.length };
+  const c = { chicken:0, lamb:0, laban:0, labanDrink:0, bread:0, items:{} , sales:0, disc:0, orders:list.length };
   KITEMS.forEach(k => c[k.id] = 0);
-  list.forEach(o => { c.sales += o.total; o.lines.forEach(l => {
+  list.forEach(o => { c.sales += o.total; c.disc += +o.discount || 0; o.lines.forEach(l => {
     const id = l.key.split("|")[0], k = lineName(l);
     const r = c.items[k] ||= { q:0, amt:0 }; r.q += l.qty; r.amt += l.price * l.qty;
     Object.entries(lineK(l)).forEach(([k,v]) => c[k] += v);
@@ -1412,12 +1412,14 @@ function parseQty(t){
 }
 
 /* ---------- الرئيسية ---------- */
-function todayOrders(){ const n = new Date(); return ORDERS.filter(o => sameDay(new Date(o.time), n)); }
+function todayOrders(){ const t = dk(new Date()); return ORDERS.filter(o => dk(o.time) === t); }
+/* تاريخ يوم الشغل الحالي (بعد نص الليل يبقى تاريخ الليلة اللي فاتت لحد 5 الصبح) */
+const bizDate = () => new Date(dk(new Date()) + "T12:00");
 
 function renderHome(){
   const now = new Date();
   $("greet").textContent = now.getHours() < 12 ? "صباح الخير" : "مساء الخير";
-  $("homeDate").textContent = now.toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric"}) + " · فرع النجف";
+  $("homeDate").textContent = bizDate().toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric"}) + " · فرع النجف";
 
   const t = todayOrders().filter(o => o.status !== "cancelled");
   const sales = t.reduce((s,o) => s + o.total, 0);
@@ -1519,9 +1521,8 @@ document.addEventListener("click", e => {
       (v.used ||= []).push({ q: qq, w, t: new Date().toISOString() }); toast(`انسجل ${nf(qq)} ${M.p} · ${w}`); break; }
     case "unuse": (v.used ||= []).splice(+b.dataset.i, 1); break;
     case "count": { const n = num("mpLeft"); if(isNaN(n) || n < 0) return toast("ما فهمت الرقم");
-      /* بعد نص الليل ولحد الساعة 5 الصبح، الجرد يروح لليوم اللي فات */
-      const cd = new Date().getHours() < 5 ? prevDay(today) : today, w = cd === today ? v : cookRec(cd, m);
-      w.left = n; w.keep = $("mpKeep").checked; toast(cd === today ? "انحفظ الجرد" : "انحفظ جرد ليلة أمس"); break; }
+      /* بعد نص الليل ولحد الساعة 5 الصبح «اليوم» هو نفس الليلة (يوم الشغل يبدأ 5 الصبح)، فالجرد والطلبات على نفس اليوم */
+      v.left = n; v.keep = $("mpKeep").checked; toast("انحفظ الجرد"); break; }
   }
   saveInv(); renderStockStrip(); if(location.hash.slice(1) === "inventory") renderInventory(); meatPanel(m);
 });
@@ -1851,25 +1852,45 @@ function renderMenuEdit(){
         <input class="field num" inputmode="numeric" data-price="${ci}|${ii}|${zi}" value="${z.p}">
         <small style="color:var(--muted)">د.ع</small>
         ${zi === 0 ? `<button class="btn btn-ghost btn-sm out-btn ${it.out ? "on" : ""}" data-out="${it.id}">${it.out ? "نفد" : "متوفر"}</button>` : ""}
-        ${c.kind === "offers" ? `<button class="btn btn-ghost btn-sm" data-deloffer="${it.id}">حذف</button>` : ""}</div>`)).join("")}
+        ${c.kind === "offers" ? `<button class="btn btn-ghost btn-sm" data-deloffer="${it.id}">حذف</button>` : ""}</div>
+        ${c.kind === "offers" ? `<div class="row of-k" style="flex-wrap:wrap;gap:6px;padding-top:0">${ofKInputs(it.id)}</div>` : ""}`)).join("")}
       ${c.kind === "offers" ? `<div class="row" style="flex-wrap:wrap">
         <input class="field" id="ofName" placeholder="اسم العرض" style="flex:1;min-width:140px;width:auto;text-align:right">
         <input class="field" id="ofDesc" placeholder="ماذا يتضمن؟ مثلاً: نص مندي + غازية" style="flex:2;min-width:180px;width:auto;text-align:right">
         <input class="field num" id="ofPrice" inputmode="numeric" placeholder="السعر">
-        <button class="btn btn-red btn-sm" id="addOffer">إضافة عرض</button></div>` : ""}
+        <button class="btn btn-red btn-sm" id="addOffer">إضافة عرض</button></div>
+        <div class="row" style="flex-wrap:wrap;gap:6px;padding-top:0">${ofKInputs("")}</div>` : ""}
     </div>`).join("");
 }
 $("menuEdit").addEventListener("click", e => {
   if(e.target.id === "addOffer"){
     const name = $("ofName").value.trim(), p = toNum($("ofPrice").value);
     if(!name) return toast("اكتب اسم العرض"); if(!p) return toast("اكتب السعر");
-    MENU.find(c => c.kind === "offers").items.push({ id:"o" + Date.now().toString(36), name, desc:$("ofDesc").value.trim(), sizes:[{ s:"", p }] });
+    const ks = {}; for(const el of document.querySelectorAll('[data-ofk^="|"]')){ const q = el.value.trim() === "" ? 0 : parseQty(el.value); if(isNaN(q) || q < 0) return toast("ما فهمت العدد: " + el.dataset.n); ks[el.dataset.ofk.slice(1)] = q; }
+    const oid = "o" + Date.now().toString(36);
+    MENU.find(c => c.kind === "offers").items.push({ id:oid, name, desc:$("ofDesc").value.trim(), sizes:[{ s:"", p }] });
+    KITEMS.forEach(k => { if(ks[k.id] > 0) (k.uses ||= {})[oid + "|"] = ks[k.id]; }); saveK();
     store.set("menu", MENU); renderMenuEdit(); toast("تمت إضافة العرض");
   }
   const ob = e.target.closest("[data-out]");
   if(ob){ const it = MENU.flatMap(c => c.items).find(x => x.id === ob.dataset.out); it.out = !it.out; store.set("menu", MENU); renderMenuEdit(); toast(it.name + (it.out ? " نفد · يظهر باهتاً في الكاشير" : " أصبح متوفراً")); return; }
   const d = e.target.closest("[data-deloffer]");
   if(d && confirm("هل تريد حذف العرض؟")){ const c = MENU.find(c => c.kind === "offers"); c.items = c.items.filter(i => i.id !== d.dataset.deloffer); store.set("menu", MENU); renderMenuEdit(); }
+});
+/* العروض: كم دجاجة / كم قطعة لحم بكل عرض، حتى العرض ينقص من الدجاج واللحم مثل الوجبات
+   (بدونه العرض ما ينحسب بالمبيوع، فالباقي يطلع أكثر من الحقيقي والجرد ما يطابق) */
+function ofKInputs(oid){
+  return KITEMS.map(k => { const v = oid ? (k.uses?.[oid + "|"] || "") : "";
+    return `<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)">${esc(k.n.replace(/^ال/, ""))} بالعرض
+      <input class="field num" data-ofk="${esc(oid)}|${k.id}" data-n="${esc(k.n)}" inputmode="decimal" value="${v}" placeholder="0" style="width:70px">
+      <small>${esc(k.p)}</small></label>`; }).join("");
+}
+$("menuEdit").addEventListener("change", e => {
+  const el = e.target.closest('[data-ofk]'); if(!el || el.dataset.ofk.startsWith("|")) return;
+  const [oid, kid] = el.dataset.ofk.split("|"), k = KITEMS.find(x => x.id === kid); if(!k) return;
+  const q = el.value.trim() === "" ? 0 : parseQty(el.value); if(isNaN(q) || q < 0) return toast("ما فهمت العدد");
+  k.uses ||= {}; if(q > 0) k.uses[oid + "|"] = q; else delete k.uses[oid + "|"]; saveK();
+  toast(`انحفظ: ${nf(q)} ${k.p} بالعرض`); renderStockStrip();
 });
 /* الأسعار تنحفظ وحدها أول ما تغيّرها */
 $("menuEdit").addEventListener("change", e => {
@@ -1891,7 +1912,10 @@ $("resetMenu").onclick = () => {
 
 /* ---------- التقارير: الأكثر طلباً (بدون ربح) ---------- */
 let repP = "day";
-const dk = d => { d = new Date(d); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+/* يوم الشغل يبدأ الساعة 5 الصبح مو 12 بالليل: الطلب أو المصروف بعد نص الليل (لحد 5 الصبح) ينحسب على نفس الليلة.
+   بدون هذا: جرد آخر الليل ينحفظ على البارحة بس الطلبات بعد 12 تنحسب على اليوم الجديد، فالدجاج ينطرح مرتين والدخل ما يطابق */
+const DAY_START = 5;
+const dk = d => { d = new Date(d); d.setHours(d.getHours() - DAY_START); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
 function renderReports(){
   const now = new Date(), from = new Date(now);
   if(repP === "week") from.setDate(now.getDate() - 6);
@@ -1924,6 +1948,7 @@ function renderReports(){
           ${["نقد","ماستر كارد"].map(p => { const x = list.filter(o => (o.pay || "نقد") === p); return `<div class="kv"><span>${p === "نقد" ? "" : ""} ${p} · ${ar(x.length)} طلب</span><b>${money(x.reduce((s,o) => s + o.total, 0))}</b></div>`; }).join("")}</div>
         <div class="card" style="margin-top:16px"><div class="card-title"><strong>معلومات</strong></div>
           <div class="kv"><span>متوسط الطلب</span><b>${money(C.orders ? C.sales / C.orders : 0)}</b></div>
+          ${C.disc ? `<div class="kv"><span>الخصومات (مبالغ «الأكثر طلباً» قبل الخصم)</span><b>− ${money(C.disc)}</b></div>` : ""}
           ${KITEMS.slice(1).map(k => C[k.id] ? `<div class="kv"><span>${esc(k.n)} المُباع</span><b>${nf(C[k.id])} ${esc(k.p)}</b></div>` : "").join("")}
           <div class="kv"><span>وقت الذروة</span><b>${busy ? hourName(+busy[0]) + " · " + ar(busy[1]) + " طلب" : "—"}</b></div>
           <div class="kv"><span>طلبات ملغية</span><b>${ar(cancelled.length)}</b></div></div>
@@ -2928,7 +2953,7 @@ function carry(day, m = "chicken", depth = 0){
   if(v && v.keep === false) return 0;
   if(v && v.left != null) return v.left;
   if(depth > 6 || (!v && !ordersOn(y).length)) return 0;
-  return Math.max(0, carry(y, m, depth + 1) + (v?.down || 0) - (sold(y, m) - (v?.soldBase || 0)) - usedOf(v));
+  return Math.max(0, (v?.reset ? 0 : carry(y, m, depth + 1)) + (v?.down || 0) - (sold(y, m) - (v?.soldBase || 0)) - usedOf(v));
 }
 function meatDay(day, m){ const v = COOK[day]?.[m] || {}, c = v.reset ? 0 : carry(day, m), d = v.down || 0, s = sold(day, m) - (v.soldBase || 0), u = usedOf(v), left = c + d - s - u;
   return { c, d, s, u, left, real: v.left, keep: v.keep !== false, used: v.used || [] }; }
@@ -3242,7 +3267,7 @@ function finRange(){
   const now = new Date(); let a, b;
   if(finP === "day"){ a = new Date(now); a.setDate(a.getDate() + finOff); b = new Date(a); }
   else if(finP === "week"){ b = new Date(now); b.setDate(b.getDate() + finOff * 7); a = new Date(b); a.setDate(a.getDate() - 6); }
-  else { a = new Date(now.getFullYear(), now.getMonth() + finOff, 1); b = new Date(a.getFullYear(), a.getMonth() + 1, 0); }
+  else { a = new Date(now.getFullYear(), now.getMonth() + finOff, 1, 12); b = new Date(a.getFullYear(), a.getMonth() + 1, 0, 12); }
   return [dk(a), dk(b)];
 }
 /* تقرير الدجاج واللحم: لكل يوم من أمس + نزل − انباع − بدون بيع = الحساب، والجرد والفرق.
@@ -4984,7 +5009,7 @@ window.__syncReady = true;
 fixWages();
 
 /* ---------- تشغيل ---------- */
-$("todayPill").textContent = new Date().toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long"});
+$("todayPill").textContent = bizDate().toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long"});
 setInterval(() => { const k = location.hash.slice(1) || "home"; if(k === "home") render(k); }, 30000);
 /* =====================================================================
    بداية اليوم: خطوة لكل مادة تنزيل (الدجاج، اللحم، وأي مادة تضيفها).
