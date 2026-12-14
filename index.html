@@ -1675,7 +1675,7 @@ $("submitOrder").onclick = () => {
   const t = cartTotals();
   const today = todayOrders();
   const order = {
-    id: Date.now().toString(36),
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), /* حتى جهازين بنفس اللحظة ما يطلع إلهم نفس الرقم وطلب يمسح الثاني */
     no: today.length ? Math.max(...today.map(o => o.no)) + 1 : 1,
     time: new Date().toISOString(),
     type: orderType,
@@ -2912,7 +2912,41 @@ const saveK = () => { store.set("cookItems", KITEMS); rebuildMeats(); };
 const kUse = (k, line) => +(k.uses?.[line.key.split("|")[0] + "|" + (line.size || "")] || 0);
 /* كم تستهلك سطر الطلب من كل مادة: { chicken:0.5, lamb:0 ... } */
 const lineK = line => { const r = {}; KITEMS.forEach(k => { const u = kUse(k, line); if(u) r[k.id] = u * line.qty; }); return r; };
-const saveInv = () => { store.set("invSet", INV); store.set("invMoves", IMOVES); store.set("cook", COOK); };
+/* ===== مزامنة الدجاج بين الأجهزة بدون ضياع =====
+   قبل: إذا جهازين عدّلوا نفس اليوم، سجل جهاز كامل يمسح سجل الثاني (مثلاً التنزيل يختفي).
+   هسه: كل خانة (التنزيل، الجرد، ...) إلها وقت تعديل، ويفوز الأحدث بكل خانة لحالها،
+   و«بدون بيع» تنجمع من الجهازين (والمحذوف منها ينحفظ حتى ما يرجع) */
+const CK_META = new Set(["at","ts","usedDel"]);
+let COOK_SNAP = JSON.stringify(COOK);
+function stampCook(){
+  let old = {}; try{ old = JSON.parse(COOK_SNAP) || {}; }catch(e){}
+  const now = Date.now();
+  Object.entries(COOK).forEach(([d, day]) => Object.entries(day || {}).forEach(([m, v]) => { if(!v || typeof v !== "object") return;
+    const o = old[d]?.[m] || {}; let ch = false; v.ts ||= {};
+    new Set([...Object.keys(v), ...Object.keys(o)]).forEach(f => { if(CK_META.has(f)) return;
+      if(JSON.stringify(v[f]) !== JSON.stringify(o[f])){ v.ts[f] = now; ch = true; } });
+    const keepT = new Set((v.used || []).map(u => u.t)), gone = (o.used || []).map(u => u.t).filter(t => t && !keepT.has(t));
+    if(gone.length){ v.usedDel = [...new Set([...(v.usedDel || []), ...gone])]; ch = true; }
+    if(ch) v.at = now; }));
+  COOK_SNAP = JSON.stringify(COOK);
+}
+function mergeCookRec(p, q){
+  if(!p) return q; if(!q) return p;
+  const r = {}, tp = p.ts || {}, tq = q.ts || {};
+  /* وقت الخانة: من ts، وإذا السجل قديم (بدون ts) نستخدم وقت السجل. خانة ما موجودة وما إلها وقت = ما انلمست، فما تمسح شي */
+  const tOf = (x, tx, f) => tx[f] ?? (!x.ts || f in x ? (x.at || 0) : -1);
+  new Set([...Object.keys(p), ...Object.keys(q)]).forEach(f => { if(CK_META.has(f) || f === "used") return;
+    const w = tOf(q, tq, f) >= tOf(p, tp, f) ? q : p;
+    if(f in w) r[f] = w[f]; });
+  const del = new Set([...(p.usedDel || []), ...(q.usedDel || [])]), U = new Map();
+  [...(p.used || []), ...(q.used || [])].forEach(u => { const k = u.t || JSON.stringify(u); if(!del.has(u.t) && !U.has(k)) U.set(k, u); });
+  if(p.used || q.used) r.used = [...U.values()].sort((x, y) => (x.t || "") < (y.t || "") ? -1 : 1);
+  if(del.size) r.usedDel = [...del];
+  r.ts = { ...tp }; Object.entries(tq).forEach(([f, t]) => { if(!(t <= (r.ts[f] ?? -1))) r.ts[f] = t; });
+  r.at = Math.max(p.at || 0, q.at || 0);
+  return r;
+}
+const saveInv = () => { stampCook(); store.set("invSet", INV); store.set("invMoves", IMOVES); store.set("cook", COOK); };
 let invTab = "stock", invForm = null;
 const invCfg = name => { const it = PITEMS.find(i => i.name === name) || {};
   const c = INV[name] ||= { ...(INV_DEF[name] || { piece: it.unit || "حبة", per:1, min:0, link:"" }) };
@@ -2943,22 +2977,37 @@ function invDailyUse(name){
   return used / 7;
 }
 /* التنزيل اليومي: دجاج ولحم */
-function sold(day, m = "chicken"){ return counts(ordersOn(day))[m]; }
+/* بيوم التصفير: نحسب بس الطلبات اللي صارت بعد وقت التصفير (حتى لو انلغى طلب قديم بعدين ما يخرب العدد) */
+const dayOrders = (day, v) => { const l = ordersOn(day); return v?.reset?.at ? l.filter(o => o.time > v.reset.at) : l; };
+function sold(day, m = "chicken", v){ return counts(dayOrders(day, v))[m]; }
+/* تقريب لـ 3 مراتب حتى الكسور (0.25، 0.33) ما تجمع غلط صغير مثل 13.999999 */
+const r3 = x => Math.round((x || 0) * 1000) / 1000;
 /* الدجاج واللحم:
    الباقي = من أمس + التنزيل − المبيوع − المستهلك بدون بيع (غداء العمال، تالف، ضيافة)
    «من أمس» = جرد آخر الليل إذا انسجل (وإذا انرمى الباقي = صفر)، وإلا يُحسب */
 const usedOf = v => (v?.used || []).reduce((s,u) => s + (+u.q || 0), 0);
-function carry(day, m = "chicken", depth = 0){
-  const y = prevDay(day), v = COOK[y]?.[m];
-  if(v && v.keep === false) return 0;
-  if(v && v.left != null) return v.left;
-  if(depth > 6 || (!v && !ordersOn(y).length)) return 0;
-  return Math.max(0, (v?.reset ? 0 : carry(y, m, depth + 1)) + (v?.down || 0) - (sold(y, m) - (v?.soldBase || 0)) - usedOf(v));
+/* نرجع لورا يوم يوم لحد أول نقطة أكيدة (جرد، تصفير، رمي الباقي، أو يوم مسكّر بدون طلبات)، وبعدين نمشي لقدّام.
+   بدل حد 6 أيام القديم اللي چان يصفّر الباقي إذا ما انسوى جرد أسبوع */
+function carry(day, m = "chicken"){
+  const chain = []; let y = prevDay(day), start = 0;
+  for(let i = 0; i < 120; i++){
+    const v = COOK[y]?.[m];
+    if(v && v.keep === false){ start = 0; break; }
+    if(v && v.left != null){ start = +v.left; break; }
+    if(!v && !ordersOn(y).length){ start = 0; break; }
+    chain.push([y, v]);
+    if(v?.reset){ start = 0; break; }
+    y = prevDay(y);
+  }
+  let c = start;
+  for(let i = chain.length - 1; i >= 0; i--){ const [d, v] = chain[i];
+    c = Math.max(0, r3(c + (+v?.down || 0) - sold(d, m, v) - usedOf(v))); }
+  return c;
 }
-function meatDay(day, m){ const v = COOK[day]?.[m] || {}, c = v.reset ? 0 : carry(day, m), d = v.down || 0, s = sold(day, m) - (v.soldBase || 0), u = usedOf(v), left = c + d - s - u;
+function meatDay(day, m){ const v = COOK[day]?.[m] || {}, c = v.reset ? 0 : carry(day, m), d = +v.down || 0, s = r3(sold(day, m, v)), u = r3(usedOf(v)), left = r3(c + d - s - u);
   return { c, d, s, u, left, real: v.left, keep: v.keep !== false, used: v.used || [] }; }
 /* المبيوع حسب الحجم، حتى الكاشير يطابق بالعين */
-function soldBySize(day, m){ return sizesOf(ordersOn(day), m); }
+function soldBySize(day, m){ return sizesOf(dayOrders(day, COOK[day]?.[m]), m); }
 /* كم ربع، كم نص، كم كاملة... لأي مادة تنزيل، من قائمة طلبات */
 function sizesOf(list, m){
   const k = KITEMS.find(x => x.id === m), g = {}; if(!k) return g;
@@ -4830,7 +4879,7 @@ function mergeVal(k, a, b, preferB){
     new Set([...Object.keys(other), ...Object.keys(keep)]).forEach(d => {
       if(dead.has(d) && !(d in keep)) return;
       const x = other[d] || {}, y = keep[d] || {}, r = {};
-      new Set([...Object.keys(x), ...Object.keys(y)]).forEach(mm => { const p = x[mm], q = y[mm]; r[mm] = !p ? q : !q ? p : ((p.at || 0) > (q.at || 0) ? p : q); });
+      new Set([...Object.keys(x), ...Object.keys(y)]).forEach(mm => { r[mm] = mergeCookRec(x[mm], y[mm]); });
       out[d] = r; });
     return out; }
   if(MAPKEYS.has(k)){ const keep = { ...((preferB ? b : a) || {}) }, other = { ...((preferB ? a : b) || {}) };
@@ -4929,7 +4978,7 @@ function reloadState(){
   DRAWS = store.get("withdrawals", []); PEOPLE = store.get("drawPeople", ["المالك"]); OWN_IN = store.get("ownerIn", []);
   PITEMS = store.get("purItems", PUR_DEFAULT); PURS = store.get("purchases", []); SUPS = store.get("suppliers2", []); SPAYS = store.get("supPays2", []);
   PUR_UNITS.splice(0, PUR_UNITS.length, ...store.get("purUnits", PUR_UNITS));
-  INV = store.get("invSet", {}); IMOVES = store.get("invMoves", []); COOK = store.get("cook", {}); RECON = store.get("recon", {});
+  INV = store.get("invSet", {}); IMOVES = store.get("invMoves", []); COOK = store.get("cook", {}); COOK_SNAP = JSON.stringify(COOK); RECON = store.get("recon", {});
   DINFO = store.get("driverInfo", {}); DHAND = store.get("driverHand", {});
   const l = store.get("labanCfg", null); if(l){ Object.assign(LABAN_CH, l.ch || {}); Object.assign(LABAN_LAMB, l.lamb || {}); }
   Object.assign(BREAD, store.get("breadCfg", {}));
