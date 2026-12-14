@@ -1461,7 +1461,7 @@ let activeCat = MENU[0].id;
 let orderType = "صالة";
 let payType = "نقد";
 
-/* لوحة الباقي بالكاشير: الدجاج واللحم دايماً ظاهرين (من أمس + التنزيل − المبيوع)، وتحتها باقي المواد */
+/* لوحة الباقي بالكاشير: الدجاج واللحم دايماً ظاهرين (تنزيل اليوم − المبيوع)، وتحتها باقي المواد */
 function renderStockStrip(){
   const el = $("stockStrip"); if(!el) return;
   const today = dk(new Date()), others = [];
@@ -1473,7 +1473,7 @@ function renderStockStrip(){
       return `<div class="sk ${cl}">
         <div class="sk-top"><b>${M.n}</b><span class="sk-st">${!has ? "لم يُسجَّل التنزيل" : left <= 0 ? "خلص" : cl === "low" ? "قليل" : "متوفر"}</span></div>
         <div class="sk-big"><strong class="num">${has ? nf(left) : "—"}</strong><small>${M.p} باقي</small></div>
-        <div class="sk-det">من أمس ${nf(d.c)} · نزل ${nf(d.d)} · انباع ${nf(d.s)}${d.u ? ` · بدون بيع ${nf(d.u)}` : ""}${d.real != null ? ` · <b>الجرد ${nf(d.real)}</b>` : ""}</div>
+        <div class="sk-det">نزل ${nf(d.d)} · انباع ${nf(d.s)}${d.u ? ` · بدون بيع ${nf(d.u)}` : ""}${d.real != null ? ` · <b>الجرد ${nf(d.real)}</b>` : ""}</div>
         <button class="btn btn-ghost btn-sm sk-btn" data-skdown="${m}">${d.d ? "التنزيل والجرد" : "سجّل التنزيل"}</button>
       </div>`; }).join("");
     PITEMS.forEach(i => { const c = invCfg(i.name); if(c.link === "cook" || !c.track) return; const ev = invEvents(i.name); if(!ev.some(e => e.q > 0 || e.set)) return;
@@ -1491,7 +1491,7 @@ function meatPanel(m){
   const FR = !!KITEMS.find(x => x.id === m)?.frac, qs = FR ? [[0.25,"0.25"],[0.5,"0.5"],[1,"1"],[2,"2"],[3,"3"]] : [[1,"1"],[2,"2"],[3,"3"]];
   $("printBtn").style.display = "none";
   $("receipt").innerHTML = `<h3 style="margin:0 0 10px">${M.n} اليوم</h3>
-    <div class="mp-flow"><div><small>من أمس</small><b>${nf(r.c)}</b></div><i>+</i><div><small>نزل</small><b>${nf(r.d)}</b></div><i>−</i><div><small>انباع</small><b>${nf(r.s)}</b></div><i>−</i><div><small>بدون بيع</small><b>${nf(r.u)}</b></div><i>=</i><div class="res"><small>الباقي</small><b>${nf(r.left)}</b></div></div>
+    <div class="mp-flow"><div><small>نزل</small><b>${nf(r.d)}</b></div><i>−</i><div><small>انباع</small><b>${nf(r.s)}</b></div><i>−</i><div><small>بدون بيع</small><b>${nf(r.u)}</b></div><i>=</i><div class="res"><small>الباقي</small><b>${nf(r.left)}</b></div></div>
     <div class="mp-note">انباع اليوم: ${Object.entries(bs).map(([z,q]) => `${esc(z)} × ${ar(q)}`).join("، ") || "ولا شي"}</div>
     <div class="mp-sec"><b>التنزيل</b><small>المسجّل ${nf(r.d)} ${M.p}</small>
       <div class="mp-row"><input class="field mp-q" id="mpDown" inputmode="decimal" placeholder="العدد"><button class="btn btn-red btn-sm" data-mp="add" data-m="${m}">+ إضافة دفعة</button><button class="btn btn-ghost btn-sm" data-mp="set" data-m="${m}">تعديل المجموع</button></div>
@@ -1505,7 +1505,6 @@ function meatPanel(m){
       <div class="mp-row"><input class="field mp-q" id="mpLeft" inputmode="decimal" placeholder="كم باقي فعلاً؟" value="${r.real ?? ""}"><button class="btn btn-red btn-sm" data-mp="count" data-m="${m}">حفظ الجرد</button></div>
       ${FR ? `<div class="chips-row mp-fr">${[["0","رقم صحيح"],["0.25","+ 0.25"],["0.5","+ 0.5"],["0.75","+ 0.75"]].map(([v,t]) => `<button class="chip" data-mpfr="${v}" data-for="mpLeft"><bdi dir="ltr">${t}</bdi></button>`).join("")}</div>` : ""}
       <div class="mp-prev" id="mpLeftP"></div>
-      <label class="mp-keep"><input type="checkbox" id="mpKeep" ${r.keep ? "checked" : ""}> الباقي ينحسب لباچر (إذا انرمى أو انطى للعمال شيل الصح)</label>
       ${r.real != null ? `<div class="mp-diff ${Math.abs(r.real - r.left) < 0.01 ? "ok" : r.real < r.left ? "bad" : "more"}">${Math.abs(r.real - r.left) < 0.01 ? "مطابق ✓" : r.real < r.left ? `ناقص ${nf(r.left - r.real)} ${M.p} عن الحساب` : `زايد ${nf(r.real - r.left)} ${M.p} عن الحساب`}</div>` : ""}</div>`;
   $("receiptOverlay").classList.add("show");
 }
@@ -1522,7 +1521,7 @@ document.addEventListener("click", e => {
     case "unuse": (v.used ||= []).splice(+b.dataset.i, 1); break;
     case "count": { const n = num("mpLeft"); if(isNaN(n) || n < 0) return toast("ما فهمت الرقم");
       /* بعد نص الليل ولحد الساعة 5 الصبح «اليوم» هو نفس الليلة (يوم الشغل يبدأ 5 الصبح)، فالجرد والطلبات على نفس اليوم */
-      v.left = n; v.keep = $("mpKeep").checked; toast("انحفظ الجرد"); break; }
+      v.left = n; toast("انحفظ الجرد"); break; }
   }
   saveInv(); renderStockStrip(); if(location.hash.slice(1) === "inventory") renderInventory(); meatPanel(m);
 });
@@ -2986,25 +2985,10 @@ const r3 = x => Math.round((x || 0) * 1000) / 1000;
    الباقي = من أمس + التنزيل − المبيوع − المستهلك بدون بيع (غداء العمال، تالف، ضيافة)
    «من أمس» = جرد آخر الليل إذا انسجل (وإذا انرمى الباقي = صفر)، وإلا يُحسب */
 const usedOf = v => (v?.used || []).reduce((s,u) => s + (+u.q || 0), 0);
-/* نرجع لورا يوم يوم لحد أول نقطة أكيدة (جرد، تصفير، رمي الباقي، أو يوم مسكّر بدون طلبات)، وبعدين نمشي لقدّام.
-   بدل حد 6 أيام القديم اللي چان يصفّر الباقي إذا ما انسوى جرد أسبوع */
-function carry(day, m = "chicken"){
-  const chain = []; let y = prevDay(day), start = 0;
-  for(let i = 0; i < 120; i++){
-    const v = COOK[y]?.[m];
-    if(v && v.keep === false){ start = 0; break; }
-    if(v && v.left != null){ start = +v.left; break; }
-    if(!v && !ordersOn(y).length){ start = 0; break; }
-    chain.push([y, v]);
-    if(v?.reset){ start = 0; break; }
-    y = prevDay(y);
-  }
-  let c = start;
-  for(let i = chain.length - 1; i >= 0; i--){ const [d, v] = chain[i];
-    c = Math.max(0, r3(c + (+v?.down || 0) - sold(d, m, v) - usedOf(v))); }
-  return c;
-}
-function meatDay(day, m){ const v = COOK[day]?.[m] || {}, c = v.reset ? 0 : carry(day, m), d = +v.down || 0, s = r3(sold(day, m, v)), u = r3(usedOf(v)), left = r3(c + d - s - u);
+/* كل يوم بيومه: الحساب يبدي من اللي تسجّله اليوم بس، والبارحة ما تدخل بحساب اليوم أبداً.
+   إذا عندكم باقي من البارحة وتستعملوه، ضيفوه ويه عدد اليوم بالتنزيل */
+function carry(){ return 0; }
+function meatDay(day, m){ const v = COOK[day]?.[m] || {}, c = 0, d = +v.down || 0, s = r3(sold(day, m, v)), u = r3(usedOf(v)), left = r3(c + d - s - u);
   return { c, d, s, u, left, real: v.left, keep: v.keep !== false, used: v.used || [] }; }
 /* المبيوع حسب الحجم، حتى الكاشير يطابق بالعين */
 function soldBySize(day, m){ return sizesOf(dayOrders(day, COOK[day]?.[m]), m); }
@@ -3034,11 +3018,11 @@ function renderInventory(){
         return `<div class="card inv-card">
           <div class="inv-head"><strong>${esc(r.n)}</strong><span class="tag" style="background:${tag[2]};color:${tag[1]}">${tag[0]}</span></div>
           <div class="inv-nums">
-            <div><small>المتوفر اليوم</small><b>${nf(d.c + d.d)}</b><small>${P}</small></div>
+            <div><small>المتوفر اليوم</small><b>${nf(d.d)}</b><small>${P}</small></div>
             <div><small>المُباع</small><b>${nf(d.s)}</b><small>${P}</small></div>
             <div style="background:${d.left > 0 ? "#e7f2ea" : "var(--cream-2)"}"><small>الباقي</small><b style="color:${d.left > 0 ? "#2e7d4f" : d.left < 0 ? "#b3261e" : ""}">${nf(Math.max(0, d.left))}</b><small>${P}</small></div>
           </div>
-          <div class="inv-foot"><small>${r.has ? `في المجمدة (غير منزّل): <b style="color:${r.s <= r.c.min ? "#b3261e" : "var(--ink)"}">${nf(Math.max(0, r.s))} ${esc(r.c.piece)}</b>${r.s <= r.c.min ? " · الكمية قليلة" : ""}` : `«المتوفر اليوم» = المتبقي من أمس + ما تم تنزيله. لمعرفة الكمية في المجمدة، سجّل شراء ${esc(r.n)} من «المصروفات».`}</small>
+          <div class="inv-foot"><small>${r.has ? `في المجمدة (غير منزّل): <b style="color:${r.s <= r.c.min ? "#b3261e" : "var(--ink)"}">${nf(Math.max(0, r.s))} ${esc(r.c.piece)}</b>${r.s <= r.c.min ? " · الكمية قليلة" : ""}` : `«المتوفر اليوم» = اللي سجّلته اليوم بالتنزيل. لمعرفة الكمية في المجمدة، سجّل شراء ${esc(r.n)} من «المصروفات».`}</small>
             <div class="acts"><button class="btn btn-red btn-sm" data-iv="goCook">التنزيل</button>
             ${r.has ? `<button class="btn btn-ghost btn-sm" data-iv="form" data-k="count" data-v="${esc(r.n)}">جرد يدوي</button>` : ""}</div></div>
         </div>`; }
@@ -3079,7 +3063,6 @@ function renderInventory(){
       return `<div class="card ck">
         <div class="ck-h"><b>${esc(M.n)}</b><small>بالـ${esc(M.p)}</small>${r.d ? "" : `<span class="tag tag-rose">ما انسجل تنزيل اليوم</span>`}</div>
         <div class="ck-n">
-          <div><small>من البارحة</small><b>${nf(r.c)}</b></div>
           <div class="hl"><small>نزل اليوم</small><b>${nf(r.d)}</b></div>
           <div><small>انباع</small><b>${nf(r.s)}</b></div>
           <div><small>بدون بيع</small><b>${nf(r.u)}</b></div>
@@ -3333,11 +3316,11 @@ function meatReport(A, B){
     const short = rows.reduce((s,r) => { const x = diffOf(r); return s + (x != null && x < 0 ? -x : 0); }, 0), noCount = rows.filter(r => r.real == null && r.day !== today).length;
     const one = rows.length === 1 ? rows[0] : null;
     return `<div class="card mr-card"><div class="card-title"><strong>${M.n}</strong><small style="color:var(--muted)">بالـ${M.p}</small></div>
-      ${one ? `<div class="mp-flow" style="margin:0 16px"><div><small>من أمس</small><b>${nf(one.c)}</b></div><i>+</i><div><small>نزل</small><b>${nf(one.d)}</b></div><i>−</i><div><small>انباع</small><b>${nf(one.s)}</b></div><i>−</i><div><small>بدون بيع</small><b>${nf(one.u)}</b></div><i>=</i><div class="res"><small>الحساب</small><b>${nf(one.left)}</b></div><i>·</i><div><small>الجرد</small><b>${one.real != null ? nf(one.real) : "—"}</b></div></div>`
-      : `<div class="table-wrap"><table class="table"><tr><th>اليوم</th><th>من أمس</th><th>نزل</th><th>انباع</th><th>بدون بيع</th><th>الحساب</th><th>الجرد</th><th>الفرق</th></tr>
-        ${rows.map(r => { const x = diffOf(r); return `<tr><td>${new Date(r.day + "T12:00").toLocaleDateString("ar-IQ-u-nu-latn",{ weekday:"short", day:"numeric", month:"numeric" })}</td><td>${nf(r.c)}</td><td><b>${nf(r.d)}</b></td><td>${nf(r.s)}</td><td>${r.u ? nf(r.u) : "—"}</td><td>${nf(r.left)}</td><td>${r.real != null ? nf(r.real) : "—"}${r.real != null && !r.keep ? ` <small style="color:var(--muted)">(انرمى)</small>` : ""}</td>
+      ${one ? `<div class="mp-flow" style="margin:0 16px"><div><small>نزل</small><b>${nf(one.d)}</b></div><i>−</i><div><small>انباع</small><b>${nf(one.s)}</b></div><i>−</i><div><small>بدون بيع</small><b>${nf(one.u)}</b></div><i>=</i><div class="res"><small>الحساب</small><b>${nf(one.left)}</b></div><i>·</i><div><small>الجرد</small><b>${one.real != null ? nf(one.real) : "—"}</b></div></div>`
+      : `<div class="table-wrap"><table class="table"><tr><th>اليوم</th><th>نزل</th><th>انباع</th><th>بدون بيع</th><th>الحساب</th><th>الجرد</th><th>الفرق</th></tr>
+        ${rows.map(r => { const x = diffOf(r); return `<tr><td>${new Date(r.day + "T12:00").toLocaleDateString("ar-IQ-u-nu-latn",{ weekday:"short", day:"numeric", month:"numeric" })}</td><td><b>${nf(r.d)}</b></td><td>${nf(r.s)}</td><td>${r.u ? nf(r.u) : "—"}</td><td>${nf(r.left)}</td><td>${r.real != null ? nf(r.real) : "—"}${r.real != null && !r.keep ? ` <small style="color:var(--muted)">(انرمى)</small>` : ""}</td>
           <td style="color:${x == null ? "var(--muted)" : x < 0 ? "#b3261e" : x > 0 ? "#8a5a00" : "#2e7d4f"};font-weight:700">${x == null ? "ما انجرد" : x === 0 ? "مطابق" : (x < 0 ? "ناقص " : "زايد ") + nf(Math.abs(x))}</td></tr>`; }).join("")}
-        <tr style="font-weight:800;background:var(--cream-2)"><td>المجموع</td><td></td><td>${nf(T("d"))}</td><td>${nf(T("s"))}</td><td>${nf(T("u"))}</td><td></td><td></td><td style="color:${short ? "#b3261e" : "inherit"}">${short ? "ناقص " + nf(short) : ""}</td></tr></table></div>`}
+        <tr style="font-weight:800;background:var(--cream-2)"><td>المجموع</td><td>${nf(T("d"))}</td><td>${nf(T("s"))}</td><td>${nf(T("u"))}</td><td></td><td></td><td style="color:${short ? "#b3261e" : "inherit"}">${short ? "ناقص " + nf(short) : ""}</td></tr></table></div>`}
       <div class="mr-sub">
         <div><small>المبيوع حسب الحجم</small>${Object.entries(sz).map(([z,q]) => `<span>${esc(z)} × ${q}</span>`).join("") || "<span>—</span>"}</div>
         <div><small>بدون بيع</small>${Object.entries(used).map(([w,q]) => `<span>${esc(w)} ${nf(q)}</span>`).join("") || "<span>—</span>"}</div>
@@ -3640,7 +3623,7 @@ tr.h td{font-weight:700;color:#7a6a60;font-size:10.5px}tr.t td{font-weight:800;b
   ${tr(["القسم","الطلبات","المبلغ", ...KS.flatMap(({k, sizes}) => [...sizes.map(z => E(k.n.replace(/^ال/, "")) + " " + E(z)), "مجموع " + E(k.n.replace(/^ال/, ""))])], "h")}
   ${[...secs, all].map((x, i, a) => tr([x.t, x.n, M(x.a), ...KS.flatMap(({k, sizes}) => [...sizes.map(z => x.c[k.id].g[z] || "—"), Q(x.c[k.id].t)])], i === a.length - 1 ? "t" : "")).join("")}</table></section>
 ${KM.map(({k, x}) => `<section><h2>${E(k.n)} (بالـ${E(k.p)})</h2>
-  ${kv("من قبل", Q(x.c))}${kv("نزل", Q(x.down))}${kv("انباع", Q(x.sold))}${kv("بدون بيع (عمال، تالف، ضيافة)", Q(x.used))}
+  ${kv("نزل", Q(x.down))}${kv("انباع", Q(x.sold))}${kv("بدون بيع (عمال، تالف، ضيافة)", Q(x.used))}
   ${kv("الباقي حسب الحساب", Q(x.left), "t")}${x.real != null ? kv("الجرد آخر الليل", Q(x.real)) : ""}
   ${x.nCount ? diffKV(x, E(k.p)) : `<div class="note">ما انسجل جرد آخر الليل</div>`}</section>`).join("")}
 <section><h2>حساب الدخل</h2>
@@ -5099,11 +5082,8 @@ function openSOD(){
   ov.classList.add("show"); sodBar(); drawSOD(0);
 }
 function drawSOD(dir){
-  const S = SODS, k = S.items[S.i], d = S.d, y = prevDay(d), yb = meatDay(y, k.id), v = S.vals[k.id];
-  const M = MEATS[k.id], last = S.i === S.items.length - 1, df = yb.real != null ? yb.real - yb.left : null;
-  const calc = yb.real != null ? yb.real : Math.max(0, yb.left);
-  const carryNow = v.zero ? 0 : v.fix ? v.fix.left : calc, short = v.fix && !v.zero ? v.fix.left - calc : 0;
-  const FIXR = ["غداء العمال", "ضيافة", "تالف", "غلط بالعد", "طلب ما انسجل"];
+  const S = SODS, k = S.items[S.i], d = S.d, v = S.vals[k.id];
+  const M = MEATS[k.id], last = S.i === S.items.length - 1;
   const chips = (M.chips || [10,20,30,40,50,60]);
   $("sodOverlay").innerHTML = `<div class="sod2">
     <div class="sod2-top">
@@ -5113,32 +5093,14 @@ function drawSOD(dir){
     </div>
     <div class="sod2-steps">${S.items.map((x, j) => `<i class="${j < S.i ? "done" : j === S.i ? "on" : ""}"></i>`).join("")}</div>
     <div class="sod2-card ${dir > 0 ? "in-r" : dir < 0 ? "in-l" : "in"}">
-      <div class="sod2-q">كم ${esc(M.p)} ${esc(k.n.replace(/^ال/, ""))} نزلتوا اليوم؟</div>
+      <div class="sod2-q">كم ${esc(M.p)}${M.p.startsWith(k.n.replace(/^ال/, "")) ? "" : " " + esc(k.n.replace(/^ال/, ""))} عندكم اليوم؟</div>
       <div class="sod2-num">
         <button class="sod2-pm" data-sodstep="-1">−</button>
         <input id="sodNum" class="sod2-in" inputmode="decimal" value="${v.down ?? ""}" placeholder="0" autocomplete="off">
         <button class="sod2-pm" data-sodstep="1">+</button>
       </div>
       <div class="sod2-chips">${chips.map(n => `<button class="${+v.down === n ? "on" : ""}" data-sodset="${n}">${n}</button>`).join("")}</div>
-      <div class="sod2-y">
-        <div class="sod2-yh">البارحة</div>
-        <div class="sod2-yr"><span>نزل <b>${nf(yb.d)}</b></span><span>انباع <b>${nf(yb.s)}</b></span><span>بدون بيع <b>${nf(yb.u)}</b></span><span>الجرد <b>${yb.real != null ? nf(yb.real) : "—"}</b></span></div>
-        ${df != null && Math.abs(df) >= 0.01 ? `<div class="sod2-warn">البارحة ${df < 0 ? "ناقص" : "زايد"} ${nf(Math.abs(df))} ${esc(M.p)} <button class="lnk" data-why="${k.id}" data-d="${y}">ليش؟</button></div>` : ""}
-      </div>
-      <div class="sod2-carry ${v.zero ? "z" : ""}">
-        <div><small>الباقي من البارحة ينضاف لليوم</small><b>${nf(carryNow)} ${esc(M.p)}</b>${v.fix && !v.zero ? `<small class="sod2-was">المحسوب كان ${nf(calc)}</small>` : ""}</div>
-        <div class="sod2-cb">${v.zero ? "" : `<button data-sodfix="1">${v.fix ? "تعديل" : "عدّل الباقي"}</button>`}<button data-sodzero="1">${v.zero ? "رجّعه" : "صفّره"}</button></div>
-      </div>
-      ${S.fixing ? `<div class="sod2-fix">
-        <label>شكد باقي فعلاً من البارحة؟<input id="sodFixN" class="sod2-fin" inputmode="decimal" value="${v.fix ? v.fix.left : ""}" placeholder="${nf(calc)}"></label>
-        <div class="sod2-fr-h">السبب</div>
-        <div class="sod2-fr">${FIXR.map(r => `<button class="chip ${v.fix?.reason === r ? "on" : ""}" data-sodfr="${r}">${r}</button>`).join("")}<button class="chip ${v.fix && !FIXR.includes(v.fix.reason) ? "on" : ""}" data-sodfr="other">سبب آخر</button></div>
-        <input id="sodFixO" class="field" placeholder="اكتب السبب" value="${v.fix && !FIXR.includes(v.fix.reason) ? esc(v.fix.reason) : ""}" style="${v.fix && !FIXR.includes(v.fix.reason) ? "" : "display:none"}">
-        <div class="sod2-fa"><button class="btn btn-red btn-sm" data-sodfixok="1">حفظ التعديل</button>${v.fix ? `<button class="btn btn-ghost btn-sm" data-sodfixdel="1">رجّع المحسوب</button>` : ""}<button class="btn btn-ghost btn-sm" data-sodfixx="1">إلغاء</button></div>
-      </div>` : ""}
-      <p class="sod2-total">المجموع اللي عندكم اليوم: <b id="sodTot">${nf(carryNow + (+v.down || 0))}</b> ${esc(M.p)}</p>
-      ${short < -0.001 ? `<p class="sod2-short">ناقص ${nf(-short)} ${esc(M.p)} من البارحة · ${esc(v.fix.reason)}</p>` : short > 0.001 ? `<p class="sod2-more">زايد ${nf(short)} ${esc(M.p)} عن المحسوب · ${esc(v.fix.reason)}</p>` : ""}
-      ${!v.fix && df != null && df < -0.001 ? `<p class="sod2-short">جرد البارحة كان ناقص ${nf(-df)} ${esc(M.p)}</p>` : ""}
+      <p class="sod2-total">اكتب كل اللي عندكم اليوم. حساب اليوم ما يتأثر بالبارحة</p>
       <p class="pl-err" id="sodErr"></p>
     </div>
     <div class="sod2-nav">
@@ -5149,16 +5111,10 @@ function drawSOD(dir){
   const inp = $("sodNum"); setTimeout(() => { inp.focus(); inp.select(); }, 120);
 }
 function sodRead(){ const k = SODS.items[SODS.i], raw = $("sodNum").value.trim(), n = raw === "" ? NaN : parseQty(raw); SODS.vals[k.id].down = isNaN(n) ? null : n; return n; }
-function sodTotal(){ const k = SODS.items[SODS.i], y = prevDay(SODS.d), yb = meatDay(y, k.id), v = SODS.vals[k.id];
-  const c = v.zero ? 0 : v.fix ? v.fix.left : (yb.real != null ? yb.real : Math.max(0, yb.left)); const n = parseQty($("sodNum").value || "0"); if($("sodTot")) $("sodTot").textContent = nf(c + (isNaN(n) ? 0 : n)); }
+function sodTotal(){}
 function sodFinish(){
-  const S = SODS, y = prevDay(S.d);
-  S.items.forEach(k => { const v = S.vals[k.id]; cookRec(S.d, k.id).down = v.down;
-    const yv = COOK[y]?.[k.id];
-    if(v.fix && !v.zero){ const was = meatDay(y, k.id), calc = was.real != null ? was.real : Math.max(0, was.left);
-      const yr = cookRec(y, k.id); yr.left = v.fix.left; yr.keep = true; yr.fixReason = v.fix.reason; yr.fixBy = whoName() || ""; yr.at = Date.now();
-      secLog("تعديل باقي البارحة (بداية اليوم)", `${k.n}: ${nf(calc)} ← ${nf(v.fix.left)} · السبب: ${v.fix.reason}`); }
-    if(v.zero){ if(COOK[y]?.[k.id]?.keep !== false) secLog("تصفير الباقي من البارحة (بداية اليوم)", `${k.n}: ${nf(meatDay(y, k.id).real ?? Math.max(0, meatDay(y, k.id).left))} ← 0`); cookRec(y, k.id).keep = false; } else if(yv && yv.keep === false && !v.fix){ yv.keep = true; yv.at = Date.now(); } });
+  const S = SODS;
+  S.items.forEach(k => { cookRec(S.d, k.id).down = S.vals[k.id].down; });
   saveInv(); renderStockStrip(); sodBar();
   $("sodOverlay").innerHTML = `<div class="sod2 sod2-done"><div class="sod2-check"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>
     <b>يوم موفق</b><p>${S.items.map(k => `${esc(k.n)} ${nf(S.vals[k.id].down)}`).join(" · ")}</p></div>`;
@@ -5174,7 +5130,7 @@ document.addEventListener("click", e => {
   const st = e.target.closest("[data-sodstep]"); if(st){ const k = SODS.items[SODS.i], step = KITEMS.find(x => x.id === k.id)?.frac ? 1 : 1;
     const n = Math.max(0, (parseQty($("sodNum").value || "0") || 0) + (+st.dataset.sodstep) * step); $("sodNum").value = n; sodTotal(); return; }
   const ch = e.target.closest("[data-sodset]"); if(ch){ $("sodNum").value = ch.dataset.sodset; document.querySelectorAll("[data-sodset]").forEach(b => b.classList.toggle("on", b === ch)); sodTotal();
-    ch.classList.add("pop"); return; }
+    ch.classList.add("pop"); setTimeout(() => document.querySelector("[data-sodnav='1']")?.click(), 220); return; }
   if(e.target.closest("[data-sodzero]")){ sodRead(); const k = SODS.items[SODS.i]; SODS.vals[k.id].zero = !SODS.vals[k.id].zero; SODS.fixing = false; return drawSOD(0); }
   if(e.target.closest("[data-sodfix]")){ sodRead(); SODS.fixing = true; drawSOD(0); setTimeout(() => $("sodFixN")?.focus(), 50); return; }
   if(e.target.closest("[data-sodfixx]")){ SODS.fixing = false; return drawSOD(0); }
@@ -5197,7 +5153,7 @@ document.addEventListener("click", e => {
 function zeroItemsHTML(){
   const d = dk(new Date());
   return `<div class="card pl-card"><div class="pl-head">تصفّر مادة كاملة: اليوم والبارحة واللي قبلها، والعدد يصير 0. لازم تختار السبب، وكل تصفير ينسجل بسجل الأمان.</div>
-    ${KITEMS.map(k => { const r = meatDay(d, k.id), rs = COOK[d]?.[k.id]?.reset; return `<div class="pl-row"><div><b>${esc(k.n)}</b><small>العدد هسه ${nf(Math.max(0, r.left))} · من البارحة ${nf(r.c)} · نزل ${nf(r.d)}${rs ? ` · انصفّر ${timeOf(rs.at)} (${esc(rs.reason)})` : ""}</small></div>
+    ${KITEMS.map(k => { const r = meatDay(d, k.id), rs = COOK[d]?.[k.id]?.reset; return `<div class="pl-row"><div><b>${esc(k.n)}</b><small>العدد هسه ${nf(Math.max(0, r.left))} · نزل ${nf(r.d)}${rs ? ` · انصفّر ${timeOf(rs.at)} (${esc(rs.reason)})` : ""}</small></div>
       <div class="pl-acts"><button class="btn btn-red btn-sm" data-zeropanel="${k.id}">تصفير</button></div></div>`; }).join("")}</div>`;
 }
 /* ---------- تصفير حسابات العمال (المالك بس) ---------- */
@@ -5353,7 +5309,7 @@ function whyPanel(m, d){
   $("printBtn").style.display = "none";
   $("receipt").innerHTML = `<h3 style="margin:0 0 4px">ليش ${esc(M.n)} ${diff < 0 ? "ناقص" : "زايد"}؟</h3>
     <p class="small" style="color:var(--muted);margin:0 0 10px">${new Date(d + "T12:00").toLocaleDateString("ar-IQ-u-nu-latn", { weekday:"long", day:"numeric", month:"numeric" })}</p>
-    <div class="why-eq"><span>من البارحة ${nf(r.c)}</span><span>+ نزل ${nf(r.d)}</span><span>− انباع ${nf(r.s)}</span><span>− بدون بيع ${nf(r.u)}</span><span class="b">= المفروض ${nf(r.left)}</span><span class="b">الجرد ${nf(r.real)}</span>
+    <div class="why-eq"><span>نزل ${nf(r.d)}</span><span>− انباع ${nf(r.s)}</span><span>− بدون بيع ${nf(r.u)}</span><span class="b">= المفروض ${nf(r.left)}</span><span class="b">الجرد ${nf(r.real)}</span>
       <span class="${diff < 0 ? "bad" : "ok"}">${diff < 0 ? "ناقص" : "زايد"} ${nf(Math.abs(diff))} ${esc(M.p)}</span></div>
     <div class="why-h">الأسباب المحتملة</div>
     ${reasons.length ? reasons.map(([t, x]) => `<div class="why-r"><b>${t}</b><p>${x}</p></div>`).join("") : `<p style="color:var(--muted)">ماكو شي مسجّل يفسّر الفرق.</p>`}
