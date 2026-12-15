@@ -286,6 +286,8 @@ main{overflow-x:hidden}
 .cart{position:sticky;top:20px;display:flex;flex-direction:column;max-height:calc(100vh - 40px);overflow:hidden}
 .cart-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .cart-head strong{font-size:16px}
+#cart.editing .cart-head{background:#fff4d6}
+#cart.editing #cartTitle{color:var(--red)}
 .who-chip{display:block;border:0;background:none;padding:2px 0 0;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;text-align:right}
 .who-chip b{color:var(--red)}.who-chip u{color:var(--muted);margin-inline-start:4px;font-size:11.5px}
 .chip-tool{border-style:dashed}
@@ -1080,7 +1082,7 @@ body[data-urole="shift"] .stock-strip{pointer-events:none}
 
         <div class="card cart" id="cart">
           <div class="cart-head">
-            <div><strong>الطلب الحالي</strong><button class="who-chip" data-pickwho="1" hidden></button></div>
+            <div><strong id="cartTitle">الطلب الحالي</strong><button class="who-chip" data-pickwho="1" hidden></button></div>
             <button class="btn btn-ghost btn-sm" id="clearCart">تفريغ</button>
           </div>
           <div class="otype" id="otype">
@@ -1457,6 +1459,7 @@ const statusTag = s => `<span class="tag ${STATUS[s][1]}">${STATUS[s][0]}</span>
 
 /* ---------- الكاشير ---------- */
 let CART = [];
+let EDIT_ID = null; /* إذا موجود: السلة دا تعدّل طلب قديم بدل طلب جديد */
 let activeCat = MENU[0].id;
 let orderType = "صالة";
 let payType = "نقد";
@@ -1641,6 +1644,30 @@ function renderCart(){
   $("cartBar").hidden = !CART.length;
   $("cartBarCount").textContent = `عرض الطلب · ${ar(t.count)} صنف`;
   $("cartBarTotal").textContent = money(t.total) + " د.ع";
+  const eo = EDIT_ID && ORDERS.find(o => o.id === EDIT_ID);
+  $("cart").classList.toggle("editing", !!eo);
+  $("cartTitle").textContent = eo ? `تعديل الطلب رقم ${ar(eo.no)}` : "الطلب الحالي";
+  $("clearCart").textContent = eo ? "إلغاء التعديل" : "تفريغ";
+  $("submitOrder").textContent = eo ? "حفظ التعديل" : "تثبيت الطلب";
+  if(eo) $("cartBarCount").textContent = `تعديل طلب #${ar(eo.no)} · ${ar(t.count)} صنف`;
+}
+/* تعديل طلب مسجّل: يرجع للكاشير بنفس الأصناف والمعلومات، تعدّل وتحفظ على نفس الرقم */
+function editOrder(o){
+  if(!o || o.status === "cancelled") return;
+  closeSheets(); $("receiptOverlay").classList.remove("show");
+  if(location.hash !== "#cashier") location.hash = "#cashier";
+  setTimeout(() => {
+    resetCart();
+    CART = o.lines.map(l => ({ ...l }));
+    $("otype").querySelector(`[data-t="${o.type}"]`)?.click();
+    setPay(o.pay || "نقد");
+    $("cRef").value = o.ref || ""; $("cNote").value = o.note || "";
+    if(o.type === "توصيل"){ $("dPhone").value = o.customer?.phone || ""; $("dArea").value = o.customer?.area || ""; fillAreas(); fillDrivers(o.driver || ""); }
+    $("cDisc").value = o.discount ? String(o.discount) : "";
+    EDIT_ID = o.id; renderCart();
+    $("cart").classList.add("open"); $("sheetDim").classList.add("show");
+    toast(`عدّل الطلب رقم ${ar(o.no)} واضغط «حفظ التعديل»`);
+  }, 120);
 }
 
 /* الدلفرية: من الموظفين (وظيفة دلفري) + اللي ينضافون من هنا */
@@ -1657,7 +1684,7 @@ $("dDriver").addEventListener("change", e => {
   fillDrivers("");
   askName("دلفري جديد", "اسم الدلفري", n => { const ds = store.get("drivers", []); if(!ds.includes(n)){ ds.push(n); store.set("drivers", ds); } fillDrivers(n); });
 });
-function resetCart(){ SITE_FROM = null; CART = []; ["cDisc","cRef","cNote","dPhone","dArea"].forEach(id => $(id) && ($(id).value = "")); fillAreas(); if($("dPhoneHint")) $("dPhoneHint").textContent = ""; setPay("نقد"); renderCart(); }
+function resetCart(){ SITE_FROM = null; EDIT_ID = null; CART = []; ["cDisc","cRef","cNote","dPhone","dArea"].forEach(id => $(id) && ($(id).value = "")); fillAreas(); if($("dPhoneHint")) $("dPhoneHint").textContent = ""; setPay("نقد"); renderCart(); }
 $("clearCart").onclick = () => { resetCart(); closeSheets(); };
 $("cartBar").onclick = () => { $("cart").classList.add("open"); $("sheetDim").classList.add("show"); };
 
@@ -1672,6 +1699,23 @@ $("submitOrder").onclick = () => {
     if(!driver) return toast("اختر الدلفري");
   }
   const t = cartTotals();
+  if(EDIT_ID){
+    const o = ORDERS.find(x => x.id === EDIT_ID);
+    if(!o){ resetCart(); return toast("الطلب ما موجود"); }
+    const before = { lines: o.lines.map(l => ({...l})), total: o.total, type: o.type, pay: o.pay };
+    const sum = ls => ls.map(l => l.qty + "× " + l.name + (l.size ? " " + l.size : "")).join("، ");
+    Object.assign(o, { type: orderType, ref: $("cRef").value.trim(), note: $("cNote").value.trim(), pay: payType,
+      lines: CART.map(l => ({...l})), subtotal: t.sub, discount: t.disc, total: t.total, editedAt: new Date().toISOString(), editedBy: whoName() });
+    if(orderType === "توصيل"){ if(o.customer?.name) customer.name = o.customer.name; o.customer = customer; o.driver = driver; }
+    else { o.customer = null; o.driver = ""; }
+    (o.edits ||= []).push({ at: o.editedAt, by: o.editedBy, before });
+    secLog("تعديل طلب", `#${o.no} · قبل: ${sum(before.lines)} (${money(before.total)}) · بعد: ${sum(o.lines)} (${money(o.total)})`);
+    saveOrders(); renderStockStrip();
+    resetCart(); closeSheets();
+    showReceipt(o);
+    toast(`تم تعديل الطلب رقم ${ar(o.no)}`);
+    return;
+  }
   const today = todayOrders();
   const order = {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), /* حتى جهازين بنفس اللحظة ما يطلع إلهم نفس الرقم وطلب يمسح الثاني */
@@ -1814,10 +1858,10 @@ function renderOrders(){
       <td class="items-cell">${o.lines.map(l => ar(l.qty) + "× " + lineName(l)).join("، ")}</td>
       <td>${(o.pay || "نقد") === "نقد" ? "نقد" : "ماستر"}</td>
       <td class="num"><b>${money(o.total)}</b></td>
-      <td>${statusTag(o.status)}${o.cancelReason ? `<br><small style="color:var(--muted)">${esc(o.cancelReason)}</small>` : ""}</td>
+      <td>${statusTag(o.status)}${o.editedAt ? `<br><small style="color:var(--muted)">معدّل ${timeOf(o.editedAt)}</small>` : ""}${o.cancelReason ? `<br><small style="color:var(--muted)">${esc(o.cancelReason)}</small>` : ""}</td>
       <td><div class="acts">
         <button class="btn btn-ghost btn-sm" data-print="${o.id}">${icon("print")}</button>
-        ${o.status !== "cancelled" ? `<button class="btn btn-ghost btn-sm" data-cancel="${o.id}">إلغاء</button>` : ""}
+        ${o.status !== "cancelled" ? `<button class="btn btn-ghost btn-sm" data-editorder="${o.id}">تعديل</button><button class="btn btn-ghost btn-sm" data-cancel="${o.id}">إلغاء</button>` : ""}
         ${ROLE === "owner" ? `<button class="btn btn-ghost btn-sm" data-delorder="${o.id}" title="حذف نهائي" style="color:#b3261e">حذف</button>` : ""}
       </div></td></tr>`).join("")}</table>`
     : emptyBox("لا توجد طلبات", oFilter === "today" ? "ستظهر هنا طلبات اليوم." : oneDay ? "لا توجد طلبات في " + ltr(ar(from.split("-").reverse().join("/"))) : "لا توجد طلبات في هذه الفترة");
@@ -1825,6 +1869,8 @@ function renderOrders(){
 $("ordersTable").addEventListener("click", e => {
   const p = e.target.closest("[data-print]");
   if(p) return showReceipt(ORDERS.find(o => o.id === p.dataset.print));
+  const ed = e.target.closest("[data-editorder]");
+  if(ed) return editOrder(ORDERS.find(o => o.id === ed.dataset.editorder));
   const dl = e.target.closest("[data-delorder]");
   if(dl){ const o = ORDERS.find(x => x.id === dl.dataset.delorder); if(!o) return;
     askOwnerPin(`حذف الطلب رقم ${ar(o.no)} نهائياً`, () => {
